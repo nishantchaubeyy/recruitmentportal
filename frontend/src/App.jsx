@@ -93,7 +93,7 @@ function ApplicantRoute({ children }) {
   return (
     <>
       <Header />
-      <main style={{ minHeight: '80vh', paddingBottom: '40px' }}>
+      <main style={{ minHeight: '80vh', paddingBottom: '24px' }}>
         <ErrorBoundary>
           {children}
         </ErrorBoundary>

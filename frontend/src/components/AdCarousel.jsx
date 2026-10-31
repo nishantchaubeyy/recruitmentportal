@@ -8,7 +8,7 @@ const INTERVAL_MS = 5000;
  * blurred, colour-matched copy of itself, so the poster's own palette fills the stage.
  * slides: [{ id, url, title, subtitle }]
  */
-function AdCarousel({ slides }) {
+function AdCarousel({ slides, className = '' }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -42,7 +42,7 @@ function AdCarousel({ slides }) {
 
   return (
     <div
-      className="adc"
+      className={`adc ${className}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}

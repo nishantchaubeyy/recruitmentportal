@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest, getMediaUrl } from '../utils/api';
+import AdCarousel from '../components/AdCarousel';
 
 /* ─── STYLES ─────────────────────────────────────────────────── */
 const s = {
@@ -102,6 +103,15 @@ function Home() {
     return matchesQuery && matchesDept && matchesCategorySelect && matchesCheckboxCat;
   });
 
+  const teachingCount = vacancies.filter((v) => (v.type || '').toUpperCase() === 'TEACHING').length;
+  const nonTeachingCount = vacancies.filter((v) => (v.type || '').toUpperCase() === 'NON_TEACHING').length;
+  const slides = [
+    ...schools.filter((x) => Boolean(x.posterUrl || x.recruitmentPosterUrl)).map((x) => ({ id: `school-${x.id}`, url: x.posterUrl || x.recruitmentPosterUrl, title: `Recruitment poster for ${x.name}`, subtitle: x.name })),
+    ...vacancies.filter((v) => Boolean(v.posterUrl)).map((v) => ({ id: `job-${v.id}`, url: v.posterUrl, title: `Recruitment poster for ${v.position || v.title}`, subtitle: v.position || v.title }))
+  ];
+  const allCats = !activeCategoryFilter.TEACHING && !activeCategoryFilter.NON_TEACHING;
+  const setCategory = (key) => setActiveCategoryFilter({ TEACHING: key === 'TEACHING', NON_TEACHING: key === 'NON_TEACHING' });
+
   const toggleCategoryCheckbox = (catKey) => {
     setActiveCategoryFilter(prev => ({
       ...prev,
@@ -117,7 +127,7 @@ function Home() {
   };
 
   return (
-    <div style={s.page}>
+    <div style={s.page} className="hm">
       {/* ─── Page Custom CSS ─── */}
       <style>{`
         /* ── OPEN POSITIONS SEARCH & FILTERS SECTION ── */
@@ -762,53 +772,117 @@ function Home() {
           font-size: 13px;
           color: #9ca3af;
         }
+        /* ── NEW HOME LAYOUT ── */
+        .hm-wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 28px); }
+        .hm-ads { padding-top: 18px; }
+        .adc.adc-home { height: clamp(280px, 52vh, 500px); }
+        .hm-hero { padding-top: 34px; padding-bottom: 8px; }
+        .hm-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8B1235; background: #fdf2f4; border: 1px solid #f5d0d7; padding: 6px 14px; border-radius: 999px; }
+        .hm-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #F2B01E; box-shadow: 0 0 0 3px rgba(242,176,30,.3); }
+        .hm-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.9rem, 4.4vw, 3.1rem); line-height: 1.12; font-weight: 800; color: #1c1917; margin: 16px 0 10px; max-width: 880px; text-transform: none; letter-spacing: -.01em; }
+        .hm-title span { color: #8B1235; }
+        .hm-lead { color: #57534e; font-size: 1.05rem; line-height: 1.65; max-width: 760px; margin: 0 0 26px; }
+        .hm-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .hm-cat { text-align: left; text-transform: none; letter-spacing: normal; font: inherit; cursor: pointer; position: relative; overflow: hidden; border-radius: 20px; padding: 24px 26px 20px; border: 1px solid #ece7e4; background: #fff; box-shadow: 0 6px 24px rgba(28,25,23,.06); transition: transform .2s, box-shadow .2s, border-color .2s; display: flex; flex-direction: column; gap: 6px; }
+        .hm-cat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: #8B1235; }
+        .hm-cat-b::before { background: #F2B01E; }
+        .hm-cat:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(139,18,53,.16); border-color: #e9c2cb; }
+        .hm-cat-tag { text-transform: uppercase; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8B1235; }
+        .hm-cat-b .hm-cat-tag { color: #a16207; }
+        .hm-cat strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; color: #1c1917; }
+        .hm-cat p { margin: 0; color: #57534e; font-size: .95rem; line-height: 1.55; }
+        .hm-cat-foot { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e7e5e4; display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #57534e; }
+        .hm-cat-foot b { font-size: 1.25rem; color: #8B1235; }
+        .hm-cat-foot em { text-transform: none; margin-left: auto; font-style: normal; font-weight: 800; color: #8B1235; }
+        .hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; margin-top: 18px; }
+        .hm-grid .open-positions-section { max-width: none; margin: 0; padding: 0; }
+        .hm-grid #open-positions h2.section-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.4rem, 3vw, 1.9rem); text-transform: none; }
+        .hm-grid .search-bar-container { border-radius: 16px; background: #fff; box-shadow: 0 6px 24px rgba(28,25,23,.06); border: 1px solid #ece7e4; }
+        .hm-chip { font: inherit; font-size: .82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fff; color: #44403c; cursor: pointer; transition: all .15s; }
+        .hm-chip:hover { border-color: #8B1235; color: #8B1235; }
+        .hm-chip.on { background: #8B1235; border-color: #8B1235; color: #fff; }
+        .hm-grid .job-card-elongated { border-radius: 16px; border: 1px solid #ece7e4; border-left: 5px solid #8B1235; box-shadow: 0 4px 18px rgba(28,25,23,.05); transition: transform .18s, box-shadow .18s; }
+        .hm-grid .job-card-elongated:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(139,18,53,.12); }
+        .hm-grid .job-title-elongated { font-family: 'Playfair Display', Georgia, serif; }
+        .hm-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; }
+        .hm-card { background: #fff; border: 1px solid #ece7e4; border-radius: 18px; padding: 18px 20px; box-shadow: 0 6px 24px rgba(28,25,23,.05); }
+        .hm-card h3 { margin: 0 0 8px; font-size: 1rem; color: #1c1917; }
+        .hm-card p { margin: 0 0 10px; color: #57534e; font-size: .88rem; line-height: 1.55; }
+        .hm-card a { color: #8B1235; font-weight: 700; text-decoration: none; font-size: .88rem; }
+        .hm-card a.hm-mail { display: inline-block; background: #fdf2f4; padding: 8px 12px; border-radius: 10px; }
+        .hm-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+        .hm-card li button { font: inherit; background: none; border: 0; padding: 6px 0; color: #8B1235; font-weight: 700; font-size: .88rem; cursor: pointer; text-align: left; }
+        .hm-card li button:hover { text-decoration: underline; }
+        .hm-card-dark { background: linear-gradient(160deg, #8B1235, #5d1220); border: 0; }
+        .hm-card-dark h3 { color: #fff; }
+        .hm-card-dark p { color: rgba(255,255,255,.85); }
+        .hm-card-dark a { color: #F2B01E; }
+        .hm-journey { margin-top: 56px; text-align: center; }
+        .hm-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #8B1235; }
+        .hm-journey h2, .hm-campus h2 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.1rem); color: #1c1917; margin: 8px 0 22px; text-transform: none; }
+        .hm-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: left; }
+        .hm-steps div { background: #faf7f5; border: 1px solid #ece7e4; border-radius: 16px; padding: 18px 20px; }
+        .hm-steps span { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; font-weight: 800; color: #e9c2cb; }
+        .hm-steps b { display: block; margin: 4px 0 6px; color: #1c1917; }
+        .hm-steps p { margin: 0; color: #57534e; font-size: .88rem; line-height: 1.55; }
+        .hm-campus { margin-top: 56px; }
+        .hm-campus .hm-kicker, .hm-campus h2 { text-align: left; }
+        .hm-photos { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; }
+        .hm-photos figure { margin: 0; position: relative; border-radius: 18px; overflow: hidden; height: 240px; background: #1c1917; }
+        .hm-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+        .hm-photos figure:hover img { transform: scale(1.05); }
+        .hm-photos figcaption { position: absolute; inset: auto 0 0 0; padding: 36px 16px 14px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.78)); color: #fff; display: flex; flex-direction: column; }
+        .hm-photos figcaption span { font-size: .78rem; opacity: .85; }
+        @media (max-width: 980px) {
+          .hm-grid { grid-template-columns: 1fr; }
+          .hm-side { position: static; }
+          .hm-steps { grid-template-columns: 1fr 1fr; }
+          .hm-photos { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+          .hm-cats { grid-template-columns: 1fr; }
+          .hm-steps { grid-template-columns: 1fr; }
+          .hm-photos { grid-template-columns: 1fr; }
+          .hm-photos figure { height: 200px; }
+          .hm-cat-foot { flex-wrap: wrap; }
+          .hm-cat-foot em { margin-left: 0; width: 100%; }
+        }
       `}</style>
 
-      {/* ─── CAREERS APPLICATION CATEGORY SELECTOR SECTION ─── */}
-      <section className="careers-category-section careers-section" aria-label="Careers Category Selector">
-        <div className="careers-category-wrapper">
-          
-          {/* Top Section: Large Bold Black Heading on the left */}
-          <div className="careers-header-row">
-            <h1 className="careers-title">
-              Careers
-            </h1>
-          </div>
+      {/* ─── ADVERTISEMENT CAROUSEL ─── */}
+      {slides.length > 0 && (
+        <section className="hm-wrap hm-ads" aria-label="Recruitment advertisements">
+          <AdCarousel slides={slides} className="adc-home" />
+        </section>
+      )}
 
-          {/* Centered Light Gray Bordered Card/Container */}
-          <div className="careers-card-box">
-            
-            {/* Instruction text: Centered dark gray text */}
-            <p className="careers-instruction-text">
-              Please fill in the below application form to apply for position
-            </p>
+      {/* ─── HERO / CAREERS ─── */}
+      <section className="hm-wrap hm-hero" aria-label="Careers">
+        <div className="hm-eyebrow"><i /> Careers at DYPIU</div>
+        <h1 className="hm-title">Build Your Academic &amp; Research Legacy at <span>DYPIU</span></h1>
+        <p className="hm-lead">
+          Join a community of scholars, researchers and professionals at D Y Patil International University, Akurdi, Pune.
+          Choose a track below, then apply online in a few minutes.
+        </p>
 
-            {/* Two Buttons Grid: side-by-side on desktop, stacked on mobile */}
-            <div className="careers-buttons-grid">
-              
-              {/* 1. TEACHING BUTTON */}
-              <button 
-                className="portal-btn"
-                onClick={() => navigate('/teaching')}
-              >
-                TEACHING
-              </button>
-
-              {/* 2. NON TEACHING BUTTON */}
-              <button 
-                className="portal-btn"
-                onClick={() => navigate('/non-teaching')}
-              >
-                NON TEACHING
-              </button>
-
-            </div>
-          </div>
-
+        <div className="hm-cats">
+          <button type="button" className="hm-cat hm-cat-a" onClick={() => navigate('/teaching')}>
+            <span className="hm-cat-tag">Faculty &amp; Research</span>
+            <strong>Teaching Appointments</strong>
+            <p>Professors, Associate and Assistant Professors, and research faculty across our schools.</p>
+            <span className="hm-cat-foot"><b>{loading ? '...' : teachingCount}</b> open {teachingCount === 1 ? 'role' : 'roles'} <em>Browse faculty vacancies &rarr;</em></span>
+          </button>
+          <button type="button" className="hm-cat hm-cat-b" onClick={() => navigate('/non-teaching')}>
+            <span className="hm-cat-tag">Executive &amp; Operations</span>
+            <strong>Non-Teaching Roles</strong>
+            <p>Administration, technical, laboratory, library and support roles that keep the university running.</p>
+            <span className="hm-cat-foot"><b>{loading ? '...' : nonTeachingCount}</b> open {nonTeachingCount === 1 ? 'role' : 'roles'} <em>Explore administrative vacancies &rarr;</em></span>
+          </button>
         </div>
       </section>
 
       {/* ─── OPEN POSITIONS SEARCH & ELONGATED VACANCY BOXES SECTION ─── */}
+      <div className="hm-wrap hm-grid">
       <section id="open-positions" className="open-positions-section" aria-label="Open Positions">
         <div className="section-header-row">
           <h2 className="section-title">CURRENT OPENINGS</h2>
@@ -863,25 +937,12 @@ function Home() {
             </button>
           </div>
 
-          {/* Checkbox Category Filters */}
+          {/* Classification chips */}
           <div className="filter-checkbox-row">
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e293b' }}>Filter by Category:</span>
-            <label className="filter-checkbox-label">
-              <input
-                type="checkbox"
-                checked={activeCategoryFilter.TEACHING}
-                onChange={() => toggleCategoryCheckbox('TEACHING')}
-              />
-              Teaching
-            </label>
-            <label className="filter-checkbox-label">
-              <input
-                type="checkbox"
-                checked={activeCategoryFilter.NON_TEACHING}
-                onChange={() => toggleCategoryCheckbox('NON_TEACHING')}
-              />
-              Non-Teaching
-            </label>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e293b' }}>Classification:</span>
+            <button type="button" className={`hm-chip${allCats ? ' on' : ''}`} onClick={() => setCategory('')}>All ({vacancies.length})</button>
+            <button type="button" className={`hm-chip${activeCategoryFilter.TEACHING ? ' on' : ''}`} onClick={() => setCategory('TEACHING')}>Teaching ({teachingCount})</button>
+            <button type="button" className={`hm-chip${activeCategoryFilter.NON_TEACHING ? ' on' : ''}`} onClick={() => setCategory('NON_TEACHING')}>Non-Teaching ({nonTeachingCount})</button>
 
             {(searchQuery || selectedDept || selectedCategory || activeCategoryFilter.TEACHING || activeCategoryFilter.NON_TEACHING) && (
               <button className="btn-clear-filters" onClick={clearAllFilters}>
@@ -958,6 +1019,58 @@ function Home() {
             })}
           </div>
         )}
+      </section>
+
+      <aside className="hm-side" aria-label="Help and links">
+        <div className="hm-card hm-card-dark">
+          <h3>Why DYPIU</h3>
+          <p>An interdisciplinary university in Akurdi, Pune, with schools spanning engineering, design, management, sciences and more.</p>
+          <a href="https://www.dypiu.ac.in" target="_blank" rel="noopener noreferrer">Visit dypiu.ac.in &rarr;</a>
+        </div>
+        <div className="hm-card">
+          <h3>Recruitment helpdesk</h3>
+          <p>Questions about a vacancy or your application?</p>
+          <a href="mailto:careers@dypiu.ac.in" className="hm-mail">careers@dypiu.ac.in</a>
+        </div>
+        <div className="hm-card">
+          <h3>Quick links</h3>
+          <ul>
+            <li><button type="button" onClick={() => navigate('/advertisments')}>All advertisements</button></li>
+            <li><button type="button" onClick={() => navigate('/login')}>Candidate login</button></li>
+            <li><button type="button" onClick={() => navigate('/register')}>Create a candidate account</button></li>
+          </ul>
+        </div>
+      </aside>
+      </div>
+
+      {/* ─── APPLICATION JOURNEY ─── */}
+      <section className="hm-wrap hm-journey" aria-label="How to apply">
+        <div className="hm-kicker">Transparent &amp; merit-driven process</div>
+        <h2>Your 4-step application journey</h2>
+        <div className="hm-steps">
+          <div><span>01</span><b>Select an opening</b><p>Review the eligibility and qualifications of each vacancy.</p></div>
+          <div><span>02</span><b>Apply online</b><p>Create a candidate account and submit your application form.</p></div>
+          <div><span>03</span><b>Document verification</b><p>Upload the documents HR requests and track their status.</p></div>
+          <div><span>04</span><b>Interview &amp; offer</b><p>Shortlisted candidates are called for interview by the selection committee.</p></div>
+        </div>
+      </section>
+
+      {/* ─── CAMPUS ─── */}
+      <section className="hm-wrap hm-campus" aria-label="Campus life">
+        <div className="hm-kicker">Akurdi, Pune campus</div>
+        <h2>Life &amp; environment at DYPIU</h2>
+        <div className="hm-photos">
+          {[
+            ['https://www.dypiu.ac.in/assets/images/home/campus_image_desktop.jpg', 'The campus', 'Our Akurdi campus'],
+            ['https://www.dypiu.ac.in/assets/images/news_event_img/1793093793_saLDTN7qgH_DSC05771-1mb.jpg', 'Convocation', 'Celebrating our graduates'],
+            ['https://www.dypiu.ac.in/assets/images/news_event_img/1793187788_1ccz5BkuiL_DSC05550-1mb.jpg', 'Smart Factory Centre of Excellence', 'Industry-linked research']
+          ].map(([src, label, caption]) => (
+            <figure key={src}>
+              <img src={src} alt={label} loading="lazy" onError={(e) => { e.currentTarget.closest('figure').style.display = 'none'; }} />
+              <figcaption><b>{label}</b><span>{caption}</span></figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       {/* ─── VACANCY DETAILS POP-UP MODAL ─── */}
