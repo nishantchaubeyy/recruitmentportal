@@ -57,6 +57,11 @@ async function main() {
     }
   } else {
     console.log(`[Seed] Administrator ${adminEmail} already exists - credentials left unchanged.`);
+    // The legacy ADMIN role is retired: the seed administrator is a Super Administrator.
+    if (adminUser.role === 'ADMIN') {
+      await prisma.user.update({ where: { id: adminUser.id }, data: { role: 'SUPER_ADMIN' } });
+      console.log(`[Seed] Promoted ${adminEmail} from legacy ADMIN to SUPER_ADMIN.`);
+    }
     if (!adminUser.admin) {
       await prisma.admin.create({ data: { userId: adminUser.id, name: 'HR Administrator' } });
     }
