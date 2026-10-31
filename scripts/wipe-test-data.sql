@@ -9,11 +9,11 @@
 
 BEGIN;
 
--- The kept account must exist and be an administrator.
+-- :keep is a comma-separated list of e-mails. The first one must exist and be an active administrator.
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "User" WHERE lower(email) = lower(:'keep') AND role IN ('SUPER_ADMIN', 'ADMIN') AND status = 'ACTIVE') THEN
-    RAISE EXCEPTION 'No active SUPER_ADMIN/ADMIN account with e-mail % exists; nothing was deleted.', :'keep';
+  IF NOT EXISTS (SELECT 1 FROM "User" WHERE lower(email) = lower(split_part(:'keep', ',', 1)) AND role IN ('SUPER_ADMIN', 'ADMIN') AND status = 'ACTIVE') THEN
+    RAISE EXCEPTION 'No active SUPER_ADMIN/ADMIN account with e-mail % exists; nothing was deleted.', split_part(:'keep', ',', 1);
   END IF;
 END $$;
 
@@ -22,7 +22,7 @@ TRUNCATE TABLE
   "Offer", "TalentPoolNote", "EmailLog", "PanelMember", "Evaluation", "Recusal", "Notification"
   RESTART IDENTITY CASCADE;
 
-DELETE FROM "User" WHERE lower(email) <> lower(:'keep');
+DELETE FROM "User" WHERE lower(email) <> ALL (string_to_array(lower(:'keep'), ','));
 
 -- The audit log is append-only; erasing it means switching its protection triggers off for this transaction.
 -- This needs the database owner. Skipped unless explicitly requested.

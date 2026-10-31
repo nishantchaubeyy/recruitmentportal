@@ -58,6 +58,7 @@ model Admin {
   userId    String   @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
+  tag       String?  // optional label shown next to the name, e.g. "Developer"
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

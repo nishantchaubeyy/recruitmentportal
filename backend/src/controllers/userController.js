@@ -28,7 +28,7 @@ const safeUserSelect = {
   updatedAt: true,
   totpEnabled: true,
   mustChangePassword: true,
-  admin: { select: { name: true } },
+  admin: { select: { name: true, tag: true } },
   applicant: { select: { name: true, mobile: true } }
 };
 

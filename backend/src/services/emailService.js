@@ -579,6 +579,39 @@ async function sendOTPEmail({ to, otpCode }) {
 }
 
 /**
+ * Send a new staff member their temporary login. The password must be changed at first sign-in.
+ */
+async function sendStaffCredentialsEmail({ to, name, password, roleLabel, tag, loginUrl }) {
+  const portalUrl = loginUrl || process.env.LOGIN_URL || 'https://intranet.dypiu.ac.in/recruitment/login';
+  const subject = 'Your DYPIU Recruitment Portal account';
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+      <div style="background-color: #721b28; padding: 18px 24px; color: #ffffff;">
+        <h2 style="margin: 0; font-size: 1.15rem; font-family: Georgia, serif;">D Y Patil International University</h2>
+        <p style="margin: 4px 0 0 0; font-size: 0.8rem; opacity: 0.9;">Staff & Faculty Recruitment Portal</p>
+      </div>
+      <div style="padding: 24px; color: #334155; line-height: 1.6;">
+        <p>Dear <strong>${escapeHtml(name)}</strong>,</p>
+        <p>An account has been created for you as <strong>${escapeHtml(roleLabel)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''}. Sign in with:</p>
+        <table style="margin: 16px 0; border-collapse: collapse;">
+          <tr><td style="padding: 4px 16px 4px 0; color: #64748b;">Email</td><td><strong>${escapeHtml(to)}</strong></td></tr>
+          <tr><td style="padding: 4px 16px 4px 0; color: #64748b;">Temporary password</td><td><strong style="font-family: monospace; font-size: 1.05rem;">${escapeHtml(password)}</strong></td></tr>
+        </table>
+        <p><a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#721b28;color:#fff;padding:10px 22px;border-radius:6px;text-decoration:none;font-weight:700;">Sign in</a></p>
+        <p style="font-size: 0.9rem; color: #64748b;">You will be asked to choose a new password the first time you sign in. Do not share this email.</p>
+      </div>
+    </div>
+  `;
+  return sendEmail({
+    to,
+    subject,
+    html,
+    text: `Your DYPIU recruitment portal account is ready.\nEmail: ${to}\nTemporary password: ${password}\nSign in: ${portalUrl}\nYou must change the password at first sign-in.`,
+    meta: { kind: 'STAFF_CREDENTIALS' }
+  });
+}
+
+/**
  * FEATURE 1: Send Zoom Interview Scheduled / Rescheduled Email.
  */
 async function sendInterviewScheduledEmail({
@@ -1237,6 +1270,7 @@ async function sendPanelistInterviewInvite({
 
 module.exports = {
   sendEmail,
+  sendStaffCredentialsEmail,
   getEmailProviderStatus,
   sendOTPEmail,
   sendSubmissionConfirmationEmail,

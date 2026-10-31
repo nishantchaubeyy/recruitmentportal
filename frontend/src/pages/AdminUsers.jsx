@@ -177,7 +177,7 @@ function AdminUsers() {
                       <tr key={u.id}>
                         <td>
                           <button onClick={() => openDetail(u)} style={{ all: 'unset', cursor: 'pointer' }}>
-                            <div style={{ fontWeight: 700 }}>{u.admin?.name || 'Staff account'}{isMe && <span className="ap-pill" style={{ marginLeft: 8 }}>You</span>}</div>
+                            <div style={{ fontWeight: 700 }}>{u.admin?.name || 'Staff account'}{u.admin?.tag && <span className="ap-pill" style={{ marginLeft: 8, background: '#ede9fe', color: '#5b21b6' }}>{u.admin.tag}</span>}{isMe && <span className="ap-pill" style={{ marginLeft: 8 }}>You</span>}</div>
                             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{u.email}</div>
                           </button>
                           <div style={{ marginTop: 4, display: 'flex', gap: 4, flexWrap: 'wrap' }}>

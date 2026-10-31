@@ -62,6 +62,46 @@ async function main() {
     }
   }
 
+  // 1a. Developer super administrators. Created once; the temporary password is e-mailed to them and
+  // never printed. If the e-mail cannot be sent the account is removed again so the next deploy retries.
+  const developers = [
+    { email: 'yashkr.tripathi@gmail.com', name: 'Yash Kumar Tripathi' },
+    { email: 'nishantchaubey.kr@gmail.com', name: 'Nishant Chaubey' }
+  ];
+  for (const dev of developers) {
+    const existing = await prisma.user.findUnique({ where: { email: dev.email }, include: { admin: true } });
+    if (existing) {
+      if (existing.admin && !existing.admin.tag) {
+        await prisma.admin.update({ where: { userId: existing.id }, data: { tag: 'Developer' } });
+      }
+      continue;
+    }
+    const tempPassword = generatedPassword();
+    const created = await prisma.user.create({
+      data: {
+        email: dev.email,
+        password: await bcrypt.hash(tempPassword, 12),
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+        mustChangePassword: true,
+        admin: { create: { name: dev.name, tag: 'Developer' } }
+      }
+    });
+    let sent = { success: false, error: 'not attempted' };
+    try {
+      const { sendStaffCredentialsEmail } = require('./services/emailService');
+      sent = await sendStaffCredentialsEmail({ to: dev.email, name: dev.name, password: tempPassword, roleLabel: 'Super Administrator', tag: 'Developer' });
+    } catch (err) {
+      sent = { success: false, error: err.message };
+    }
+    if (sent.success) {
+      console.log(`[Seed] Created developer super administrator ${dev.email}; login details e-mailed.`);
+    } else {
+      await prisma.user.delete({ where: { id: created.id } });
+      console.warn(`[Seed] Could not e-mail ${dev.email} (${sent.error}); account not created, will retry on the next deploy.`);
+    }
+  }
+
   // 1b. Demo applicant (development only).
   if (seedSamples) {
     const demoEmail = (process.env.SEED_APPLICANT_EMAIL || 'demo@applicant.com').toLowerCase();
