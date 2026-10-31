@@ -6,12 +6,10 @@ import { apiRequest } from '../utils/api';
 const STYLE = `
 .dh { background: linear-gradient(180deg, #7a1c2b, #651523); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 14px rgba(0,0,0,.28); border-bottom: 2px solid #d9a43c; }
 .dh-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(14px, 3vw, 44px); height: 64px; }
-.dh-brand { text-decoration: none; color: #fff; display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1.1; }
-.dh-brand b { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: clamp(.95rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dh-brand small { color: #f2b01e; font-size: .64rem; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; margin-top: 3px; }
+.dh-brand { text-decoration: none; color: #fff; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
+.dh-brand img { height: 46px; width: auto; flex-shrink: 0; background: #fff; border-radius: 10px; padding: 4px; box-sizing: content-box; }
+.dh-brand b { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: clamp(.95rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .dh-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 32px); flex-shrink: 0; }
-.dh-link { color: #fff; text-decoration: none; font-weight: 600; font-size: .98rem; padding: 6px 2px; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
-.dh-link:hover, .dh-link.active { color: #f2b01e; border-color: #f2b01e; }
 .dh-login { background: #f2b01e; color: #4a0f1a; border: 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: .88rem; letter-spacing: .06em; text-transform: uppercase; padding: 9px 22px; cursor: pointer; transition: transform .15s, background .15s; }
 .dh-login:hover { background: #ffc94a; transform: translateY(-1px); }
 .dh-user { position: relative; }
@@ -30,10 +28,10 @@ const STYLE = `
 .dh-item.danger svg { color: #f87171; }
 .dh-sep { height: 1px; background: rgba(255,255,255,.1); margin: 6px 0; }
 @media (max-width: 560px) {
-  .dh-inner { height: 58px; }
-  .dh-brand b { letter-spacing: .06em; font-size: .82rem; }
-  .dh-brand small { letter-spacing: .2em; font-size: .56rem; }
-  .dh-link { font-size: .85rem; }
+  .dh-inner { height: auto; min-height: 60px; padding-top: 6px; padding-bottom: 6px; }
+  .dh-brand { gap: 9px; }
+  .dh-brand img { height: 34px; padding: 3px; border-radius: 8px; }
+  .dh-brand b { letter-spacing: .05em; font-size: .78rem; line-height: 1.2; }
   .dh-login { padding: 8px 14px; font-size: .78rem; }
   .dh-avatar { width: 38px; height: 38px; }
 }
@@ -103,16 +101,12 @@ function Header() {
     <header className="dh">
       <style>{STYLE}</style>
       <div className="dh-inner">
-        <Link to="/" className="dh-brand" aria-label="D Y Patil International University - Recruitment Portal">
+        <Link to="/" className="dh-brand" aria-label="D Y Patil International University">
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
           <b>D Y Patil International University</b>
-          <small>Recruitment Portal</small>
         </Link>
 
         <nav className="dh-nav">
-          <Link to="/advertisments" className={`dh-link${location.pathname === '/advertisments' || location.pathname === '/advertisements' ? ' active' : ''}`}>
-            Advertisements
-          </Link>
-
           {!user ? (
             <button type="button" className="dh-login" onClick={() => navigate('/login')}>Login</button>
           ) : (

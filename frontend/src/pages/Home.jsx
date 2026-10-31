@@ -779,7 +779,7 @@ function Home() {
         .hm-hero { padding-top: 34px; padding-bottom: 8px; }
         .hm-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8B1235; background: #fdf2f4; border: 1px solid #f5d0d7; padding: 6px 14px; border-radius: 999px; }
         .hm-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #F2B01E; box-shadow: 0 0 0 3px rgba(242,176,30,.3); }
-        .hm-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.9rem, 4.4vw, 3.1rem); line-height: 1.12; font-weight: 800; color: #1c1917; margin: 16px 0 10px; max-width: 880px; text-transform: none; letter-spacing: -.01em; }
+        .hm-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.9rem, 4.4vw, 3.1rem); line-height: 1.12; font-weight: 800; color: #1c1917; margin: 0 0 10px; max-width: 880px; text-transform: none; letter-spacing: -.01em; }
         .hm-title span { color: #8B1235; }
         .hm-lead { color: #57534e; font-size: 1.05rem; line-height: 1.65; max-width: 760px; margin: 0 0 26px; }
         .hm-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -858,7 +858,6 @@ function Home() {
 
       {/* ─── HERO / CAREERS ─── */}
       <section className="hm-wrap hm-hero" aria-label="Careers">
-        <div className="hm-eyebrow"><i /> Careers at DYPIU</div>
         <h1 className="hm-title">Build Your Academic &amp; Research Legacy at <span>DYPIU</span></h1>
         <p className="hm-lead">
           Join a community of scholars, researchers and professionals at D Y Patil International University, Akurdi, Pune.
@@ -867,13 +866,11 @@ function Home() {
 
         <div className="hm-cats">
           <button type="button" className="hm-cat hm-cat-a" onClick={() => navigate('/teaching')}>
-            <span className="hm-cat-tag">Faculty &amp; Research</span>
             <strong>Teaching Appointments</strong>
             <p>Professors, Associate and Assistant Professors, and research faculty across our schools.</p>
             <span className="hm-cat-foot"><b>{loading ? '...' : teachingCount}</b> open {teachingCount === 1 ? 'role' : 'roles'} <em>Browse faculty vacancies &rarr;</em></span>
           </button>
           <button type="button" className="hm-cat hm-cat-b" onClick={() => navigate('/non-teaching')}>
-            <span className="hm-cat-tag">Executive &amp; Operations</span>
             <strong>Non-Teaching Roles</strong>
             <p>Administration, technical, laboratory, library and support roles that keep the university running.</p>
             <span className="hm-cat-foot"><b>{loading ? '...' : nonTeachingCount}</b> open {nonTeachingCount === 1 ? 'role' : 'roles'} <em>Explore administrative vacancies &rarr;</em></span>
@@ -1037,7 +1034,6 @@ function Home() {
           <ul>
             <li><button type="button" onClick={() => navigate('/advertisments')}>All advertisements</button></li>
             <li><button type="button" onClick={() => navigate('/login')}>Candidate login</button></li>
-            <li><button type="button" onClick={() => navigate('/register')}>Create a candidate account</button></li>
           </ul>
         </div>
       </aside>
@@ -1045,7 +1041,6 @@ function Home() {
 
       {/* ─── APPLICATION JOURNEY ─── */}
       <section className="hm-wrap hm-journey" aria-label="How to apply">
-        <div className="hm-kicker">Transparent &amp; merit-driven process</div>
         <h2>Your 4-step application journey</h2>
         <div className="hm-steps">
           <div><span>01</span><b>Select an opening</b><p>Review the eligibility and qualifications of each vacancy.</p></div>
@@ -1057,7 +1052,6 @@ function Home() {
 
       {/* ─── CAMPUS ─── */}
       <section className="hm-wrap hm-campus" aria-label="Campus life">
-        <div className="hm-kicker">Akurdi, Pune campus</div>
         <h2>Life &amp; environment at DYPIU</h2>
         <div className="hm-photos">
           {[
