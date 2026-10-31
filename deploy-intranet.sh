@@ -97,7 +97,15 @@ echo -e "\n${YELLOW}[3/7] Running automated tests and build check...${NC}"
 cd "$PROJECT_DIR/backend"
 npx prisma generate --schema=../prisma/schema.prisma
 npx prisma validate --schema=../prisma/schema.prisma
-NODE_ENV=test JWT_SECRET="deploy-test-secret-0123456789-0123456789-abcdef" npm test
+# The tests must never see production settings (mail provider, database, secrets): they would send
+# real e-mail and behave differently from CI. Hide the real .env and run with a clean environment.
+mv "$PROJECT_DIR/backend/.env" "$PROJECT_DIR/backend/.env.deploy-hold"
+trap 'mv -f "$PROJECT_DIR/backend/.env.deploy-hold" "$PROJECT_DIR/backend/.env" 2>/dev/null || true' EXIT
+env -i PATH="$PATH" HOME="$HOME" NODE_ENV=test \
+    JWT_SECRET="deploy-test-secret-0123456789-0123456789-abcdef" \
+    npm test
+mv -f "$PROJECT_DIR/backend/.env.deploy-hold" "$PROJECT_DIR/backend/.env"
+trap - EXIT
 cd "$PROJECT_DIR/frontend"
 VITE_API_URL="/recruitment/api" npm run build
 
