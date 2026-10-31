@@ -10,12 +10,15 @@
 BEGIN;
 
 -- :keep is a comma-separated list of e-mails. The first one must exist and be an active administrator.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM "User" WHERE lower(email) = lower(split_part(:'keep', ',', 1)) AND role IN ('SUPER_ADMIN', 'ADMIN') AND status = 'ACTIVE') THEN
-    RAISE EXCEPTION 'No active SUPER_ADMIN/ADMIN account with e-mail % exists; nothing was deleted.', split_part(:'keep', ',', 1);
-  END IF;
-END $$;
+-- (psql does not substitute variables inside DO $$ blocks, so the check uses \gset / \if.)
+SELECT NOT EXISTS (
+  SELECT 1 FROM "User"
+  WHERE lower(email) = lower(split_part(:'keep', ',', 1)) AND role IN ('SUPER_ADMIN', 'ADMIN') AND status = 'ACTIVE'
+) AS keep_missing \gset
+\if :keep_missing
+  \echo 'No active SUPER_ADMIN/ADMIN account exists for the first kept e-mail. Nothing was deleted.'
+  SELECT 1/0;
+\endif
 
 TRUNCATE TABLE
   "Application", "Applicant", "Job", "Interview", "VacancyInterest", "DocumentRequest", "CandidateDocument",

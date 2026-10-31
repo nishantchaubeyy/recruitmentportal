@@ -41,7 +41,7 @@ if [ "$(echo "$SEED_EMAIL" | tr 'A-Z' 'a-z')" != "$(echo "$FIRST_KEEP" | tr 'A-Z
   exit 1
 fi
 
-echo "Database : ${DB_URL%%@*}@... (credentials hidden)"
+echo "Database : $(echo "$DB_URL" | sed -E 's#://[^@]*@#://***@#') (credentials hidden)"
 echo "Keep     : $KEEP"
 echo "Audit log: $([ "$WIPE_AUDIT" = 1 ] && echo 'WILL BE ERASED' || echo 'kept')"
 echo "Uploads  : ${UPLOAD_DIR:-<not set, files will not be touched>}"
