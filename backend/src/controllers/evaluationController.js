@@ -1,58 +1,78 @@
 const prisma = require('../services/prisma');
 const { logAuditAction } = require('../services/auditService');
-const { isAdminRole } = require('../utils/access');
+const { isAdminRole, isPanelistOf } = require('../utils/access');
 const { cleanString } = require('../utils/validate');
+const { rubricForInterview, weightedScore, parseCriteria } = require('./rubricController');
+const { notifyStaff } = require('../services/staffNotify');
 
 const RECOMMENDATIONS = ['RECOMMEND', 'RECOMMEND_WITH_RESERVATION', 'DO_NOT_RECOMMEND'];
-const SCORE_FIELDS = ['communication', 'technicalScore', 'experienceScore', 'domainScore'];
-const MAX_SCORE = 10;
 
-/** Parse a 0-10 integer score; returns null when invalid. */
-function parseScore(value) {
-  const n = Number(value);
-  return Number.isInteger(n) && n >= 0 && n <= MAX_SCORE ? n : null;
+/** Validates {criterionKey: whole number 0..max} against the rubric. Returns { scores } or { error }. */
+function parseScores(criteria, input) {
+  if (!input || typeof input !== 'object') return { error: 'Scores are required.' };
+  const scores = {};
+  for (const c of criteria) {
+    const n = Number(input[c.key]);
+    if (input[c.key] === undefined || input[c.key] === '' || !Number.isInteger(n) || n < 0 || n > c.max) {
+      return { error: `"${c.label}" must be a whole number between 0 and ${c.max}.` };
+    }
+    scores[c.key] = n;
+  }
+  return { scores };
 }
 
-function averageOf(scores) {
-  return Math.round((SCORE_FIELDS.reduce((sum, key) => sum + scores[key], 0) / SCORE_FIELDS.length) * 100) / 100;
+async function loadInterview(id) {
+  return prisma.interview.findUnique({
+    where: { id },
+    select: { id: true, status: true, rubricId: true, jobId: true, job: { select: { type: true } } }
+  });
 }
 
 /**
- * POST /interviews/:id/evaluation - one score sheet per panel member.
+ * GET /interviews/:id/rubric - the scoring sheet for this interview (panel members and HR).
+ */
+async function getRubric(req, res) {
+  try {
+    const interview = await loadInterview(req.params.id);
+    if (!interview) return res.status(404).json({ error: 'Interview not found.' });
+    if (!isAdminRole(req.user.role) && !(await isPanelistOf(req.user, interview.id))) return res.status(404).json({ error: 'Interview not found.' });
+    return res.json(await rubricForInterview(interview));
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to load the scoring sheet.' });
+  }
+}
+
+/**
+ * POST /interviews/:id/evaluation - one score sheet per panel member, scored against the interview's rubric.
  */
 async function submitEvaluation(req, res) {
   const { id: interviewId } = req.params;
   const body = req.body || {};
 
-  const scores = {};
-  for (const field of SCORE_FIELDS) {
-    const parsed = parseScore(body[field]);
-    if (parsed === null) {
-      return res.status(400).json({ error: `"${field}" must be a whole number between 0 and ${MAX_SCORE}.` });
-    }
-    scores[field] = parsed;
-  }
   if (!RECOMMENDATIONS.includes(body.recommendation)) {
     return res.status(400).json({ error: `Recommendation must be one of: ${RECOMMENDATIONS.join(', ')}.` });
   }
 
   try {
-    const interview = await prisma.interview.findUnique({
-      where: { id: interviewId },
-      select: { id: true, status: true, panelMembers: { where: { userId: req.user.id }, select: { id: true } } }
-    });
-
+    const interview = await loadInterview(interviewId);
     // Only members of the interview panel may score it - hide existence from everyone else.
-    if (!interview || interview.panelMembers.length === 0) {
+    if (!interview || !(await isPanelistOf(req.user, interviewId))) {
       return res.status(404).json({ error: 'Interview not found.' });
     }
     if (interview.status === 'CANCELLED') {
       return res.status(409).json({ error: 'This interview was cancelled and cannot be evaluated.' });
     }
 
+    const rubric = await rubricForInterview(interview);
+    if (!rubric) return res.status(409).json({ error: 'No scoring sheet is configured. Ask HR to set one up.' });
+
+    const parsed = parseScores(rubric.criteria, body.scores);
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+
     const data = {
-      ...scores,
-      totalScore: averageOf(scores),
+      rubricId: rubric.id,
+      scores: JSON.stringify(parsed.scores),
+      totalScore: weightedScore(rubric.criteria, parsed.scores),
       recommendation: body.recommendation,
       remarks: cleanString(body.remarks, 3000)
     };
@@ -68,7 +88,7 @@ async function submitEvaluation(req, res) {
       userId: req.user.id,
       targetType: 'Evaluation',
       targetId: evaluation.id,
-      details: { interviewId, recommendation: data.recommendation, totalScore: data.totalScore },
+      details: { interviewId, rubric: rubric.name, recommendation: data.recommendation, totalScore: data.totalScore },
       req
     });
 
@@ -89,16 +109,15 @@ async function getEvaluationsByInterview(req, res) {
   try {
     const where = { interviewId };
     if (!isAdminRole(req.user.role)) {
-      const onPanel = await prisma.interviewPanel.findFirst({ where: { interviewId, userId: req.user.id }, select: { id: true } });
-      if (!onPanel) return res.status(404).json({ error: 'Interview not found.' });
+      if (!(await isPanelistOf(req.user, interviewId))) return res.status(404).json({ error: 'Interview not found.' });
       where.evaluatorId = req.user.id;
     }
 
     const evaluations = await prisma.evaluation.findMany({
       where,
-      include: { evaluator: { select: { id: true, email: true, role: true } } }
+      include: { evaluator: { select: { id: true, email: true, role: true, admin: { select: { name: true } } } } }
     });
-    return res.json(evaluations);
+    return res.json(evaluations.map((e) => ({ ...e, scores: e.scores ? JSON.parse(e.scores) : null })));
   } catch (error) {
     return res.status(500).json({ error: 'Failed to retrieve evaluations.' });
   }
@@ -113,7 +132,7 @@ async function updateEvaluation(req, res) {
   try {
     const evaluation = await prisma.evaluation.findUnique({
       where: { id: req.params.id },
-      include: { interview: { select: { status: true } } }
+      include: { interview: { select: { id: true, status: true, rubricId: true, jobId: true, job: { select: { type: true } } } } }
     });
     if (!evaluation || evaluation.evaluatorId !== req.user.id) {
       return res.status(404).json({ error: 'Evaluation not found.' });
@@ -123,21 +142,20 @@ async function updateEvaluation(req, res) {
     }
 
     const data = {};
-    for (const field of SCORE_FIELDS) {
-      if (body[field] === undefined) continue;
-      const parsed = parseScore(body[field]);
-      if (parsed === null) return res.status(400).json({ error: `"${field}" must be a whole number between 0 and ${MAX_SCORE}.` });
-      data[field] = parsed;
+    if (body.scores !== undefined) {
+      const rubric = evaluation.rubricId
+        ? await prisma.evaluationRubric.findUnique({ where: { id: evaluation.rubricId } }).then((r) => (r ? { ...r, criteria: parseCriteria(r.criteria) } : null))
+        : await rubricForInterview(evaluation.interview);
+      if (!rubric) return res.status(409).json({ error: 'The scoring sheet for this evaluation no longer exists.' });
+      const parsed = parseScores(rubric.criteria, body.scores);
+      if (parsed.error) return res.status(400).json({ error: parsed.error });
+      Object.assign(data, { rubricId: rubric.id, scores: JSON.stringify(parsed.scores), totalScore: weightedScore(rubric.criteria, parsed.scores) });
     }
     if (body.recommendation !== undefined) {
       if (!RECOMMENDATIONS.includes(body.recommendation)) return res.status(400).json({ error: 'Invalid recommendation.' });
       data.recommendation = body.recommendation;
     }
     if (body.remarks !== undefined) data.remarks = cleanString(body.remarks, 3000);
-
-    if (SCORE_FIELDS.some((f) => data[f] !== undefined)) {
-      data.totalScore = averageOf({ ...evaluation, ...data });
-    }
 
     const updated = await prisma.evaluation.update({ where: { id: evaluation.id }, data });
 
@@ -156,8 +174,85 @@ async function updateEvaluation(req, res) {
   }
 }
 
+/**
+ * POST /interviews/:id/recuse { reason } - a panel member declares a conflict of interest and steps aside.
+ * Their access to the interview ends at once and HR is told so a replacement can be arranged.
+ */
+async function recuseFromInterview(req, res) {
+  const reason = cleanString(req.body?.reason, 1000);
+  if (reason.length < 10) return res.status(400).json({ error: 'Please describe the conflict of interest (at least a sentence).' });
+
+  try {
+    const interview = await prisma.interview.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, status: true, title: true, job: { select: { position: true } } }
+    });
+    if (!interview || !(await isPanelistOf(req.user, interview.id))) return res.status(404).json({ error: 'Interview not found.' });
+    if (interview.status === 'COMPLETED') return res.status(409).json({ error: 'This interview is already completed.' });
+
+    const submitted = await prisma.evaluation.count({ where: { interviewId: interview.id, evaluatorId: req.user.id } });
+    if (submitted > 0) return res.status(409).json({ error: 'You have already scored this interview, so you cannot recuse from it now. Contact HR.' });
+
+    await prisma.recusal.create({ data: { interviewId: interview.id, userId: req.user.id, email: req.user.email, reason } });
+
+    await logAuditAction({
+      action: 'INTERVIEW_RECUSAL', userId: req.user.id, targetType: 'Interview', targetId: interview.id, severity: 'WARNING',
+      summary: `${req.user.email} recused from "${interview.title || interview.job?.position}" for a conflict of interest`, details: { reason }, req
+    });
+    notifyStaff({
+      permissions: 'interviews.manage',
+      content: `${req.user.name || req.user.email} recused from "${interview.title || interview.job?.position}": ${reason.slice(0, 120)}. A replacement panelist may be needed.`,
+      type: 'INTERVIEW', link: '/admin/interviews'
+    });
+
+    return res.status(201).json({ message: 'You have been removed from this interview. HR has been told.' });
+  } catch (error) {
+    if (error.code === 'P2002') return res.status(409).json({ error: 'You have already recused from this interview.' });
+    console.error('Recusal error:', error);
+    return res.status(500).json({ error: 'Failed to record the recusal.' });
+  }
+}
+
+/**
+ * GET /interviews/:id/results - HR's consolidated panel sheet: every member's score per criterion and the average.
+ */
+async function getPanelResults(req, res) {
+  try {
+    const interview = await prisma.interview.findUnique({
+      where: { id: req.params.id },
+      include: {
+        job: { select: { type: true, position: true } },
+        selectedMembers: { include: { member: { select: { name: true, email: true } } } },
+        recusals: true,
+        evaluations: { include: { evaluator: { select: { email: true, admin: { select: { name: true } } } } } }
+      }
+    });
+    if (!interview) return res.status(404).json({ error: 'Interview not found.' });
+    const rubric = await rubricForInterview(interview);
+    const sheets = interview.evaluations.map((e) => ({
+      evaluator: e.evaluator?.admin?.name || e.evaluator?.email,
+      email: e.evaluator?.email,
+      scores: e.scores ? JSON.parse(e.scores) : null,
+      total: e.totalScore,
+      recommendation: e.recommendation,
+      remarks: e.remarks
+    }));
+    const average = sheets.length ? Math.round((sheets.reduce((s, x) => s + x.total, 0) / sheets.length) * 100) / 100 : null;
+    const recusedEmails = new Set(interview.recusals.map((r) => r.email.toLowerCase()));
+    const pending = interview.selectedMembers
+      .filter((m) => !recusedEmails.has(m.member.email.toLowerCase()) && !sheets.some((x) => (x.email || '').toLowerCase() === m.member.email.toLowerCase()))
+      .map((m) => m.member.name);
+    return res.json({ rubric, sheets, average, pending, recusals: interview.recusals.map((r) => ({ email: r.email, reason: r.reason, at: r.createdAt })) });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to build the panel results.' });
+  }
+}
+
 module.exports = {
+  getRubric,
   submitEvaluation,
   getEvaluationsByInterview,
-  updateEvaluation
+  updateEvaluation,
+  recuseFromInterview,
+  getPanelResults
 };

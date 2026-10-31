@@ -495,6 +495,14 @@ Akurdi, Pune`;
  */
 async function sendApplicationStatusEmail({ to, candidateName, applicationNumber, position, status, statusLabel, nextStep, comment, meta }) {
   const label = statusLabel || status;
+  try {
+    const custom = await require('./emailTemplates').renderOverride('APPLICATION_STATUS', {
+      name: candidateName, applicationNumber, position, status: label, nextStep: nextStep || '', comment: comment ? `Remarks: ${comment}` : ''
+    });
+    if (custom) return sendEmail({ to, subject: custom.subject, html: custom.html, text: custom.text, meta });
+  } catch (err) {
+    console.warn('[Email] Custom status template failed, using the built-in one:', err.message);
+  }
   const subject = `Application Status Update: ${label} - ${applicationNumber} | DYPIU`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
@@ -587,7 +595,8 @@ async function sendInterviewScheduledEmail({
   interviewerName,
   interviewType,
   notes,
-  isRescheduled = false
+  isRescheduled = false,
+  attachments
 }) {
   const formattedDate = new Date(interviewDate).toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -712,7 +721,8 @@ async function sendInterviewScheduledEmail({
     to,
     subject,
     html,
-    text: `Dear ${candidateName}, Your interview for ${jobTitle} is scheduled on ${formattedDate} at ${timeDisplay}. Meeting Link: ${zoomLink}`
+    text: `Dear ${candidateName}, Your interview for ${jobTitle} is scheduled on ${formattedDate} at ${timeDisplay}. Meeting Link: ${zoomLink}`,
+    attachments: attachments && attachments.length ? attachments : undefined
   });
 }
 
@@ -992,7 +1002,8 @@ async function sendCandidateInterviewInvite({
   zoomJoinUrl,
   zoomMeetingId,
   zoomPassword,
-  notes
+  notes,
+  attachments
 }) {
   const formattedDate = new Date(scheduledAt).toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -1092,7 +1103,8 @@ async function sendCandidateInterviewInvite({
     to,
     subject,
     html,
-    text: `Interview scheduled for ${position} on ${formattedDate} at ${formattedTime}. Panel: ${panelName}. Meeting Link: ${zoomJoinUrl || 'N/A'}`
+    text: `Interview scheduled for ${position} on ${formattedDate} at ${formattedTime}. Panel: ${panelName}. Meeting Link: ${zoomJoinUrl || 'N/A'}`,
+    attachments: attachments && attachments.length ? attachments : undefined
   });
 }
 

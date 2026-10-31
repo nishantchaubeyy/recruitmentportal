@@ -5,24 +5,108 @@ on:
     branches:
       - main
 
+# The workflow gets read-only repository access and nothing else.
+permissions:
+  contents: read
+
 concurrency:
   group: recruitment-production
   cancel-in-progress: false
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Gate: runs on a disposable GitHub-hosted machine. Nothing reaches the server
+  # unless every check here passes.
+  # ---------------------------------------------------------------------------
+  verify:
+    name: Tests and security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-only-secret-0123456789-0123456789-abcdef
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - name: Check out the pushed commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Refuse committed secrets
+        run: |
+          set -e
+          # Real environment files must never be in git (only *.example templates).
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v -E '\.example$|frontend/\.env\.production$' || true)
+          if [ -n "$bad" ]; then echo "Committed environment file(s):"; echo "$bad"; exit 1; fi
+          # Private keys and obvious credentials in tracked files.
+          if git grep -n -I -E -- '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- . ':!*.md'; then
+            echo "A secret appears to be committed."; exit 1
+          fi
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate the Prisma schema and migrations folder
+        working-directory: backend
+        run: |
+          set -e
+          npx prisma validate --schema=../prisma/schema.prisma
+          # Every migration folder needs a migration.sql, and names must sort in order.
+          for d in ../prisma/migrations/*/; do
+            [ -f "$d/migration.sql" ] || { echo "Missing migration.sql in $d"; exit 1; }
+          done
+          ls ../prisma/migrations | grep -E '^[0-9]{14}_' | sort -c
+
+      - name: Backend tests
+        working-directory: backend
+        run: npm test
+
+      - name: Frontend production build
+        working-directory: frontend
+        env:
+          VITE_API_URL: /recruitment/api
+        run: npm run build
+
+      - name: Dependency vulnerability scan (production dependencies, high or critical)
+        run: |
+          (cd backend && npm audit --omit=dev --audit-level=high)
+          (cd frontend && npm audit --omit=dev --audit-level=high)
+
+  # ---------------------------------------------------------------------------
+  # Deploy: runs on the server, only after the gate passed.
+  # ---------------------------------------------------------------------------
   deploy:
     name: Deploy Recruitment to Intranet
+    needs: verify
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, recruitment]
-
+    timeout-minutes: 30
     steps:
-      - name: Update production repository
+      - name: Update production repository to the verified commit
+        env:
+          SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
           cd /opt/dypiu-recruitment/repo
+          # Remember what is live now so a failed release can be rolled back.
+          git rev-parse HEAD > /opt/dypiu-recruitment/.previous-release || true
           git fetch origin main
-          git reset --hard origin/main
+          # Deploy exactly the commit that passed the tests, not whatever main has moved on to.
+          git reset --hard "$SHA"
 
-      - name: Deploy application
+      - name: Deploy application (tests, backup, migrations, build, reload)
         run: |
+          set -euo pipefail
           cd /opt/dypiu-recruitment/repo
           chmod +x deploy-intranet.sh
           ./deploy-intranet.sh
@@ -38,3 +122,24 @@ jobs:
           curl --fail --silent --show-error \
             --retry 15 --retry-delay 2 --retry-connrefused \
             https://intranet.dypiu.ac.in/recruitment/api/health
+
+      - name: Verify security headers
+        run: |
+          set -e
+          headers=$(curl --silent --show-error --head https://intranet.dypiu.ac.in/recruitment/)
+          echo "$headers"
+          echo "$headers" | grep -qi '^strict-transport-security' || echo "::warning::HSTS header is missing on the public site"
+          echo "$headers" | grep -qi '^x-content-type-options' || echo "::warning::X-Content-Type-Options header is missing"
+
+      - name: Roll back the code if the release is unhealthy
+        if: failure()
+        run: |
+          set -u
+          cd /opt/dypiu-recruitment/repo
+          PREV=$(cat /opt/dypiu-recruitment/.previous-release 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            echo "::error::Release failed. Restoring code at $PREV (database migrations are forward-only and are NOT undone; restore the pre-deploy backup if needed)."
+            git reset --hard "$PREV"
+            cd backend && npm install --include=dev --no-audit --no-fund && npx prisma generate --schema=../prisma/schema.prisma || true
+            cd .. && (pm2 reload ecosystem.config.js --env production || true)
+          fi

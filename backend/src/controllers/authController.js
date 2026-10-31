@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 const prisma = require('../services/prisma');
 const { logAuditAction } = require('../services/auditService');
 const { sendOTPEmail } = require('../services/emailService');
+const { permissionsFor } = require('../constants/permissions');
+const totp = require('../utils/totp');
 const {
   JWT_SECRET,
   REFRESH_SECRET,
@@ -58,7 +60,7 @@ function safeEqual(a, b) {
 }
 
 function signTokens(user) {
-  const base = { id: user.id, role: user.role };
+  const base = { id: user.id, role: user.role, tv: user.tokenVersion || 0 };
   const accessToken = jwt.sign({ ...base, typ: 'access' }, JWT_SECRET, {
     algorithm: JWT_ALGORITHM,
     expiresIn: ACCESS_TOKEN_TTL
@@ -75,8 +77,28 @@ function publicUser(user) {
     id: user.id,
     email: user.email,
     role: user.role,
-    name: user.admin?.name || user.applicant?.name || 'User'
+    name: user.admin?.name || user.applicant?.name || 'User',
+    permissions: permissionsFor(user.role),
+    mustChangePassword: Boolean(user.mustChangePassword),
+    totpEnabled: Boolean(user.totpEnabled),
+    twoFactorRequired: twoFactorMandatory(user)
   };
+}
+
+const STAFF = ['SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'ADMIN', 'COMMITTEE_MEMBER'];
+const PRIVILEGED = ['SUPER_ADMIN', 'HR_ADMIN', 'ADMIN'];
+
+/** REQUIRE_STAFF_2FA=all | privileged | (unset). Staff who must use 2FA but have not enrolled are forced to. */
+function twoFactorMandatory(user) {
+  const mode = (process.env.REQUIRE_STAFF_2FA || '').toLowerCase();
+  if (user.totpEnabled) return false;
+  if (mode === 'all') return STAFF.includes(user.role);
+  if (mode === 'privileged') return PRIVILEGED.includes(user.role);
+  return false;
+}
+
+function signChallenge(user) {
+  return jwt.sign({ id: user.id, typ: '2fa' }, VERIFY_SECRET, { algorithm: JWT_ALGORITHM, expiresIn: '5m' });
 }
 
 /**
@@ -222,7 +244,7 @@ async function resetPassword(req, res) {
     if (!user || user.status !== 'ACTIVE') {
       return res.status(400).json({ error: 'Invalid or expired code. Please request a new one.' });
     }
-    await prisma.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(newPassword, BCRYPT_COST) } });
+    await prisma.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(newPassword, BCRYPT_COST), mustChangePassword: false, passwordChangedAt: new Date(), tokenVersion: { increment: 1 } } });
     loginFailures.forEach((_, key) => { if (key.startsWith(`${email}|`)) loginFailures.delete(key); });
     await logAuditAction({ action: 'PASSWORD_RESET_COMPLETED', userId: user.id, targetType: 'User', targetId: user.id, req });
     return res.json({ message: 'Password updated. You can now sign in with your new password.' });
@@ -368,6 +390,10 @@ async function login(req, res) {
       return res.status(403).json({ error: 'Account disabled. Please contact the system administrator.' });
     }
 
+    if (user.totpEnabled && STAFF.includes(user.role)) {
+      // Password accepted; the sign-in completes at POST /auth/2fa/verify.
+      return res.json({ twoFactorRequired: true, challengeToken: signChallenge(user) });
+    }
     loginFailures.delete(lockKey);
 
     const { accessToken, refreshToken } = signTokens(user);
@@ -392,7 +418,11 @@ async function login(req, res) {
         id: user.id,
         email: user.email,
         role: user.role,
-        name: name || 'User'
+        name: name || 'User',
+        permissions: permissionsFor(user.role),
+        mustChangePassword: Boolean(user.mustChangePassword),
+        totpEnabled: Boolean(user.totpEnabled),
+        twoFactorRequired: twoFactorMandatory(user)
       }
     });
   } catch (error) {
@@ -422,7 +452,7 @@ async function refreshToken(req, res) {
       include: { applicant: true, admin: true }
     });
 
-    if (!user || user.status !== 'ACTIVE') {
+    if (!user || user.status !== 'ACTIVE' || (decoded.tv || 0) !== (user.tokenVersion || 0)) {
       return res.status(401).json({ error: 'Session is no longer valid.' });
     }
 
@@ -444,6 +474,8 @@ async function getMe(req, res) {
         id: true,
         email: true,
         role: true,
+        mustChangePassword: true,
+        totpEnabled: true,
         applicant: { select: { id: true, name: true, mobile: true } },
         admin: { select: { id: true, name: true } }
       }
@@ -456,6 +488,10 @@ async function getMe(req, res) {
       email: user.email,
       role: user.role,
       name: user.admin?.name || user.applicant?.name || 'User',
+      permissions: permissionsFor(user.role),
+      mustChangePassword: user.mustChangePassword,
+      totpEnabled: user.totpEnabled,
+      twoFactorRequired: twoFactorMandatory(user),
       profileDetails: user.admin || user.applicant
     });
   } catch (error) {
@@ -486,9 +522,15 @@ async function changePassword(req, res) {
       return res.status(400).json({ error: 'Current password is incorrect.' });
     }
 
-    await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: { password: await bcrypt.hash(newPassword, BCRYPT_COST) }
+      data: {
+        password: await bcrypt.hash(newPassword, BCRYPT_COST),
+        mustChangePassword: false,
+        passwordChangedAt: new Date(),
+        tokenVersion: { increment: 1 }
+      },
+      include: { applicant: true, admin: true }
     });
 
     await logAuditAction({
@@ -499,10 +541,150 @@ async function changePassword(req, res) {
       req
     });
 
-    return res.json({ message: 'Password updated successfully.' });
+    // Every older token is now invalid, so hand this device a fresh one.
+    const fresh = signTokens(updatedUser);
+    return res.json({ message: 'Password updated successfully.', token: fresh.accessToken, refreshToken: fresh.refreshToken, user: publicUser(updatedUser) });
   } catch (error) {
     console.error('Change password error:', error);
     return res.status(500).json({ error: 'Failed to change password.' });
+  }
+}
+
+/**
+ * POST /auth/2fa/verify - second step of a staff sign-in. Accepts an authenticator code or a recovery code.
+ */
+async function verifyTwoFactorLogin(req, res) {
+  const { challengeToken, code } = req.body || {};
+  let decoded;
+  try {
+    decoded = jwt.verify(String(challengeToken || ''), VERIFY_SECRET, { algorithms: [JWT_ALGORITHM] });
+    if (decoded.typ !== '2fa') throw new Error('wrong type');
+  } catch {
+    return res.status(401).json({ error: 'Your sign-in expired. Please enter your password again.' });
+  }
+
+  const lockKey = `2fa|${decoded.id}`;
+  const failure = loginFailures.get(lockKey);
+  if (failure?.lockedUntil && failure.lockedUntil > Date.now()) {
+    return res.status(429).json({ error: 'Too many incorrect codes. Please wait a few minutes and sign in again.' });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: decoded.id }, include: { applicant: true, admin: true } });
+    if (!user || user.status !== 'ACTIVE' || !user.totpEnabled) {
+      return res.status(401).json({ error: 'Session is no longer valid.' });
+    }
+
+    let ok = totp.verifyTotp(user.totpSecret, code);
+    let usedRecovery = false;
+    if (!ok) {
+      const hashes = JSON.parse(user.recoveryCodes || '[]');
+      const hit = hashes.indexOf(totp.hashRecovery(code || ''));
+      if (hit !== -1) {
+        hashes.splice(hit, 1);
+        await prisma.user.update({ where: { id: user.id }, data: { recoveryCodes: JSON.stringify(hashes) } });
+        ok = true;
+        usedRecovery = true;
+      }
+    }
+
+    if (!ok) {
+      const count = (failure?.count || 0) + 1;
+      loginFailures.set(lockKey, { count, lockedUntil: count >= LOGIN_MAX_FAILURES ? Date.now() + LOGIN_LOCK_MS : 0 });
+      logAuditAction({
+        action: 'USER_LOGIN_FAILED', actor: { id: user.id, email: user.email, role: user.role }, targetType: 'User', targetId: user.id,
+        outcome: 'FAILURE', severity: 'WARNING', summary: `Wrong two-factor code for ${user.email}`, req
+      });
+      return res.status(401).json({ error: 'That code is not correct.' });
+    }
+    loginFailures.delete(lockKey);
+
+    const { accessToken, refreshToken } = signTokens(user);
+    await logAuditAction({
+      action: 'USER_LOGIN', userId: user.id, targetType: 'User', targetId: user.id,
+      actor: { id: user.id, email: user.email, role: user.role },
+      summary: `${user.email} signed in as ${user.role} (two-factor${usedRecovery ? ', recovery code' : ''})`, details: { role: user.role, twoFactor: true }, req
+    });
+    return res.json({ message: 'Login successful.', token: accessToken, refreshToken, user: publicUser(user), usedRecoveryCode: usedRecovery });
+  } catch (error) {
+    console.error('2FA verify error:', error);
+    return res.status(500).json({ error: 'Could not verify the code.' });
+  }
+}
+
+/**
+ * POST /auth/2fa/setup - start enrolment: returns a fresh secret (not active until confirmed).
+ */
+async function twoFactorSetup(req, res) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (user.totpEnabled) return res.status(400).json({ error: 'Two-factor authentication is already on.' });
+    const secret = totp.generateSecret();
+    await prisma.user.update({ where: { id: user.id }, data: { totpSecret: secret } });
+    return res.json({ secret, otpauthUrl: totp.otpauthUrl({ secret, email: user.email }) });
+  } catch (error) {
+    return res.status(500).json({ error: 'Could not start two-factor setup.' });
+  }
+}
+
+/**
+ * POST /auth/2fa/enable { code } - confirm the authenticator works, switch 2FA on, return recovery codes (shown once).
+ */
+async function twoFactorEnable(req, res) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user.totpSecret) return res.status(400).json({ error: 'Start the setup first.' });
+    if (user.totpEnabled) return res.status(400).json({ error: 'Two-factor authentication is already on.' });
+    if (!totp.verifyTotp(user.totpSecret, req.body?.code)) {
+      return res.status(400).json({ error: 'That code is not correct. Check the time on your phone and try again.' });
+    }
+    const codes = totp.generateRecoveryCodes();
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { totpEnabled: true, recoveryCodes: JSON.stringify(codes.map(totp.hashRecovery)) }
+    });
+    await logAuditAction({ action: 'USER_2FA_ENABLED', userId: user.id, targetType: 'User', targetId: user.id, severity: 'INFO', req });
+    return res.json({ message: 'Two-factor authentication is on.', recoveryCodes: codes });
+  } catch (error) {
+    return res.status(500).json({ error: 'Could not enable two-factor authentication.' });
+  }
+}
+
+/**
+ * POST /auth/2fa/disable { password, code }
+ */
+async function twoFactorDisable(req, res) {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user.totpEnabled) return res.status(400).json({ error: 'Two-factor authentication is not on.' });
+    if (twoFactorMandatory({ ...user, totpEnabled: false })) {
+      return res.status(400).json({ error: 'Your institution requires two-factor authentication for your role.' });
+    }
+    const passwordOk = await bcrypt.compare(String(req.body?.password || ''), user.password);
+    if (!passwordOk || !totp.verifyTotp(user.totpSecret, req.body?.code)) {
+      return res.status(400).json({ error: 'Password or code is incorrect.' });
+    }
+    await prisma.user.update({ where: { id: user.id }, data: { totpEnabled: false, totpSecret: null, recoveryCodes: null } });
+    await logAuditAction({ action: 'USER_2FA_DISABLED', userId: user.id, targetType: 'User', targetId: user.id, severity: 'WARNING', req });
+    return res.json({ message: 'Two-factor authentication is off.' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Could not turn off two-factor authentication.' });
+  }
+}
+
+/**
+ * PUT /auth/profile { name } - staff update their own display name.
+ */
+async function updateProfile(req, res) {
+  const name = cleanString(req.body?.name, 120);
+  if (!name) return res.status(400).json({ error: 'Name is required.' });
+  try {
+    if (req.user.adminId) await prisma.admin.update({ where: { id: req.user.adminId }, data: { name } });
+    else if (req.user.applicantId) await prisma.applicant.update({ where: { id: req.user.applicantId }, data: { name } });
+    else return res.status(400).json({ error: 'This account has no profile to update.' });
+    return res.json({ message: 'Profile updated.', name });
+  } catch (error) {
+    return res.status(500).json({ error: 'Could not update your profile.' });
   }
 }
 
@@ -525,6 +707,12 @@ module.exports = {
   forgotPassword,
   resetPassword,
   changePassword,
+  verifyTwoFactorLogin,
+  twoFactorSetup,
+  twoFactorEnable,
+  twoFactorDisable,
+  updateProfile,
+  twoFactorMandatory,
   // exported for tests
   _internals: { otpStore, loginFailures, isProduction }
 };

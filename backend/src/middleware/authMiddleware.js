@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const prisma = require('../services/prisma');
 const { JWT_SECRET, JWT_ALGORITHM, ADMIN_ROLES } = require('../config');
 const { logAuditAction } = require('../services/auditService');
+const { hasPermission } = require('../constants/permissions');
 
 function extractBearer(req) {
   const header = req.headers['authorization'];
@@ -30,6 +31,9 @@ async function loadUser(userId) {
       email: true,
       role: true,
       status: true,
+      tokenVersion: true,
+      mustChangePassword: true,
+      totpEnabled: true,
       applicant: { select: { id: true, name: true } },
       admin: { select: { id: true, name: true } }
     }
@@ -73,7 +77,24 @@ async function authenticate(req, res, next) {
       return res.status(403).json({ error: 'Account disabled. Please contact the system administrator.' });
     }
 
+    // Passwords changed or reset since this token was issued: it is no longer valid.
+    if ((decoded.tv || 0) !== (user.tokenVersion || 0)) {
+      return res.status(401).json({ error: 'Your password was changed. Please sign in again.' });
+    }
+
     req.user = toRequestUser(user);
+
+    // Staff who must change a temporary password, or enrol in two-factor, can only use the auth endpoints until they do.
+    const inAuthArea = (req.baseUrl || '').endsWith('/auth');
+    if (!inAuthArea && user.role !== 'APPLICANT') {
+      const mustEnrol = require('../controllers/authController').twoFactorMandatory(user);
+      if (user.mustChangePassword || mustEnrol) {
+        return res.status(403).json({
+          error: user.mustChangePassword ? 'You must change your temporary password before continuing.' : 'You must set up two-factor authentication before continuing.',
+          code: user.mustChangePassword ? 'PASSWORD_CHANGE_REQUIRED' : 'TWO_FACTOR_SETUP_REQUIRED'
+        });
+      }
+    }
     return next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
@@ -135,6 +156,26 @@ function authorize(...allowedRoles) {
   };
 }
 
+/**
+ * Permission-based guard. Usage: requirePermission('users.manage').
+ * Passes when the user's role holds ANY of the listed permissions.
+ */
+function requirePermission(...permissions) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+    if (!permissions.some((p) => hasPermission(req.user.role, p))) {
+      logAuditAction({
+        action: 'ACCESS_DENIED', targetType: 'Route', targetId: `${req.method} ${(req.baseUrl || '') + (req.route?.path || '')}`.slice(0, 120),
+        outcome: 'DENIED', summary: `${req.user.role} lacks permission ${permissions.join(' / ')}`, details: { required: permissions }, req
+      });
+      return res.status(403).json({ error: 'You do not have permission to perform this action.' });
+    }
+    return next();
+  };
+}
+
 const requireRole = authorize;
 const requireAdmin = authorize('SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'ADMIN');
 const requireApplicant = authorize('APPLICANT');
@@ -147,6 +188,7 @@ module.exports = {
   optionalAuthenticate,
   optionalAuthenticateToken: optionalAuthenticate, // Backwards compatibility alias
   authorize,
+  requirePermission,
   requireRole,
   requireAdmin,
   requireApplicant,

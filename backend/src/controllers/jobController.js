@@ -6,8 +6,45 @@ const { matchAndNotifyInterestedApplicants } = require('../services/interestMatc
 const storageService = require('../services/storageService');
 const { logAuditAction } = require('../services/auditService');
 const { cleanString, parseDate, searchTerm } = require('../utils/validate');
+const { hasPermission } = require('../constants/permissions');
+const { notifyStaff, notifyUser } = require('../services/staffNotify');
 
-const JOB_STATUSES = ['DRAFT', 'PUBLISHED', 'CLOSED', 'ARCHIVED'];
+const JOB_STATUSES = ['DRAFT', 'PENDING_APPROVAL', 'PUBLISHED', 'CLOSED', 'ARCHIVED'];
+
+// Reservation categories tracked per vacancy.
+const CATEGORIES = ['UR', 'OBC', 'SC', 'ST', 'EWS', 'PwD'];
+
+// APPROVAL_REQUIRED=false turns the Draft -> Approval -> Publish gate off (publishing then needs only vacancies.manage).
+const approvalRequired = () => String(process.env.APPROVAL_REQUIRED || 'true').toLowerCase() !== 'false';
+const canApprove = (user) => !approvalRequired() || hasPermission(user.role, 'vacancies.approve');
+
+/**
+ * Publishing needs approval. Someone without it who asks for PUBLISHED sends the vacancy for approval instead.
+ * Returns the status that will actually be stored.
+ */
+function gateStatus(user, requested) {
+  if (requested === 'PUBLISHED' && !canApprove(user)) return 'PENDING_APPROVAL';
+  return requested;
+}
+
+/** Posts-per-category: { UR: 2, OBC: 1, ... } of whole numbers, totalling no more than numPositions. */
+function normalisePostsByCategory(value, numPositions) {
+  if (value === null || value === '') return { value: null };
+  const obj = typeof value === 'string' ? (() => { try { return JSON.parse(value); } catch { return null; } })() : value;
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { error: 'Posts by category must be an object like {"UR": 2, "OBC": 1}.' };
+  const clean = {};
+  let total = 0;
+  for (const cat of CATEGORIES) {
+    const n = obj[cat] === undefined || obj[cat] === '' ? 0 : Number(obj[cat]);
+    if (!Number.isInteger(n) || n < 0 || n > 500) return { error: `Posts for ${cat} must be a whole number of 0 or more.` };
+    clean[cat] = n;
+    total += n;
+  }
+  if (numPositions && total > numPositions) {
+    return { error: `Category posts add up to ${total}, which is more than the ${numPositions} post(s) in this vacancy.` };
+  }
+  return { value: total === 0 ? null : JSON.stringify(clean) };
+}
 
 /** Only same-site poster uploads, base64 data URIs, or https image links may be stored as a poster/banner URL. */
 function validMediaUrl(value) {
@@ -94,6 +131,12 @@ async function normaliseJobInput(input, { partial }) {
     }
     if (!validMediaUrl(input[key])) return { error: `"${key}" must be an uploaded poster or an https image URL.` };
     data[key] = input[key] || null;
+  }
+
+  if (input.postsByCategory !== undefined) {
+    const parsed = normalisePostsByCategory(input.postsByCategory, data.numPositions || parseInt(input.numPositions, 10) || undefined);
+    if (parsed.error) return { error: parsed.error };
+    data.postsByCategory = parsed.value;
   }
 
   if (!partial) {
@@ -400,6 +443,7 @@ async function createJob(req, res) {
     }
 
     const requestedNumber = cleanString(req.body.vacancyNumber, 40);
+    const gatedStatus = gateStatus(req.user, input.status || 'DRAFT');
     let newJob = null;
 
     for (let attempt = 0; attempt < 5 && !newJob; attempt += 1) {
@@ -430,7 +474,9 @@ async function createJob(req, res) {
             bannerUrl: input.bannerUrl || null,
             posterUrl: input.posterUrl || null,
             imageUrl: input.imageUrl || null,
-            status: input.status || 'DRAFT',
+            postsByCategory: input.postsByCategory || null,
+            status: gatedStatus,
+            submittedForApprovalAt: gatedStatus === 'PENDING_APPROVAL' ? new Date() : null,
             createdBy: req.user.id
           }
         });
@@ -450,6 +496,10 @@ async function createJob(req, res) {
       details: { vacancyNumber: newJob.vacancyNumber, status: newJob.status },
       req
     });
+
+    if (newJob.status === 'PENDING_APPROVAL') {
+      notifyStaff({ permissions: 'vacancies.approve', content: `Vacancy "${newJob.position}" (${newJob.vacancyNumber}) is waiting for your approval.`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/${newJob.id}`, exceptUserId: req.user.id });
+    }
 
     // If directly published on creation, trigger interest notification matching
     if (newJob.status === 'PUBLISHED') {
@@ -491,10 +541,27 @@ async function updateJob(req, res) {
       return res.status(400).json({ error: 'The deadline must be on or after the opening date.' });
     }
 
+    if (updateData.status) updateData.status = gateStatus(req.user, updateData.status);
+    if (updateData.status === 'PENDING_APPROVAL' && existing.status !== 'PENDING_APPROVAL') updateData.submittedForApprovalAt = new Date();
+    // Changing a vacancy that is already live is a change to a public advertisement: it goes back for approval.
+    if (!updateData.status && existing.status === 'PUBLISHED' && !canApprove(req.user) && Object.keys(updateData).some((k) => !['posterUrl', 'bannerUrl', 'imageUrl'].includes(k))) {
+      updateData.status = 'PENDING_APPROVAL';
+      updateData.submittedForApprovalAt = new Date();
+    }
+    // A deadline moved by someone allowed to approve is recorded with the reason.
+    if (updateData.deadline && existing.deadline && new Date(updateData.deadline).toISOString().slice(0, 10) !== new Date(existing.deadline).toISOString().slice(0, 10)) {
+      if (!canApprove(req.user)) return res.status(403).json({ error: 'Only an approver can change the deadline of a vacancy. Use "Request extension" instead.' });
+      updateData.deadlineExtensions = appendExtension(existing, updateData.deadline, cleanString(req.body.extensionReason, 500), req.user);
+    }
+
     const updatedJob = await prisma.job.update({
       where: { id },
       data: updateData
     });
+
+    if (updatedJob.status === 'PENDING_APPROVAL' && existing.status !== 'PENDING_APPROVAL') {
+      notifyStaff({ permissions: 'vacancies.approve', content: `Vacancy "${updatedJob.position}" (${updatedJob.vacancyNumber}) is waiting for your approval.`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/${updatedJob.id}`, exceptUserId: req.user.id });
+    }
 
     await logAuditAction({
       action: 'VACANCY_UPDATED',
@@ -542,10 +609,19 @@ async function updateJobStatus(req, res) {
       return res.status(400).json({ error: 'The deadline has passed. Extend the deadline before publishing this vacancy.' });
     }
 
+    const finalStatus = gateStatus(req.user, status);
+    const statusData = { status: finalStatus };
+    if (finalStatus === 'PENDING_APPROVAL') statusData.submittedForApprovalAt = new Date();
+    if (finalStatus === 'PUBLISHED') Object.assign(statusData, { approvedById: req.user.id, approvedAt: new Date(), approvalNote: null });
+
     const updatedJob = await prisma.job.update({
       where: { id },
-      data: { status }
+      data: statusData
     });
+
+    if (finalStatus === 'PENDING_APPROVAL') {
+      notifyStaff({ permissions: 'vacancies.approve', content: `Vacancy "${updatedJob.position}" (${updatedJob.vacancyNumber}) is waiting for your approval.`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/${updatedJob.id}`, exceptUserId: req.user.id });
+    }
 
     await logAuditAction({
       action: 'VACANCY_STATUS_CHANGED',
@@ -553,21 +629,136 @@ async function updateJobStatus(req, res) {
       targetType: 'Job',
       targetId: id,
       oldValue: { status: existing.status },
-      details: { status },
+      details: { status: finalStatus, requested: status },
       req
     });
 
-    if (existing.status !== 'PUBLISHED' && status === 'PUBLISHED') {
+    if (existing.status !== 'PUBLISHED' && finalStatus === 'PUBLISHED') {
       matchAndNotifyInterestedApplicants(updatedJob.id).catch((err) => {
         console.warn('Notification trigger on status publish failed:', err.message);
       });
     }
 
-    return res.json({ message: `Vacancy status changed to ${status}.`, job: updatedJob });
+    return res.json({ message: finalStatus === status ? `Vacancy status changed to ${status}.` : 'Sent for approval. It will go live once an approver publishes it.', job: updatedJob });
   } catch (error) {
     console.error('Update job status error:', error);
     return res.status(500).json({ error: 'Failed to update vacancy status.' });
   }
+}
+
+function appendExtension(existing, newDeadline, reason, user) {
+  let log = [];
+  try { log = JSON.parse(existing.deadlineExtensions || '[]'); } catch { log = []; }
+  log.push({ from: existing.deadline, to: new Date(newDeadline), reason: reason || null, by: user.name || user.email, at: new Date() });
+  return JSON.stringify(log);
+}
+
+/**
+ * POST /admin/vacancies/:id/submit-approval - the author asks an approver to review a draft.
+ */
+async function submitForApproval(req, res) {
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Vacancy opening not found.' });
+    if (!['DRAFT'].includes(job.status)) return res.status(409).json({ error: `A vacancy that is ${job.status.replace('_', ' ').toLowerCase()} cannot be submitted.` });
+    const updated = await prisma.job.update({ where: { id: job.id }, data: { status: 'PENDING_APPROVAL', submittedForApprovalAt: new Date(), approvalNote: null } });
+    await logAuditAction({ action: 'VACANCY_SUBMITTED_FOR_APPROVAL', userId: req.user.id, targetType: 'Job', targetId: job.id, req });
+    notifyStaff({ permissions: 'vacancies.approve', content: `Vacancy "${job.position}" (${job.vacancyNumber}) is waiting for your approval.`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/${job.id}`, exceptUserId: req.user.id });
+    return res.json({ message: 'Sent for approval.', job: updated });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to submit the vacancy for approval.' });
+  }
+}
+
+/**
+ * POST /admin/vacancies/:id/approve { publish?: boolean } - approver signs off; the vacancy goes live.
+ */
+async function approveVacancy(req, res) {
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Vacancy opening not found.' });
+    if (job.status !== 'PENDING_APPROVAL') return res.status(409).json({ error: 'This vacancy is not waiting for approval.' });
+    if (job.deadline && new Date(job.deadline) < new Date()) {
+      return res.status(400).json({ error: 'The deadline has passed. Extend the deadline before approving this vacancy.' });
+    }
+    const updated = await prisma.job.update({
+      where: { id: job.id },
+      data: { status: 'PUBLISHED', approvedById: req.user.id, approvedAt: new Date(), approvalNote: null, autoClosedAt: null }
+    });
+    await logAuditAction({ action: 'VACANCY_APPROVED', userId: req.user.id, targetType: 'Job', targetId: job.id, details: { vacancyNumber: job.vacancyNumber }, req });
+    if (job.createdBy) notifyUser({ userId: job.createdBy, content: `Your vacancy "${job.position}" was approved and is now live.`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/${job.id}` });
+    matchAndNotifyInterestedApplicants(updated.id).catch((err) => console.warn('Interest notification failed:', err.message));
+    return res.json({ message: 'Approved and published.', job: updated });
+  } catch (error) {
+    console.error('Approve vacancy error:', error);
+    return res.status(500).json({ error: 'Failed to approve the vacancy.' });
+  }
+}
+
+/**
+ * POST /admin/vacancies/:id/reject { reason } - send back to the author with a reason.
+ */
+async function rejectVacancy(req, res) {
+  const reason = cleanString(req.body?.reason, 1000);
+  if (!reason) return res.status(400).json({ error: 'Please say what needs to change.' });
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Vacancy opening not found.' });
+    if (job.status !== 'PENDING_APPROVAL') return res.status(409).json({ error: 'This vacancy is not waiting for approval.' });
+    const updated = await prisma.job.update({ where: { id: job.id }, data: { status: 'DRAFT', approvalNote: reason } });
+    await logAuditAction({ action: 'VACANCY_SENT_BACK', userId: req.user.id, targetType: 'Job', targetId: job.id, details: { reason }, req });
+    if (job.createdBy) notifyUser({ userId: job.createdBy, content: `Your vacancy "${job.position}" was sent back: ${reason}`, type: 'VACANCY_APPROVAL', link: `/admin/jobs/edit/${job.id}` });
+    return res.json({ message: 'Sent back to the author.', job: updated });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to send the vacancy back.' });
+  }
+}
+
+/**
+ * POST /admin/vacancies/:id/extend-deadline { deadline, reason } - recorded in the vacancy's extension log.
+ * Re-opens a vacancy that closed on its deadline.
+ */
+async function extendDeadline(req, res) {
+  const deadline = parseDate(req.body?.deadline);
+  const reason = cleanString(req.body?.reason, 500);
+  if (!deadline) return res.status(400).json({ error: 'A valid new deadline is required.' });
+  if (!reason) return res.status(400).json({ error: 'Please give a reason for the extension.' });
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Vacancy opening not found.' });
+    if (deadline <= new Date()) return res.status(400).json({ error: 'The new deadline must be in the future.' });
+    if (job.deadline && deadline <= new Date(job.deadline) && !job.autoClosedAt) return res.status(400).json({ error: 'The new deadline must be later than the current one.' });
+    const reopen = job.status === 'CLOSED' && job.autoClosedAt;
+    const updated = await prisma.job.update({
+      where: { id: job.id },
+      data: { deadline, deadlineExtensions: appendExtension(job, deadline, reason, req.user), ...(reopen ? { status: 'PUBLISHED', autoClosedAt: null } : {}) }
+    });
+    await logAuditAction({ action: 'VACANCY_DEADLINE_EXTENDED', userId: req.user.id, targetType: 'Job', targetId: job.id, oldValue: { deadline: job.deadline }, details: { deadline, reason, reopened: Boolean(reopen) }, req });
+    return res.json({ message: reopen ? 'Deadline extended and vacancy re-opened.' : 'Deadline extended.', job: updated });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to extend the deadline.' });
+  }
+}
+
+/**
+ * Close every published vacancy whose deadline has passed. Run on a timer (see services/scheduler.js).
+ * Date-only deadlines stay open until the end of that day, matching isVacancyOpen().
+ */
+async function closeExpiredVacancies(now = new Date()) {
+  const candidates = await prisma.job.findMany({ where: { status: 'PUBLISHED', deadline: { lt: now } }, select: { id: true, deadline: true, position: true, vacancyNumber: true } });
+  const closed = [];
+  for (const job of candidates) {
+    const d = new Date(job.deadline);
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) d.setHours(23, 59, 59, 999);
+    if (d >= now) continue;
+    await prisma.job.update({ where: { id: job.id }, data: { status: 'CLOSED', autoClosedAt: now } });
+    await logAuditAction({ action: 'VACANCY_AUTO_CLOSED', actor: { email: 'system' }, targetType: 'Job', targetId: job.id, summary: `Vacancy ${job.vacancyNumber} closed automatically: the deadline passed`, details: { deadline: job.deadline } });
+    closed.push(job);
+  }
+  if (closed.length) {
+    await notifyStaff({ permissions: 'vacancies.view', content: `${closed.length} vacancy(ies) closed automatically because the deadline passed: ${closed.map((j) => j.position).slice(0, 3).join(', ')}${closed.length > 3 ? '…' : ''}`, type: 'VACANCY', link: '/admin/jobs' });
+  }
+  return closed.length;
 }
 
 /**
@@ -817,6 +1008,11 @@ module.exports = {
   createJob,
   updateJob,
   updateJobStatus,
+  submitForApproval,
+  approveVacancy,
+  rejectVacancy,
+  extendDeadline,
+  closeExpiredVacancies,
   getSchools,
   uploadSchoolPoster,
   deleteSchoolPoster,

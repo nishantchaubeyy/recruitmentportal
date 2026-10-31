@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiRequest, API_URL } from '../utils/api';
+import { apiRequest, API_URL, downloadFile } from '../utils/api';
 import { statusLabel, statusBadgeClass, APPLICATION_STATUS } from '../utils/status';
 import './ApplicantDashboard.css';
 
@@ -47,6 +47,44 @@ function ApplicantDashboard() {
   const [interviews, setInterviews] = useState([]);
   const [docRequests, setDocRequests] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [notice, setNotice] = useState(null); // { kind, text } for offer / RSVP answers
+
+  const loadOffers = () => apiRequest('/offers/my').then((o) => setOffers(Array.isArray(o) ? o : [])).catch(() => {});
+  useEffect(() => { loadOffers(); }, []);
+
+  const answerOffer = async (offer, response) => {
+    let reason = '';
+    if (response === 'DECLINED') {
+      reason = window.prompt('Please tell us briefly why you are declining (optional):') ?? null;
+      if (reason === null) return;
+    } else if (!window.confirm(`Accept the offer of ${offer.designation}?`)) {
+      return;
+    }
+    try {
+      const res = await apiRequest(`/offers/${offer.id}/respond`, { method: 'POST', body: JSON.stringify({ response, reason }) });
+      setNotice({ kind: 'ok', text: res.message });
+      loadOffers();
+    } catch (err) {
+      setNotice({ kind: 'err', text: err.message });
+    }
+  };
+
+  const answerInterview = async (interview, response) => {
+    let note = '';
+    if (response === 'DECLINED') {
+      note = window.prompt('Please tell us why you cannot attend, so HR can offer another slot:');
+      if (!note || !note.trim()) return;
+    }
+    try {
+      await apiRequest(`/interviews/${interview.id}/rsvp`, { method: 'POST', body: JSON.stringify({ response, note }) });
+      setNotice({ kind: 'ok', text: response === 'CONFIRMED' ? 'Thank you, your attendance is confirmed.' : 'Your reply has been sent to the recruitment cell.' });
+      const fresh = await apiRequest('/interviews/my');
+      setInterviews(Array.isArray(fresh) ? fresh : []);
+    } catch (err) {
+      setNotice({ kind: 'err', text: err.message });
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
@@ -198,6 +236,51 @@ function ApplicantDashboard() {
         </div>
       )}
 
+      {notice && (
+        <div style={{ padding: '12px 16px', borderRadius: 10, marginBottom: 16, fontWeight: 600, fontSize: '.9rem', background: notice.kind === 'ok' ? '#ecfdf5' : '#fef2f2', color: notice.kind === 'ok' ? '#065f46' : '#991b1b', border: `1px solid ${notice.kind === 'ok' ? '#a7f3d0' : '#fecaca'}` }}>
+          {notice.text}
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* MY OFFERS */}
+      {/* ============================================================== */}
+      {offers.length > 0 && (
+        <div className="ad-section" style={{ marginBottom: '24px' }}>
+          <div className="ad-section-header">
+            <div className="ad-section-title-wrap">
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>My Offers</h3>
+            </div>
+          </div>
+          {offers.map((o) => (
+            <div key={o.id} className="ad-interview-card" style={{ marginBottom: 12 }}>
+              <div className="ad-interview-meta">
+                <span className="ad-chip">Offer of appointment</span>
+                <span className="ad-chip" style={o.status === 'OFFERED' ? { background: '#fef3c7', color: '#92400e' } : undefined}>
+                  {{ OFFERED: 'Awaiting your reply', ACCEPTED: 'Accepted', DECLINED: 'Declined', JOINED: 'Joined' }[o.status] || o.status}
+                </span>
+              </div>
+              <h4>{o.designation}</h4>
+              <p className="ad-role">{o.application?.job?.position} &middot; {o.application?.job?.department}</p>
+              <div className="ad-detail-row">
+                {o.salary && <div className="ad-detail-item">Pay: <strong>{o.salary}</strong></div>}
+                {o.joiningDate && <div className="ad-detail-item">Joining: <strong>{new Date(o.joiningDate).toLocaleDateString('en-IN', { dateStyle: 'long' })}</strong></div>}
+                {o.respondBy && o.status === 'OFFERED' && <div className="ad-detail-item">Reply by: <strong>{new Date(o.respondBy).toLocaleDateString('en-IN', { dateStyle: 'long' })}</strong></div>}
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+                <button className="btn btn-outline btn-sm" onClick={() => downloadFile(`/offers/${o.id}/letter`, 'offer-letter.pdf').catch((e) => setNotice({ kind: 'err', text: e.message }))}>Download offer letter</button>
+                {o.status === 'OFFERED' && (
+                  <>
+                    <button className="btn btn-primary btn-sm" onClick={() => answerOffer(o, 'ACCEPTED')}>Accept offer</button>
+                    <button className="btn btn-outline btn-sm" onClick={() => answerOffer(o, 'DECLINED')}>Decline</button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* ============================================================== */}
       {/* MY SCHEDULED INTERVIEWS */}
       {/* ============================================================== */}
@@ -263,6 +346,21 @@ function ApplicantDashboard() {
                       Meeting Link: <strong><a href={meetingUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', textDecoration: 'underline' }}>Open Meeting Room</a></strong>
                     </div>
                   )}
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12, alignItems: 'center' }}>
+                  <button className="btn btn-outline btn-sm" onClick={() => downloadFile(`/interviews/${interview.id}/ics`, 'interview.ics').catch((e) => setNotice({ kind: 'err', text: e.message }))}>Add to calendar</button>
+                  {(() => {
+                    const rsvp = interview.candidates?.[0]?.rsvpStatus;
+                    if (rsvp === 'CONFIRMED') return <span style={{ color: '#065f46', fontWeight: 700, fontSize: '.85rem' }}>You confirmed your attendance</span>;
+                    if (rsvp === 'DECLINED') return <span style={{ color: '#991b1b', fontWeight: 700, fontSize: '.85rem' }}>You said you cannot attend; HR will be in touch</span>;
+                    return (
+                      <>
+                        <button className="btn btn-primary btn-sm" onClick={() => answerInterview(interview, 'CONFIRMED')}>I will attend</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => answerInterview(interview, 'DECLINED')}>I cannot attend</button>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             );

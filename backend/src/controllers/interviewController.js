@@ -11,6 +11,9 @@ const {
   sendCandidateInterviewInvite,
   sendPanelistInterviewInvite
 } = require('../services/emailService');
+const { isAdminRole, isPanelistOf } = require('../utils/access');
+const { notifyStaff } = require('../services/staffNotify');
+const { findConflicts, conflictMessage, combineDateAndTime, buildIcs, icsAttachment } = require('../services/interviewScheduling');
 
 /**
  * Helper to resolve candidate recipient email & display name.
@@ -270,6 +273,13 @@ async function createInterview(req, res) {
       return res.status(400).json({ error: schedulingBlockedMessage(blocked) });
     }
 
+    // Double-booking check (panelists and candidates). HR can knowingly override with force = true.
+    const requestedStart = combineDateAndTime(targetDate, targetStartTime);
+    if (!req.body.force && requestedStart) {
+      const conflicts = await findConflicts({ start: requestedStart, durationMinutes: req.body.durationMinutes || 30, memberIds: Array.isArray(panelistMemberIds) ? panelistMemberIds : [], candidateIds: selectedCandidateIds });
+      if (conflicts.length) return res.status(409).json({ error: conflictMessage(conflicts), conflicts });
+    }
+
     // Create Interview record in database
     const primaryCandidateId = selectedCandidateIds[0];
     const primaryApp = candidateApplications.find(a => a.applicantId === primaryCandidateId) || candidateApplications[0];
@@ -350,6 +360,10 @@ async function createInterview(req, res) {
 
         if (contact.email) {
           const mailRes = await sendInterviewScheduledEmail({
+            attachments: requestedStart ? [icsAttachment(buildIcs({
+              id: interview.id, title: `${targetTitle} - ${job.position}`, start: requestedStart, durationMinutes: req.body.durationMinutes || 30,
+              location: targetZoomLink || venue || 'DYPIU Pune Campus', description: notes || '', url: targetZoomLink || undefined
+            }))] : undefined,
             to: contact.email,
             candidateName: contact.name,
             jobTitle: job.position,
@@ -408,10 +422,16 @@ async function createInterview(req, res) {
           ? `${candidateNames[0]} (+${candidateNames.length - 1} other${candidateNames.length > 2 ? 's' : ''})`
           : candidateNames[0] || 'Candidate';
 
-        const scheduledDateObj = new Date(targetDate);
+        const scheduledDateObj = requestedStart || new Date(targetDate);
 
         // Fetch candidate resume & CV attachments
         const allAttachments = [];
+        if (requestedStart) {
+          allAttachments.push(icsAttachment(buildIcs({
+            id: interview.id, title: `Panel: ${targetTitle} - ${job.position}`, start: requestedStart, durationMinutes: req.body.durationMinutes || 30,
+            location: targetZoomLink || venue || 'DYPIU Pune Campus', description: notes || '', url: targetZoomLink || undefined
+          })));
+        }
         for (const cApp of candidateApplications) {
           const cContact = resolveCandidateContact(cApp.applicant, cApp);
           const atts = await getCandidateResumeAndCvAttachments(cApp.id, cApp.applicantId, cContact.name);
@@ -658,7 +678,7 @@ async function getMyInterviews(req, res) {
           }
         },
         candidates: {
-          where: { candidateId: applicant.id }
+          where: { candidateId: { in: candidateIds } }
         }
       },
       orderBy: [
@@ -728,15 +748,20 @@ async function getInterviewById(req, res) {
             application: true
           }
         },
-        panelMembers: {
-          include: { user: { select: { id: true, email: true } } }
-        },
+        selectedMembers: { include: { member: true } },
+        recusals: true,
         evaluations: true
       }
     });
 
     if (!interview) {
       return res.status(404).json({ error: 'Interview not found.' });
+    }
+    if (!isAdminRole(req.user.role)) {
+      if (!(await isPanelistOf(req.user, interview.id))) return res.status(404).json({ error: 'Interview not found.' });
+      // A panel member sees only their own score sheet.
+      interview.evaluations = interview.evaluations.filter((e) => e.evaluatorId === req.user.id);
+      interview.recusals = [];
     }
 
     return res.json(interview);
@@ -1032,20 +1057,27 @@ async function updateInterview(req, res) {
  */
 async function assignPanelMembers(req, res) {
   const { id } = req.params;
-  const { panelMemberUserIds } = req.body;
+  const memberIds = req.body.memberIds || req.body.panelistMemberIds;
 
-  if (!Array.isArray(panelMemberUserIds)) {
-    return res.status(400).json({ error: 'panelMemberUserIds must be an array.' });
+  if (!Array.isArray(memberIds) || memberIds.length === 0) {
+    return res.status(400).json({ error: 'memberIds must list at least one panel member.' });
   }
 
   try {
+    const interview = await prisma.interview.findUnique({ where: { id }, select: { id: true, scheduledAt: true, date: true, time: true, startTime: true, durationMinutes: true, candidateId: true, candidates: { select: { candidateId: true } } } });
+    if (!interview) return res.status(404).json({ error: 'Interview not found.' });
+    const members = await prisma.panelMember.findMany({ where: { id: { in: memberIds }, isActive: true }, select: { id: true } });
+    if (members.length === 0) return res.status(400).json({ error: 'None of the selected panel members is active.' });
+
+    if (!req.body.force) {
+      const { startOfInterview } = require('../services/interviewScheduling');
+      const conflicts = await findConflicts({ start: startOfInterview(interview), durationMinutes: interview.durationMinutes, memberIds: members.map((m) => m.id), candidateIds: [], excludeInterviewId: id });
+      if (conflicts.length) return res.status(409).json({ error: conflictMessage(conflicts), conflicts });
+    }
+
     await prisma.$transaction(async (tx) => {
-      await tx.interviewPanel.deleteMany({ where: { interviewId: id } });
-      for (const userId of panelMemberUserIds) {
-        await tx.interviewPanel.create({
-          data: { interviewId: id, userId }
-        });
-      }
+      await tx.interviewPanelist.deleteMany({ where: { interviewId: id } });
+      await tx.interviewPanelist.createMany({ data: members.map((m) => ({ interviewId: id, memberId: m.id })) });
     });
 
     return res.json({ message: 'Interview panel updated successfully.' });
@@ -1128,6 +1160,15 @@ async function scheduleInterviewWithPanel(req, res) {
     const selectedMembers = panel.members;
     if (selectedMembers.length === 0) {
       return res.status(400).json({ error: 'Selected panelists are invalid or inactive in this panel.' });
+    }
+
+    // Double-booking check. HR can knowingly override with force = true.
+    if (!req.body.force) {
+      const conflicts = await findConflicts({
+        start: new Date(scheduledAt), durationMinutes: Number(durationMinutes) || 30,
+        memberIds: selectedMembers.map((m) => m.id), candidateIds: [application.applicantId]
+      });
+      if (conflicts.length) return res.status(409).json({ error: conflictMessage(conflicts), conflicts });
     }
 
     // Resolve candidate contact & names
@@ -1256,16 +1297,24 @@ async function scheduleInterviewWithPanel(req, res) {
         zoomJoinUrl: effectiveJoinUrl,
         zoomMeetingId: zoomResult.meetingId,
         zoomPassword: zoomResult.password,
-        notes
+        notes,
+        attachments: [icsAttachment(buildIcs({
+          id: interview.id, title: `DYPIU interview - ${positionName}`, start: scheduledDateObj, durationMinutes: Number(durationMinutes) || 30,
+          location: effectiveJoinUrl || 'Online', description: `${panel.name}${notes ? `\n${notes}` : ''}`, url: effectiveJoinUrl || undefined
+        }))]
       }).catch(err => console.error('[Email Error] Candidate invite:', err));
     }
 
-    // Fetch candidate resume & CV attachments
+    // Fetch candidate resume & CV attachments (+ the calendar invitation)
     const candidateAttachments = await getCandidateResumeAndCvAttachments(
       application.id,
       application.applicantId,
       candidateName
     );
+    candidateAttachments.push(icsAttachment(buildIcs({
+      id: interview.id, title: `Panel: ${candidateName} - ${positionName}`, start: scheduledDateObj, durationMinutes: Number(durationMinutes) || 30,
+      location: effectiveJoinUrl || 'Online', description: `${panel.name}${notes ? `\n${notes}` : ''}`, url: effectiveJoinUrl || undefined
+    })));
 
     for (const member of selectedMembers) {
       if (member.email) {
@@ -1290,7 +1339,7 @@ async function scheduleInterviewWithPanel(req, res) {
     }
 
     if (req.user) {
-      logAuditAction(req.user.id, 'SCHEDULE_PANEL_INTERVIEW', 'Interview', interview.id, null, JSON.stringify({ panelId, scheduledAt, zoomMeetingId: zoomResult.meetingId }), req.ip);
+      logAuditAction({ action: 'SCHEDULE_PANEL_INTERVIEW', userId: req.user.id, targetType: 'Interview', targetId: interview.id, details: { panelId, scheduledAt, zoomMeetingId: zoomResult.meetingId }, req });
     }
 
     return res.status(201).json({

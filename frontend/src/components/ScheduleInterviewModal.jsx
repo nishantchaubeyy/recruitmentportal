@@ -155,10 +155,21 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         zoomJoinUrl: meetingJoinUrl.trim() || undefined
       };
 
-      const res = await apiRequest('/admin/interviews/schedule-panel', {
+      const send = (extra) => apiRequest('/admin/interviews/schedule-panel', {
         method: 'POST',
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ ...payload, ...extra })
       });
+      let res;
+      try {
+        res = await send();
+      } catch (clash) {
+        // Someone on the panel (or the candidate) is already booked: let HR decide knowingly.
+        if (clash.status === 409 && clash.data?.conflicts && window.confirm(`${clash.message}\n\nSchedule it anyway?`)) {
+          res = await send({ force: true });
+        } else {
+          throw clash;
+        }
+      }
 
       if (res?.zoomWarning) {
         setMeetingNotice(res.zoomWarning);

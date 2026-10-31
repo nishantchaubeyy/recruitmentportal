@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const applicationController = require('../controllers/applicationController');
-const { authenticate, optionalAuthenticate, requireAdmin, requireApplicant, authorize } = require('../middleware/authMiddleware');
+const bulkController = require('../controllers/bulkController');
+const { authenticate, optionalAuthenticate, requireAdmin, requireApplicant, authorize, requirePermission } = require('../middleware/authMiddleware');
 const { pdfUpload } = require('../middleware/uploadMiddleware');
 
 // Guests may start (client-side) and submit an application, but only with a verified e-mail
@@ -10,6 +11,8 @@ const { pdfUpload } = require('../middleware/uploadMiddleware');
 
 // 1. Fixed non-parameterized routes (MUST precede /:id)
 router.post('/', optionalAuthenticate, applicationController.createApplicationDraft);
+router.post('/bulk/status', authenticate, requirePermission('applications.bulk'), bulkController.bulkStatus);
+router.post('/bulk/email', authenticate, requirePermission('applications.bulk'), bulkController.bulkEmail);
 router.post('/submit', optionalAuthenticate, applicationController.submitApplication);
 router.get('/my', authenticate, requireApplicant, applicationController.getMyApplications);
 router.get('/', authenticate, authorize('APPLICANT', 'SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'ADMIN'), applicationController.getAllApplications);

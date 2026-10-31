@@ -9,7 +9,8 @@
 # Backend Internal:     127.0.0.1:5000 (PM2: dypiu-recruitment-backend)
 # ==============================================================================
 
-set -e
+set -Eeuo pipefail
+umask 027
 
 # Color formatting
 GREEN='\033[0;32m'
@@ -30,8 +31,39 @@ PERSISTENT_ENV="/opt/dypiu-recruitment/.env"
 WEB_ROOT="/var/www/recruitment"
 UPLOAD_DIR="/var/lib/dypiu-recruitment/uploads"
 
+BACKUP_DIR="/var/backups/dypiu-recruitment"
+
+# 0. Pre-flight security checks (fail early, before anything on the server changes)
+echo -e "\n${YELLOW}[0/7] Pre-flight checks...${NC}"
+if [ "$(id -u)" = "0" ]; then
+    echo -e "${RED}❌ Refusing to deploy as root. Run the runner under an unprivileged service account.${NC}"
+    exit 1
+fi
+if [ -f "$PERSISTENT_ENV" ]; then
+    MODE="$(stat -c '%a' "$PERSISTENT_ENV")"
+    case "$MODE" in
+        400|600) ;;
+        *) echo -e "${YELLOW}⚠️ $PERSISTENT_ENV has mode $MODE; tightening to 600.${NC}"; chmod 600 "$PERSISTENT_ENV" ;;
+    esac
+    get_env() { grep -E "^$1=" "$PERSISTENT_ENV" | tail -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+    for VAR in DATABASE_URL JWT_SECRET; do
+        [ -n "$(get_env $VAR)" ] || { echo -e "${RED}❌ $VAR is missing in $PERSISTENT_ENV${NC}"; exit 1; }
+    done
+    [ "$(get_env NODE_ENV)" = "production" ] || echo -e "${YELLOW}⚠️ NODE_ENV is not 'production' in $PERSISTENT_ENV (PM2 sets it, but check.)${NC}"
+    JWT_LEN="$(get_env JWT_SECRET | wc -c)"
+    if [ "$JWT_LEN" -lt 33 ]; then
+        echo -e "${RED}❌ JWT_SECRET must be at least 32 characters.${NC}"; exit 1
+    fi
+    case "$(get_env JWT_SECRET)" in
+        *change*|*secret*|*example*|*password*) echo -e "${RED}❌ JWT_SECRET looks like a placeholder.${NC}"; exit 1 ;;
+    esac
+    [ -n "$(get_env AUDIT_SECRET)" ] || echo -e "${YELLOW}⚠️ AUDIT_SECRET is not set: audit signatures depend on JWT_SECRET. Set it once and never change it.${NC}"
+    [ -n "$(get_env TRUST_PROXY)" ] || echo -e "${YELLOW}⚠️ TRUST_PROXY is not set; client IPs in the audit log may be wrong behind nginx.${NC}"
+    [ -n "$(get_env REQUIRE_STAFF_2FA)" ] || echo -e "${YELLOW}⚠️ REQUIRE_STAFF_2FA is not set (all|privileged recommended for production).${NC}"
+fi
+
 # 1. Verify Backend Environment File
-echo -e "\n${YELLOW}[1/6] Verifying backend environment configuration...${NC}"
+echo -e "\n${YELLOW}[1/7] Verifying backend environment configuration...${NC}"
 if [ -f "$PERSISTENT_ENV" ]; then
     echo -e "${GREEN}✓ Found persistent environment at $PERSISTENT_ENV${NC}"
     cp "$PERSISTENT_ENV" "$PROJECT_DIR/backend/.env"
@@ -44,33 +76,74 @@ else
 fi
 
 # 2. Install Dependencies
-echo -e "\n${YELLOW}[2/6] Installing dependencies...${NC}"
+echo -e "\n${YELLOW}[2/7] Installing dependencies...${NC}"
 cd "$PROJECT_DIR"
 npm install --include=dev --no-audit --no-fund
 
+# Exact, lockfile-pinned installs for the apps themselves
 cd "$PROJECT_DIR/backend"
-npm install --include=dev --no-audit --no-fund
+npm ci --include=dev --no-audit --no-fund
 
 cd "$PROJECT_DIR/frontend"
-npm install --include=dev --no-audit --no-fund
+npm ci --include=dev --no-audit --no-fund
 
-# 3. Prisma Generate, Migrate Deploy & Seed
-echo -e "\n${YELLOW}[3/6] Running Prisma generate, migrations, and database seed...${NC}"
+# Refuse to ship known high/critical vulnerabilities in production dependencies
+echo "Scanning production dependencies..."
+(cd "$PROJECT_DIR/backend" && npm audit --omit=dev --audit-level=high)
+(cd "$PROJECT_DIR/frontend" && npm audit --omit=dev --audit-level=high)
+
+# 2b. Tests and a trial build run BEFORE the database or live site is touched
+echo -e "\n${YELLOW}[3/7] Running automated tests and build check...${NC}"
 cd "$PROJECT_DIR/backend"
 npx prisma generate --schema=../prisma/schema.prisma
+npx prisma validate --schema=../prisma/schema.prisma
+NODE_ENV=test JWT_SECRET="deploy-test-secret-0123456789-0123456789-abcdef" npm test
+cd "$PROJECT_DIR/frontend"
+VITE_API_URL="/recruitment/api" npm run build
+
+# 3. Prisma Generate, Migrate Deploy & Seed
+echo -e "\n${YELLOW}[4/7] Database backup, migrations and seed...${NC}"
+cd "$PROJECT_DIR/backend"
+
+# Back the database up first: migrations are forward-only, this is the way back.
+if command -v pg_dump &> /dev/null; then
+    mkdir -p "$BACKUP_DIR" 2>/dev/null || sudo -n mkdir -p "$BACKUP_DIR" || true
+    STAMP="$(date +%Y%m%d-%H%M%S)"
+    DB_URL="$(grep -E '^DATABASE_URL=' "$PROJECT_DIR/backend/.env" | tail -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e 's/?schema=.*$//')"
+    if pg_dump "$DB_URL" --format=custom --file="$BACKUP_DIR/pre-deploy-$STAMP.dump"; then
+        chmod 600 "$BACKUP_DIR/pre-deploy-$STAMP.dump" || true
+        echo -e "${GREEN}✓ Database backup written to $BACKUP_DIR/pre-deploy-$STAMP.dump${NC}"
+        # Keep the 14 most recent backups
+        ls -1t "$BACKUP_DIR"/pre-deploy-*.dump 2>/dev/null | tail -n +15 | xargs -r rm -f
+    else
+        echo -e "${RED}❌ Database backup failed; refusing to migrate.${NC}"
+        exit 1
+    fi
+else
+    echo -e "${RED}❌ pg_dump is not installed on this server; refusing to migrate without a backup.${NC}"
+    echo -e "${RED}   Install postgresql-client, or set SKIP_DB_BACKUP=1 on the runner to override (not recommended).${NC}"
+    [ "${SKIP_DB_BACKUP:-0}" = "1" ] || exit 1
+fi
+
+echo "Pending migrations:"
+npx prisma migrate status --schema=../prisma/schema.prisma || true
+# Applies every migration in prisma/migrations that has not run yet
+# (including 20261101000000_recruitment_workflow: approvals, offers, 2FA, rubrics, ...).
 npx prisma migrate deploy --schema=../prisma/schema.prisma
 node src/seed.js
 
 # 4. Build Frontend SPA for /recruitment/ Sub-Path
-echo -e "\n${YELLOW}[4/6] Building Frontend React SPA (VITE_API_URL=/recruitment/api)...${NC}"
+echo -e "\n${YELLOW}[5/7] Building Frontend React SPA (VITE_API_URL=/recruitment/api)...${NC}"
 cd "$PROJECT_DIR/frontend"
 export VITE_API_URL="/recruitment/api"
 npm run build
 
 # 5. Ensure Directories & Deploy Frontend Static Files
-echo -e "\n${YELLOW}[5/6] Deploying frontend static build to $WEB_ROOT...${NC}"
+echo -e "\n${YELLOW}[6/7] Deploying frontend static build to $WEB_ROOT...${NC}"
 mkdir -p "$WEB_ROOT" 2>/dev/null || sudo -n mkdir -p "$WEB_ROOT" || true
 mkdir -p "$UPLOAD_DIR" 2>/dev/null || sudo -n mkdir -p "$UPLOAD_DIR" || true
+chmod 750 "$UPLOAD_DIR" 2>/dev/null || true
+chmod 600 "$PROJECT_DIR/backend/.env" 2>/dev/null || true
 
 if rsync -av --delete "$PROJECT_DIR/frontend/dist/" "$WEB_ROOT/" 2>/dev/null; then
     echo -e "${GREEN}✓ Frontend copied to $WEB_ROOT${NC}"
@@ -82,7 +155,7 @@ else
 fi
 
 # 6. Reload Backend PM2 Process
-echo -e "\n${YELLOW}[6/6] Reloading backend service via PM2...${NC}"
+echo -e "\n${YELLOW}[7/7] Reloading backend service via PM2...${NC}"
 cd "$PROJECT_DIR"
 if command -v pm2 &> /dev/null; then
     pm2 reload ecosystem.config.js --env production || pm2 start ecosystem.config.js --env production
@@ -93,10 +166,16 @@ if command -v pm2 &> /dev/null; then
     for i in {1..20}; do
         if curl -s http://127.0.0.1:5000/api/health | grep -q '"status":"ok"'; then
             echo -e "${GREEN}✓ Backend is healthy and listening on port 5000.${NC}"
+            HEALTHY=1
             break
         fi
         sleep 1
     done
+    if [ "${HEALTHY:-0}" != "1" ]; then
+        echo -e "${RED}❌ Backend did not become healthy.${NC}"
+        pm2 logs dypiu-recruitment-backend --lines 40 --nostream || true
+        exit 1
+    fi
 else
     echo -e "${YELLOW}⚠️ PM2 not found in PATH. Please reload backend manually.${NC}"
 fi

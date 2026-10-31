@@ -1,5 +1,6 @@
 const prisma = require('../services/prisma');
-const { isAdminRole } = require('../utils/access');
+const { isAdminRole, interviewsOfMember } = require('../utils/access');
+const { rubricForInterview } = require('./rubricController');
 
 /**
  * Applications are shown to the panel on merit alone: contact details and
@@ -15,37 +16,32 @@ const applicationForPanel = {
 };
 
 /**
- * GET /committee/assignments - interviews on which the signed-in member sits.
+ * GET /committee/assignments - interviews on which the signed-in member sits (not recused, not cancelled).
+ * Each carries the member's own score sheet and the rubric to score against.
  */
 async function getCommitteeAssignments(req, res) {
   try {
-    const where = isAdminRole(req.user.role)
-      ? {}
-      : { userId: req.user.id };
+    const where = isAdminRole(req.user.role) ? { status: { not: 'CANCELLED' } } : interviewsOfMember(req.user.email);
 
-    const panels = await prisma.interviewPanel.findMany({
+    const interviews = await prisma.interview.findMany({
       where,
       include: {
-        interview: {
-          include: {
-            candidate: { select: { id: true, name: true } },
-            candidates: { include: { candidate: { select: { id: true, name: true } } } },
-            job: { select: { id: true, position: true, department: true, qualification: true, experience: true } },
-            application: { select: applicationForPanel },
-            // Only the member's own score sheet is shown.
-            evaluations: { where: { evaluatorId: req.user.id } }
-          }
-        }
+        candidate: { select: { id: true, name: true } },
+        candidates: { include: { candidate: { select: { id: true, name: true } } } },
+        job: { select: { id: true, type: true, position: true, department: true, qualification: true, experience: true } },
+        application: { select: applicationForPanel },
+        // Only the member's own score sheet is shown (independent scoring).
+        evaluations: { where: { evaluatorId: req.user.id } }
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: [{ scheduledAt: 'asc' }, { date: 'asc' }],
+      take: 200
     });
 
-    const seen = new Set();
-    const interviews = panels
-      .map((p) => p.interview)
-      .filter((i) => i.status !== 'CANCELLED' && !seen.has(i.id) && seen.add(i.id));
-
-    return res.json(interviews);
+    const withRubric = [];
+    for (const iv of interviews) {
+      withRubric.push({ ...iv, rubric: await rubricForInterview(iv) });
+    }
+    return res.json(withRubric);
   } catch (error) {
     console.error('Fetch committee assignments error:', error);
     return res.status(500).json({ error: 'Failed to retrieve committee assignments.' });
@@ -59,22 +55,18 @@ async function getCommitteeCandidateById(req, res) {
   const { id } = req.params;
 
   try {
-    // Jobs the member has been assigned to interview this candidate for.
-    const assignments = await prisma.interviewPanel.findMany({
+    const assigned = await prisma.interview.findMany({
       where: {
-        ...(isAdminRole(req.user.role) ? {} : { userId: req.user.id }),
-        interview: {
-          status: { not: 'CANCELLED' },
-          OR: [{ candidateId: id }, { candidates: { some: { candidateId: id } } }]
-        }
+        ...(isAdminRole(req.user.role) ? { status: { not: 'CANCELLED' } } : interviewsOfMember(req.user.email)),
+        OR: [{ candidateId: id }, { candidates: { some: { candidateId: id } } }]
       },
-      select: { interview: { select: { jobId: true } } }
+      select: { jobId: true }
     });
 
-    if (assignments.length === 0) {
+    if (assigned.length === 0) {
       return res.status(404).json({ error: 'Candidate dossier not found.' });
     }
-    const jobIds = [...new Set(assignments.map((a) => a.interview.jobId))];
+    const jobIds = [...new Set(assigned.map((a) => a.jobId))];
 
     const candidate = await prisma.applicant.findUnique({
       where: { id },

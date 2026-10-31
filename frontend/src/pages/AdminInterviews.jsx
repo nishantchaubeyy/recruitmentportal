@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { apiRequest } from '../utils/api';
+import { apiRequest, downloadFile } from '../utils/api';
 import ScheduleInterviewModal from '../components/ScheduleInterviewModal';
 import { fetchAllApplications } from '../utils/applicationsApi';
 import {
@@ -198,15 +198,26 @@ function AdminInterviews() {
 
     setSubmitting(true);
     try {
-      const res = await apiRequest('/interviews', {
+      const create = (extra) => apiRequest('/interviews', {
         method: 'POST',
         body: JSON.stringify({
           ...formData,
           date: formData.interviewDate,
           panelId: formData.panelId,
-          panelistMemberIds: formData.selectedPanelistIds
+          panelistMemberIds: formData.selectedPanelistIds,
+          ...extra
         })
       });
+      let res;
+      try {
+        res = await create();
+      } catch (clash) {
+        if (clash.status === 409 && clash.data?.conflicts && window.confirm(`${clash.message}\n\nSchedule it anyway?`)) {
+          res = await create({ force: true });
+        } else {
+          throw clash;
+        }
+      }
 
       setSuccess(res.message || 'Interview scheduled & meeting links emailed to selected candidate(s) and panelists.');
       setShowScheduleModal(false);
@@ -231,6 +242,19 @@ function AdminInterviews() {
       setError(err.message || 'Failed to schedule interview.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  // Consolidated panel scores for one interview
+  const [results, setResults] = useState(null); // { interview, data }
+  const openResults = async (inv) => {
+    setResults({ interview: inv, data: null });
+    try {
+      const data = await apiRequest(`/interviews/${inv.id}/results`);
+      setResults({ interview: inv, data });
+    } catch (err) {
+      setResults(null);
+      setError(err.message);
     }
   };
 
@@ -648,6 +672,18 @@ function AdminInterviews() {
                           }}>
                             {ic.emailStatus === 'SENT' ? 'Email Sent ✓' : 'Email Pending'}
                           </span>
+                          {ic.rsvpStatus && ic.rsvpStatus !== 'PENDING' && (
+                            <span
+                              title={ic.rsvpNote || ''}
+                              style={{
+                                fontSize: '0.7rem', fontWeight: 700, padding: '2px 6px', borderRadius: '4px',
+                                backgroundColor: ic.rsvpStatus === 'CONFIRMED' ? '#DEF7EC' : '#FEE2E2',
+                                color: ic.rsvpStatus === 'CONFIRMED' ? '#03543F' : '#9B1C1C'
+                              }}
+                            >
+                              {ic.rsvpStatus === 'CONFIRMED' ? 'Confirmed ✓' : 'Declined'}
+                            </span>
+                          )}
                           {!isCancelled && (
                             <button
                               onClick={() => handleResendEmail(inv.id, ic.candidateId)}
@@ -670,6 +706,22 @@ function AdminInterviews() {
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Calendar file + consolidated panel scores */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+                  <button
+                    onClick={() => downloadFile(`/interviews/${inv.id}/ics`, 'interview.ics').catch((e) => setError(e.message))}
+                    style={{ backgroundColor: '#ffffff', border: '1px solid #CBD5E1', color: '#334155', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    Add to calendar (.ics)
+                  </button>
+                  <button
+                    onClick={() => openResults(inv)}
+                    style={{ backgroundColor: '#ffffff', border: '1px solid #CBD5E1', color: '#334155', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    Panel scores
+                  </button>
                 </div>
 
                 {/* Card Actions Footer */}
@@ -890,6 +942,51 @@ function AdminInterviews() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {results && (
+        <div className="ap-modal-bg" onClick={() => setResults(null)}>
+          <div className="ap-modal" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()}>
+            <h3>Panel scores &mdash; {results.interview.title || results.interview.job?.position}</h3>
+            {!results.data ? <p>Loading…</p> : (
+              <>
+                <p className="ap-hint" style={{ marginTop: 0 }}>
+                  Rubric: {results.data.rubric?.name}. {results.data.average != null ? <>Average total: <strong>{results.data.average}</strong> / 100.</> : 'No scores submitted yet.'}
+                </p>
+                {results.data.sheets.length > 0 && (
+                  <div className="ap-table-wrap">
+                    <table style={{ width: '100%' }}>
+                      <thead>
+                        <tr>
+                          <th>Panelist</th>
+                          {(results.data.rubric?.criteria || []).map((c) => <th key={c.key}>{c.label}</th>)}
+                          <th>Total</th><th>Recommends</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {results.data.sheets.map((s, i) => (
+                          <tr key={i}>
+                            <td>{s.evaluator}</td>
+                            {(results.data.rubric?.criteria || []).map((c) => <td key={c.key}>{s.scores ? (s.scores[c.key] ?? '—') : '—'}</td>)}
+                            <td><strong>{s.total}</strong></td>
+                            <td>{s.recommendation}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {results.data.pending.length > 0 && <p className="ap-hint">Still to score: {results.data.pending.join(', ')}</p>}
+                {results.data.recusals.length > 0 && (
+                  <div className="ap-alert" style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e' }}>
+                    Recused: {results.data.recusals.map((r) => `${r.email} (${r.reason})`).join('; ')}
+                  </div>
+                )}
+              </>
+            )}
+            <div style={{ textAlign: 'right', marginTop: 12 }}><button className="ap-btn ghost" onClick={() => setResults(null)}>Close</button></div>
           </div>
         </div>
       )}

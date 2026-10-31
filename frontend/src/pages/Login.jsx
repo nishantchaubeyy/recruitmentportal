@@ -102,6 +102,10 @@ function Login() {
           </button>
         </form>
 
+        <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.85rem' }}>
+          <Link to="/forgot-password" style={{ color: '#8B1235', fontWeight: 600 }}>Forgot your password?</Link>
+        </div>
+
         <div style={{
           marginTop: '22px',
           padding: '12px 14px',

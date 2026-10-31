@@ -1,146 +1,61 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { IconSearch, IconBell, IconPlus } from './icons/AdminIcons';
+import React, { useState, useContext } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
+import { IconSearch } from './icons/AdminIcons';
+import NotificationBell from './NotificationBell';
 
-function AdminTopBar() {
+const TITLES = [
+  ['/admin/jobs/create', 'Post New Vacancy'],
+  ['/admin/jobs/edit', 'Edit Vacancy'],
+  ['/admin/jobs/', 'Vacancy Details'],
+  ['/admin/jobs', 'Vacancies'],
+  ['/admin/schools', 'Advertisements'],
+  ['/admin/applications/', 'Candidate Dossier'],
+  ['/admin/applications', 'Applications'],
+  ['/admin/interview-panels', 'Interview Panels'],
+  ['/admin/interviews', 'Interviews'],
+  ['/admin/vacancy-interests', 'Interested Applicants'],
+  ['/admin/reports', 'Analytics & Reports'],
+  ['/admin/offers', 'Offers & Onboarding'],
+  ['/admin/talent-pool', 'Talent Pool'],
+  ['/admin/rubrics', 'Scoring Rubrics'],
+  ['/admin/email-templates', 'E-mail Templates'],
+  ['/admin/profile', 'My Account'],
+  ['/admin/users', 'Users & Roles'],
+  ['/admin/audit-logs', 'Audit Logs'],
+  ['/admin/documents', 'Document Verification'],
+  ['/committee/dashboard', 'My Evaluations']
+];
+
+function AdminTopBar({ onMenu }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchTerm, setSearchTerm] = useState('');
+  const { can } = useContext(AuthContext);
+  const [term, setTerm] = useState('');
 
-  const getPageTitle = () => {
-    const path = location.pathname;
-    if (path.startsWith('/admin/jobs/create')) return 'Post New Vacancy';
-    if (path.startsWith('/admin/jobs/edit')) return 'Edit Vacancy';
-    if (path.startsWith('/admin/jobs/')) return 'Vacancy Details';
-    if (path.startsWith('/admin/jobs')) return 'Vacancies Management';
-    if (path.startsWith('/admin/applications/')) return 'Candidate Dossier Review';
-    if (path.startsWith('/admin/applications')) return 'Candidate Applications';
-    if (path.startsWith('/admin/interviews')) return 'Interview Management';
-    if (path.startsWith('/admin/vacancy-interests')) return 'Interested Applicants';
-    if (path.startsWith('/admin/reports')) return 'Analytics & Reports';
-    if (path.startsWith('/admin/users')) return 'User Management';
-    if (path.startsWith('/admin/audit-logs')) return 'Audit Logs';
-    if (path.startsWith('/admin/documents')) return 'Document Verification';
-    return 'Dashboard';
-  };
+  const title = (TITLES.find(([p]) => location.pathname.startsWith(p)) || [null, 'Dashboard'])[1];
 
-  const handleSearchSubmit = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    if (searchTerm.trim()) {
-      navigate(`/admin/applications?search=${encodeURIComponent(searchTerm.trim())}`);
-    }
+    if (term.trim()) navigate(`/admin/applications?search=${encodeURIComponent(term.trim())}`);
   };
 
   return (
-    <header className="admin-topbar no-print" style={headerContainerStyle}>
-      {/* 1. PAGE TITLE & BREADCRUMB */}
-      <div>
-        <h1 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: '#0F172A', letterSpacing: '-0.3px' }}>
-          {getPageTitle()}
-        </h1>
-        <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600, marginTop: '1px' }}>
-          D Y Patil International University &bull; HR Portal
-        </div>
-      </div>
+    <header className="admin-topbar ap-topbar no-print">
+      <button className="ap-menu-btn" onClick={onMenu} aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <h1 className="ap-title">{title}</h1>
 
-      {/* 2. GLOBAL SEARCH BAR */}
-      <form onSubmit={handleSearchSubmit} style={{ flex: 1, maxWidth: '420px', margin: '0 24px', position: 'relative' }}>
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <div style={{ position: 'absolute', left: '12px', pointerEvents: 'none', display: 'flex', alignItems: 'center' }}>
-            <IconSearch size={16} color="#94A3B8" />
-          </div>
-          <input
-            type="text"
-            placeholder="Search candidates, application ID, or positions..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={searchInputStyle}
-          />
-          <span style={searchHotkeyStyle}>/</span>
-        </div>
-      </form>
-
-      {/* 3. RIGHT ACTIONS (POST NEW VACANCY & NOTIFICATIONS) */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-
-
-        <button
-          className="notif-btn"
-          title="Notifications"
-          onClick={() => navigate('/admin/applications')}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-          >
-            <path fill="none" d="M0 0h24v24H0z" />
-            <path
-              fill="currentColor"
-              d="M20 17h2v2H2v-2h2v-7a8 8 0 1 1 16 0v7zm-2 0v-7a6 6 0 1 0-12 0v7h12zm-9 4h6v2H9v-2z"
-            />
-          </svg>
-          <span className="notif-dot" />
-        </button>
-      </div>
+      {can('applications.view') && (
+        <form onSubmit={submit} className="ap-search">
+          <IconSearch size={16} color="#94a3b8" />
+          <input type="text" placeholder="Search candidates, application ID…" value={term} onChange={(e) => setTerm(e.target.value)} />
+        </form>
+      )}
+      <NotificationBell />
     </header>
   );
 }
-
-const headerContainerStyle = {
-  height: '64px',
-  backgroundColor: '#FFFFFF',
-  borderBottom: '1px solid #E2E8F0',
-  padding: '0 28px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  position: 'sticky',
-  top: 0,
-  zIndex: 90
-};
-
-const searchInputStyle = {
-  width: '100%',
-  padding: '8px 36px 8px 36px',
-  backgroundColor: '#F8FAFC',
-  border: '1px solid #E2E8F0',
-  borderRadius: '8px',
-  fontSize: '0.84rem',
-  color: '#0F172A',
-  outline: 'none',
-  transition: 'all 0.15s ease'
-};
-
-const searchHotkeyStyle = {
-  position: 'absolute',
-  right: '10px',
-  fontSize: '0.7rem',
-  fontWeight: 700,
-  color: '#94A3B8',
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #E2E8F0',
-  borderRadius: '4px',
-  padding: '1px 5px',
-  pointerEvents: 'none'
-};
-
-const primaryActionButtonStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '8px',
-  backgroundColor: '#0F172A',
-  color: '#FFFFFF',
-  padding: '8px 16px',
-  borderRadius: '8px',
-  fontSize: '0.84rem',
-  fontWeight: 700,
-  textDecoration: 'none',
-  transition: 'all 0.15s ease',
-  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.1)'
-};
-
-/* notif-btn & notif-dot styles are in index.css */
 
 export default AdminTopBar;

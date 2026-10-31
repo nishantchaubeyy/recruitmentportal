@@ -39,6 +39,12 @@ import AdminReports from './pages/AdminReports';
 import AdminInterestedApplicants from './pages/AdminInterestedApplicants';
 import AdminSchools from './pages/AdminSchools';
 import AdminInterviewPanels from './pages/AdminInterviewPanels';
+import AdminProfile from './pages/AdminProfile';
+import AdminOffers from './pages/AdminOffers';
+import AdminTalentPool from './pages/AdminTalentPool';
+import AdminRubrics from './pages/AdminRubrics';
+import AdminEmailTemplates from './pages/AdminEmailTemplates';
+import ForgotPassword from './pages/ForgotPassword';
 
 import CommitteeDashboard from './pages/CommitteeDashboard';
 
@@ -101,8 +107,9 @@ function ApplicantRoute({ children }) {
 /**
  * Route protector & layout wrapper for Admins & Committee Members.
  */
-function AdminRoute({ children, allowedRoles }) {
-  const { user, loading } = useContext(AuthContext);
+function AdminRoute({ children, allowedRoles, permission }) {
+  const { user, loading, can } = useContext(AuthContext);
+  const location = useLocation();
   if (loading) return <div className="container"><p>Verifying session...</p></div>;
   
   const adminRoles = ['ADMIN', 'SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'COMMITTEE_MEMBER'];
@@ -110,8 +117,19 @@ function AdminRoute({ children, allowedRoles }) {
     return <Navigate to="/admin/login" replace />;
   }
 
+  // A temporary password or a missing mandatory 2FA enrolment blocks everything except the account page
+  // (the server refuses other requests too).
+  if ((user.mustChangePassword || (user.twoFactorRequired && !user.totpEnabled)) && !location.pathname.startsWith('/admin/profile')) {
+    return <Navigate to="/admin/profile?setup=1" replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role) && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
     return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  // Permission-based guard: send people to the first page their role actually has.
+  if (permission && !can(permission)) {
+    return <Navigate to={user.role === 'COMMITTEE_MEMBER' ? '/committee/dashboard' : '/admin/dashboard'} replace />;
   }
 
   return <AdminLayout>{children}</AdminLayout>;
@@ -154,6 +172,7 @@ function App() {
 
           {/* Admin Login (Standalone) */}
           <Route path="/admin/login" element={<PublicLayout><AdminLogin /></PublicLayout>} />
+          <Route path="/forgot-password" element={<PublicLayout><ForgotPassword /></PublicLayout>} />
 
           {/* Applicant Protected Routes */}
           <Route 
@@ -220,7 +239,7 @@ function App() {
           <Route 
             path="/admin/dashboard" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="dashboard.view">
                 <AdminDashboard />
               </AdminRoute>
             } 
@@ -228,7 +247,7 @@ function App() {
           <Route 
             path="/admin/jobs" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="vacancies.view">
                 <AdminJobs />
               </AdminRoute>
             } 
@@ -236,7 +255,7 @@ function App() {
           <Route 
             path="/admin/schools" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="vacancies.view">
                 <AdminSchools />
               </AdminRoute>
             } 
@@ -244,7 +263,7 @@ function App() {
           <Route 
             path="/admin/jobs/create" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="vacancies.manage">
                 <AdminCreateJob />
               </AdminRoute>
             } 
@@ -252,7 +271,7 @@ function App() {
           <Route 
             path="/admin/jobs/edit/:id" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="vacancies.manage">
                 <AdminCreateJob />
               </AdminRoute>
             } 
@@ -260,7 +279,7 @@ function App() {
           <Route 
             path="/admin/jobs/:id" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="vacancies.view">
                 <AdminJobDetails />
               </AdminRoute>
             } 
@@ -269,7 +288,7 @@ function App() {
           <Route 
             path="/admin/vacancy-interests" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="interests.view">
                 <AdminInterestedApplicants />
               </AdminRoute>
             } 
@@ -277,7 +296,7 @@ function App() {
           <Route 
             path="/admin/applications" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="applications.view">
                 <AdminApplications />
               </AdminRoute>
             } 
@@ -285,7 +304,7 @@ function App() {
           <Route 
             path="/admin/applications/:id" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="applications.view">
                 <AdminReviewApplication />
               </AdminRoute>
             } 
@@ -293,7 +312,7 @@ function App() {
           <Route 
             path="/admin/interview-panels" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="panels.manage">
                 <AdminInterviewPanels />
               </AdminRoute>
             } 
@@ -301,7 +320,7 @@ function App() {
           <Route 
             path="/admin/documents" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="documents.verify">
                 <AdminDocumentVerification />
               </AdminRoute>
             } 
@@ -309,7 +328,7 @@ function App() {
           <Route 
             path="/admin/interviews" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="interviews.manage">
                 <AdminInterviews />
               </AdminRoute>
             } 
@@ -317,7 +336,7 @@ function App() {
           <Route 
             path="/admin/users" 
             element={
-              <AdminRoute allowedRoles={['SUPER_ADMIN', 'HR_ADMIN', 'ADMIN']}>
+              <AdminRoute permission="users.view">
                 <AdminUsers />
               </AdminRoute>
             } 
@@ -325,7 +344,7 @@ function App() {
           <Route 
             path="/admin/audit-logs" 
             element={
-              <AdminRoute allowedRoles={['SUPER_ADMIN', 'HR_ADMIN', 'ADMIN']}>
+              <AdminRoute permission="audit.view">
                 <AdminAuditLogs />
               </AdminRoute>
             } 
@@ -333,11 +352,16 @@ function App() {
           <Route 
             path="/admin/reports" 
             element={
-              <AdminRoute>
+              <AdminRoute permission="reports.view">
                 <AdminReports />
               </AdminRoute>
             } 
           />
+          <Route path="/admin/profile" element={<AdminRoute><AdminProfile /></AdminRoute>} />
+          <Route path="/admin/offers" element={<AdminRoute permission="offers.manage"><AdminOffers /></AdminRoute>} />
+          <Route path="/admin/talent-pool" element={<AdminRoute permission="talent.manage"><AdminTalentPool /></AdminRoute>} />
+          <Route path="/admin/rubrics" element={<AdminRoute permission="rubrics.manage"><AdminRubrics /></AdminRoute>} />
+          <Route path="/admin/email-templates" element={<AdminRoute permission="templates.manage"><AdminEmailTemplates /></AdminRoute>} />
           <Route 
             path="/committee/dashboard" 
             element={

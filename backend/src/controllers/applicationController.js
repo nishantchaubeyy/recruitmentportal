@@ -8,6 +8,7 @@ const storageService = require('../services/storageService');
 const { notifyStatusChange } = require('../services/notificationService');
 const { logAuditAction } = require('../services/auditService');
 const { sendSubmissionConfirmationEmail } = require('../services/emailService');
+const { notifyStaff } = require('../services/staffNotify');
 const {
   APPLICATION_STATUS,
   APPLICATION_STATUS_VALUES,
@@ -569,6 +570,8 @@ async function submitApplication(req, res) {
       req
     });
 
+    notifyStaff({ permissions: 'applications.view', content: `New application ${submitted.applicationNumber} for "${job.position}".`, type: 'APPLICATION', link: `/admin/applications/${submitted.id}` });
+
     // Confirmation e-mail (with login credentials only when an account was just created).
     sendSubmissionConfirmationEmail(submitted.id, {
       isNewUser: isGuest,
@@ -880,6 +883,10 @@ async function updateApplicationStatus(req, res) {
       comment,
       req
     });
+
+    if (status === 'SELECTED') {
+      notifyStaff({ permissions: 'offers.manage', content: `${application.applicant?.name || 'A candidate'} was selected for "${application.job?.position}". Issue the offer.`, type: 'OFFER', link: '/admin/offers', exceptUserId: req.user.id });
+    }
 
     await logAuditAction({
       action: 'APPLICATION_STATUS_UPDATED',

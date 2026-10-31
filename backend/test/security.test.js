@@ -87,6 +87,7 @@ const prismaStub = {
   },
   applicationStatusHistory: { create: async ({ data }) => data },
   interviewPanel: { findFirst: async () => null },
+  interview: { findFirst: async () => null },
   auditLog: {
     create: async ({ data }) => { db.audit.push(data); return data; },
     findFirst: async () => [...db.audit].reverse().find((r) => r.hash) || null

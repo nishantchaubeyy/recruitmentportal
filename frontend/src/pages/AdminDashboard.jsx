@@ -11,6 +11,7 @@ import {
   IconPlus,
   IconBarChart
 } from '../components/icons/AdminIcons';
+import PipelineBoard from '../components/PipelineBoard';
 
 function AdminDashboard() {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ function AdminDashboard() {
     rejected: 0
   });
   const [recentApps, setRecentApps] = useState([]);
+  const [allApps, setAllApps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -33,9 +35,10 @@ function AdminDashboard() {
     async function fetchDashboardData() {
       try {
         setLoading(true);
-        const [jobsData, appsData] = await Promise.all([
+        const [jobsData, appsData, summary] = await Promise.all([
           apiRequest('/admin/vacancies').catch(() => []),
-          apiRequest('/applications?limit=100').catch(() => [])
+          apiRequest('/applications?limit=100').catch(() => []),
+          apiRequest('/reports/summary').catch(() => null)
         ]);
 
         const jobsList = Array.isArray(jobsData) ? jobsData : [];
@@ -44,17 +47,21 @@ function AdminDashboard() {
         const totalJobs = jobsList.length;
         const activeJobs = jobsList.filter(j => j.status === 'PUBLISHED').length;
 
-        const submitted = allApps.filter(a => ['SUBMITTED', 'Application Submitted'].includes(a.status)).length;
-        const underReview = allApps.filter(a => ['UNDER_REVIEW', 'Under Review'].includes(a.status)).length;
-        const shortlisted = allApps.filter(a => ['SHORTLISTED', 'Shortlisted'].includes(a.status)).length;
-        const interview = allApps.filter(a => ['INTERVIEW_SCHEDULED', 'Interview Scheduled'].includes(a.status)).length;
-        const selected = allApps.filter(a => ['SELECTED', 'Selected'].includes(a.status)).length;
-        const rejected = allApps.filter(a => ['REJECTED', 'Not Selected', 'Application Closed'].includes(a.status)).length;
+        // Whole-database counts when the summary endpoint answers; the first page of applications otherwise.
+        const sa = summary?.applications;
+        const count = (keys, labels) => (sa ? keys.reduce((n, k) => n + (sa[k] || 0), 0) : allApps.filter(a => labels.includes(a.status)).length);
+        const submitted = count(['SUBMITTED'], ['SUBMITTED', 'Application Submitted']);
+        const underReview = count(['UNDER_REVIEW'], ['UNDER_REVIEW', 'Under Review']);
+        const shortlisted = count(['SHORTLISTED'], ['SHORTLISTED', 'Shortlisted']);
+        const interview = count(['INTERVIEW_SCHEDULED'], ['INTERVIEW_SCHEDULED', 'Interview Scheduled']);
+        const selected = count(['SELECTED'], ['SELECTED', 'Selected']);
+        const rejected = count(['REJECTED', 'CLOSED'], ['REJECTED', 'Not Selected', 'Application Closed']);
+        const submittedTotal = sa ? Object.entries(sa).filter(([k]) => k !== 'DRAFT').reduce((n, [, v]) => n + v, 0) : allApps.length;
 
         setMetrics({
           totalJobs,
           activeJobs,
-          totalApps: allApps.length,
+          totalApps: submittedTotal,
           underReview,
           submitted,
           shortlisted,
@@ -64,6 +71,7 @@ function AdminDashboard() {
         });
 
         setRecentApps(allApps.slice(0, 5));
+        setAllApps(allApps);
       } catch (err) {
         setError(err.message || 'Failed to load dashboard statistics.');
       } finally {
@@ -202,6 +210,15 @@ function AdminDashboard() {
               </div>
             </div>
 
+          </div>
+
+          {/* Recruitment pipeline */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Recruitment pipeline</h3>
+              <Link to="/admin/applications" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#4f46e5', textDecoration: 'none' }}>All applications →</Link>
+            </div>
+            <PipelineBoard applications={allApps} />
           </div>
 
           {/* SECTION B: STREAMLINED RECRUITMENT PIPELINE BAR */}

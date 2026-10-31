@@ -2,10 +2,17 @@ const express = require('express');
 const router = express.Router();
 const interviewController = require('../controllers/interviewController');
 const evaluationController = require('../controllers/evaluationController');
-const { authenticate, requireAdmin, requireCommitteeMember, requireApplicant, authorize } = require('../middleware/authMiddleware');
+const extras = require('../controllers/interviewExtrasController');
+const { authenticate, requireAdmin, requireCommitteeMember, requireApplicant, authorize, requirePermission } = require('../middleware/authMiddleware');
 
 // Candidate Portal View (My Interviews)
 router.get('/my', authenticate, requireApplicant, interviewController.getMyInterviews);
+router.post('/check-conflicts', authenticate, requirePermission('interviews.manage'), extras.checkConflicts);
+router.get('/:id/ics', authenticate, extras.downloadIcs);
+router.post('/:id/rsvp', authenticate, requireApplicant, extras.rsvp);
+router.post('/:id/recuse', authenticate, requireCommitteeMember, evaluationController.recuseFromInterview);
+router.get('/:id/rubric', authenticate, requireCommitteeMember, evaluationController.getRubric);
+router.get('/:id/results', authenticate, requirePermission('interviews.view'), evaluationController.getPanelResults);
 
 // Interview Management Endpoints
 router.get('/calendar', authenticate, interviewController.getInterviewCalendar);

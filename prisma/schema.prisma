@@ -16,6 +16,14 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Staff security
+  mustChangePassword Boolean   @default(false)
+  passwordChangedAt  DateTime?
+  tokenVersion       Int       @default(0)   // bumped on password change/reset: older tokens stop working
+  totpSecret         String?                 // base32, set while enrolling / once enabled
+  totpEnabled        Boolean   @default(false)
+  recoveryCodes      String?                 // JSON array of sha256 hashes
+
   applicant         Applicant?
   admin             Admin?
   notifications     Notification[]
@@ -140,7 +148,14 @@ model Job {
   imageUrl            String?
   customCategory      String?     // e.g. "Visiting Faculty", "Project Fellow", "Internship"
   customLabel         String?     // display name for the type badge
-  status              String      @default("DRAFT") // DRAFT, PUBLISHED, CLOSED, ARCHIVED
+  status              String      @default("DRAFT") // DRAFT, PENDING_APPROVAL, PUBLISHED, CLOSED, ARCHIVED
+  postsByCategory     String?     // JSON {"UR":2,"OBC":1,"SC":1,"ST":0,"EWS":0,"PwD":0}
+  submittedForApprovalAt DateTime?
+  approvalNote        String?     // reason given when an approver sends a vacancy back
+  approvedById        String?
+  approvedAt          DateTime?
+  deadlineExtensions  String?     // JSON log [{from,to,reason,by,at}]
+  autoClosedAt        DateTime?
   createdBy           String?
   createdByUser       User?       @relation("CreatedVacancies", fields: [createdBy], references: [id], onDelete: SetNull)
   createdAt           DateTime    @default(now())
@@ -216,6 +231,7 @@ model Application {
   interviews        Interview[]
   interviewCandidates InterviewCandidate[]
   documentRequests  DocumentRequest[]
+  offer             Offer?
 
   @@index([applicationNumber])
   @@index([applicantId])
@@ -257,6 +273,8 @@ model Notification {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   String
+  type      String?  // e.g. APPLICATION, VACANCY_APPROVAL, INTERVIEW, OFFER
+  link      String?  // in-app route to open
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
@@ -293,6 +311,7 @@ model Interview {
   interviewType      String?             @default("Technical")
   notes              String?
   round              String              @default("Round 1")
+  rubricId           String?
   status             String              @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED, RESCHEDULED
   cancellationReason String?
   emailSent          Boolean             @default(false)
@@ -306,6 +325,7 @@ model Interview {
   selectedMembers    InterviewPanelist[]
   evaluations        Evaluation[]
   candidates         InterviewCandidate[]
+  recusals           Recusal[]
 
   @@index([applicationId])
   @@index([candidateId])
@@ -362,6 +382,8 @@ model Evaluation {
   experienceScore   Int       @default(0)
   domainScore       Int       @default(0)
   totalScore        Float     @default(0)
+  rubricId          String?
+  scores            String?   // JSON {criterionKey: score} when a rubric was used
   recommendation    String    @default("RECOMMEND")
   remarks           String?
   createdAt         DateTime  @default(now())
@@ -421,6 +443,9 @@ model InterviewCandidate {
   emailSentAt      DateTime?
   emailStatus      String       @default("PENDING") // PENDING, SENT, FAILED
   attendanceStatus String       @default("PENDING") // PENDING, ATTENDED, ABSENT
+  rsvpStatus       String       @default("PENDING") // PENDING, CONFIRMED, DECLINED
+  rsvpAt           DateTime?
+  rsvpNote         String?
   feedback         String?
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
@@ -513,4 +538,91 @@ model EmailLog {
   @@index([entityType, entityId])
   @@index([status])
   @@index([createdAt])
+}
+
+
+/// Configurable interview scoring sheet. criteria: JSON [{key,label,max,weight}] - weights are relative.
+model EvaluationRubric {
+  id          String   @id @default(uuid())
+  name        String
+  appliesTo   String   @default("ANY") // ANY, TEACHING, NON_TEACHING, CUSTOM
+  criteria    String
+  isDefault   Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([appliesTo])
+}
+
+/// A committee member stepping aside from an interview because of a conflict of interest.
+model Recusal {
+  id          String    @id @default(uuid())
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  userId      String
+  email       String
+  reason      String
+  createdAt   DateTime  @default(now())
+
+  @@unique([interviewId, userId])
+  @@index([interviewId])
+}
+
+/// Offer made to a selected candidate, and the joining / onboarding that follows.
+model Offer {
+  id            String      @id @default(uuid())
+  applicationId String      @unique
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  designation   String
+  salary        String?
+  joiningDate   DateTime?
+  respondBy     DateTime?
+  terms         String?
+  status        String      @default("OFFERED") // OFFERED, ACCEPTED, DECLINED, WITHDRAWN, JOINED
+  declineReason String?
+  checklist     String?     // JSON [{key,label,done,doneAt}]
+  issuedById    String?
+  issuedAt      DateTime    @default(now())
+  respondedAt   DateTime?
+  joinedAt      DateTime?
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+}
+
+/// HR notes and tags on a past candidate, so the talent pool can be searched and re-contacted.
+model TalentPoolNote {
+  id          String   @id @default(uuid())
+  applicantId String   @unique
+  tags        String?
+  note        String?
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+model EmailTemplate {
+  key         String   @id
+  subject     String
+  body        String
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+model ReportSchedule {
+  id          String    @id @default(uuid())
+  name        String
+  recipients  String    // comma separated
+  frequency   String    @default("WEEKLY") // WEEKLY, MONTHLY
+  dayOfWeek   Int       @default(1)        // 0=Sunday .. 6 (weekly)
+  dayOfMonth  Int       @default(1)        // 1..28 (monthly)
+  hour        Int       @default(8)        // server local hour
+  active      Boolean   @default(true)
+  lastRunAt   DateTime?
+  lastStatus  String?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

@@ -4,6 +4,7 @@ import { apiRequest, API_URL, IS_MOCK } from '../utils/api';
 import { IconSearch, IconCalendar, IconDownload } from '../components/icons/AdminIcons';
 import { STATUS_TABS, statusLabel, statusBadgeStyle } from '../utils/status';
 import ScheduleInterviewModal from '../components/ScheduleInterviewModal';
+import BulkBar from '../components/BulkBar';
 import { fetchAllApplications } from '../utils/applicationsApi';
 import { downloadCsv, csvDate } from '../utils/csv';
 
@@ -40,6 +41,34 @@ function AdminApplications() {
 
   // Pagination
   const [pagination, setPagination] = useState({ page: 1, limit: 15, totalPages: 1, total: 0 });
+
+  // Bulk selection and saved filters
+  const [selected, setSelected] = useState([]);
+  const [savedFilters, setSavedFilters] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('rcp.savedAppFilters') || '[]'); } catch { return []; }
+  });
+  const persistFilters = (list) => {
+    setSavedFilters(list);
+    try { localStorage.setItem('rcp.savedAppFilters', JSON.stringify(list)); } catch { /* storage blocked: filters just won't persist */ }
+  };
+  const saveCurrentFilter = () => {
+    const name = window.prompt('Name this filter (e.g. "Shortlisted - Law"):');
+    if (!name || !name.trim()) return;
+    persistFilters([...savedFilters.filter((f) => f.name !== name.trim()), {
+      name: name.trim(), status: currentStatusTab, schoolFilter, positionFilter, typeFilter, nameFilter, applicationIdFilter, searchTerm
+    }].slice(-12));
+  };
+  const applySavedFilter = (f) => {
+    setSchoolFilter(f.schoolFilter || '');
+    setPositionFilter(f.positionFilter || '');
+    setTypeFilter(f.typeFilter || 'ALL');
+    setNameFilter(f.nameFilter || '');
+    setApplicationIdFilter(f.applicationIdFilter || '');
+    setSearchTerm(f.searchTerm || '');
+    if (f.status && f.status !== 'ALL') searchParams.set('status', f.status); else searchParams.delete('status');
+    setSearchParams(searchParams);
+  };
+  const toggleOne = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   // Schedule Interview Modal State
   const [selectedAppForInterview, setSelectedAppForInterview] = useState(null);
@@ -116,6 +145,7 @@ function AdminApplications() {
     try {
       setLoading(true);
       setError('');
+      setSelected([]);
       const query = new URLSearchParams({ page: page.toString(), limit: '15', ...activeFilters() });
 
       const res = await apiRequest(`/applications?${query.toString()}`);
@@ -433,6 +463,19 @@ function AdminApplications() {
         </div>
       </div>
 
+      {/* Saved filters */}
+      <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 12px' }}>
+        <button type="button" className="ap-btn ghost sm" onClick={saveCurrentFilter}>Save current filter</button>
+        {savedFilters.map((f) => (
+          <span key={f.name} style={{ display: 'inline-flex', alignItems: 'center', background: '#eef0ff', borderRadius: 999, fontSize: '.78rem', fontWeight: 700 }}>
+            <button type="button" onClick={() => applySavedFilter(f)} style={{ background: 'none', border: 0, padding: '5px 4px 5px 12px', cursor: 'pointer', color: '#3730a3', fontWeight: 700 }}>{f.name}</button>
+            <button type="button" aria-label={`Delete saved filter ${f.name}`} onClick={() => persistFilters(savedFilters.filter((x) => x.name !== f.name))} style={{ background: 'none', border: 0, padding: '5px 10px 5px 4px', cursor: 'pointer', color: '#6366f1' }}>&times;</button>
+          </span>
+        ))}
+      </div>
+
+      <BulkBar ids={selected} onClear={() => setSelected([])} onDone={() => fetchApplications(pagination.page)} />
+
       {/* DATA TABLE */}
       {loading ? (
         <div style={{ padding: '30px', textAlign: 'center', color: '#64748B', fontSize: '0.88rem' }}>Loading applications...</div>
@@ -446,6 +489,9 @@ function AdminApplications() {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
                 <tr style={{ backgroundColor: '#721B28', color: '#FFFFFF', textAlign: 'left' }}>
+                  <th style={{ padding: '12px 0 12px 14px', width: 24 }}>
+                    <input type="checkbox" aria-label="Select all on this page" checked={applications.length > 0 && selected.length === applications.length} onChange={(e) => setSelected(e.target.checked ? applications.map((a) => a.id) : [])} />
+                  </th>
                   <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>App No.</th>
                   <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Candidate Name</th>
                   <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Position Applied</th>
@@ -465,7 +511,10 @@ function AdminApplications() {
                   const typeBadgeText = isCustomVacancy ? (app.job?.customLabel || app.job?.customCategory || 'Customized') : app.job?.type;
 
                   return (
-                    <tr key={app.id} style={{ borderBottom: '1px solid #F1F5F9' }}>
+                    <tr key={app.id} style={{ borderBottom: '1px solid #F1F5F9', background: selected.includes(app.id) ? '#f5f6ff' : undefined }}>
+                      <td style={{ padding: '12px 0 12px 14px' }}>
+                        <input type="checkbox" aria-label={`Select ${candidateName}`} checked={selected.includes(app.id)} onChange={() => toggleOne(app.id)} />
+                      </td>
                       <td style={{ padding: '12px 14px', fontWeight: 700, color: '#0F172A', fontFamily: 'monospace' }}>
                         {app.applicationNumber}
                       </td>

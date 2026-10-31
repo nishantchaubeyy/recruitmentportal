@@ -1,9 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 
 function AdminJobs() {
   const navigate = useNavigate();
+  const { can } = useContext(AuthContext);
+  const canApprove = can('vacancies.approve');
+  const canManage = can('vacancies.manage');
   const [searchParams] = useSearchParams();
 
   const [vacancies, setVacancies] = useState([]);
@@ -20,6 +24,12 @@ function AdminJobs() {
 
   // Success / Notice Banner
   const [actionBanner, setActionBanner] = useState('');
+
+  // Approval dialogs: send back (needs a reason) or extend the deadline (needs a date and a reason)
+  const [dialog, setDialog] = useState(null); // { kind: 'reject' | 'extend', job }
+  const [dialogForm, setDialogForm] = useState({ reason: '', deadline: '' });
+  const [dialogBusy, setDialogBusy] = useState(false);
+  const [dialogError, setDialogError] = useState('');
 
   useEffect(() => {
     fetchVacancies();
@@ -56,6 +66,45 @@ function AdminJobs() {
       setTimeout(() => setActionBanner(''), 3000);
     } catch (err) {
       alert(`Error updating vacancy status: ${err.message}`);
+    }
+  };
+
+  const flash = (text) => { setActionBanner(text); setTimeout(() => setActionBanner(''), 4000); };
+
+  const approvalCall = async (job, action, body, fallback) => {
+    setActionMenuOpenId(null);
+    try {
+      const res = await apiRequest(`/admin/vacancies/${job.id}/${action}`, { method: 'POST', body: JSON.stringify(body || {}) });
+      flash(res.message || fallback);
+      fetchVacancies();
+      return true;
+    } catch (err) {
+      alert(err.message);
+      return false;
+    }
+  };
+
+  const openDialog = (kind, job) => {
+    setActionMenuOpenId(null);
+    setDialog({ kind, job });
+    setDialogForm({ reason: '', deadline: '' });
+    setDialogError('');
+  };
+
+  const submitDialog = async (e) => {
+    e.preventDefault();
+    setDialogBusy(true);
+    setDialogError('');
+    try {
+      const body = dialog.kind === 'reject' ? { reason: dialogForm.reason } : { deadline: `${dialogForm.deadline}T23:59:59`, reason: dialogForm.reason };
+      const res = await apiRequest(`/admin/vacancies/${dialog.job.id}/${dialog.kind === 'reject' ? 'reject' : 'extend-deadline'}`, { method: 'POST', body: JSON.stringify(body) });
+      flash(res.message);
+      setDialog(null);
+      fetchVacancies();
+    } catch (err) {
+      setDialogError(err.message);
+    } finally {
+      setDialogBusy(false);
     }
   };
 
@@ -137,6 +186,7 @@ function AdminJobs() {
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={selectStyle}>
             <option value="">All Statuses</option>
             <option value="DRAFT">Draft</option>
+            <option value="PENDING_APPROVAL">Awaiting approval</option>
             <option value="PUBLISHED">Published</option>
             <option value="CLOSED">Closed</option>
             <option value="ARCHIVED">Archived</option>
@@ -227,6 +277,10 @@ function AdminJobs() {
                   </td>
                   <td style={tdStyle}>
                     <StatusBadge status={v.status} isOpen={v.isApplicationOpen} />
+                    {v.status === 'DRAFT' && v.approvalNote && (
+                      <div style={{ fontSize: '0.74rem', color: '#b45309', marginTop: 4, maxWidth: 200 }} title={v.approvalNote}>Sent back: {v.approvalNote}</div>
+                    )}
+                    {v.autoClosedAt && v.status === 'CLOSED' && <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 4 }}>Closed automatically at deadline</div>}
                   </td>
                   <td style={{ ...tdStyle, textAlign: 'right', position: 'relative' }}>
                     {/* Three Dot Action Menu Button */}
@@ -254,12 +308,24 @@ function AdminJobs() {
                         <div style={menuItemStyle} onClick={() => navigate(`/admin/jobs/edit/${v.id}`)}>
                           Edit Vacancy
                         </div>
-                        {v.status !== 'PUBLISHED' && (
-                          <div style={menuItemStyle} onClick={() => handleStatusChange(v.id, 'PUBLISHED')}>
-                            Publish
-                          </div>
+                        {v.status === 'DRAFT' && canManage && (
+                          canApprove
+                            ? <div style={menuItemStyle} onClick={() => handleStatusChange(v.id, 'PUBLISHED')}>Publish</div>
+                            : <div style={menuItemStyle} onClick={() => approvalCall(v, 'submit-approval', {}, 'Sent for approval.')}>Submit for approval</div>
                         )}
-                        {v.status !== 'CLOSED' && (
+                        {v.status === 'PENDING_APPROVAL' && canApprove && (
+                          <>
+                            <div style={{ ...menuItemStyle, color: '#065f46' }} onClick={() => approvalCall(v, 'approve', {}, 'Approved and published.')}>Approve &amp; publish</div>
+                            <div style={{ ...menuItemStyle, color: '#b45309' }} onClick={() => openDialog('reject', v)}>Send back…</div>
+                          </>
+                        )}
+                        {['PUBLISHED', 'CLOSED'].includes(v.status) && canApprove && (
+                          <div style={menuItemStyle} onClick={() => openDialog('extend', v)}>Extend deadline…</div>
+                        )}
+                        {['CLOSED', 'ARCHIVED'].includes(v.status) && canApprove && (
+                          <div style={menuItemStyle} onClick={() => handleStatusChange(v.id, 'PUBLISHED')}>Re-publish</div>
+                        )}
+                        {!['CLOSED', 'PENDING_APPROVAL'].includes(v.status) && (
                           <div style={menuItemStyle} onClick={() => handleStatusChange(v.id, 'CLOSED')}>
                             Mark Closed
                           </div>
@@ -282,6 +348,32 @@ function AdminJobs() {
           </table>
         )}
       </div>
+
+      {dialog && (
+        <div className="ap-modal-bg" onClick={() => setDialog(null)}>
+          <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={submitDialog}>
+            <h3>{dialog.kind === 'reject' ? 'Send back for changes' : 'Extend deadline'}</h3>
+            <p className="ap-hint" style={{ marginTop: 0 }}>{dialog.job.position} &middot; {dialog.job.vacancyNumber}</p>
+            {dialogError && <div className="ap-alert err">{dialogError}</div>}
+            {dialog.kind === 'extend' && (
+              <div className="ap-field">
+                <label>New deadline *</label>
+                <input type="date" value={dialogForm.deadline} onChange={(e) => setDialogForm({ ...dialogForm, deadline: e.target.value })} required />
+                <div className="ap-hint">Current deadline: {new Date(dialog.job.deadline).toLocaleDateString('en-IN', { dateStyle: 'medium' })}. A closed vacancy is re-opened.</div>
+              </div>
+            )}
+            <div className="ap-field">
+              <label>{dialog.kind === 'reject' ? 'What needs to change? *' : 'Reason for the extension *'}</label>
+              <textarea rows={3} value={dialogForm.reason} onChange={(e) => setDialogForm({ ...dialogForm, reason: e.target.value })} required style={{ width: '100%', padding: 10, boxSizing: 'border-box' }} />
+              {dialog.kind === 'extend' && <div className="ap-hint">Recorded in the vacancy history and the audit log.</div>}
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button type="button" className="ap-btn ghost" onClick={() => setDialog(null)}>Cancel</button>
+              <button className="ap-btn solid" disabled={dialogBusy}>{dialog.kind === 'reject' ? 'Send back' : 'Extend'}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
@@ -293,6 +385,9 @@ function StatusBadge({ status, isOpen }) {
       return <span style={{ ...style, backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca' }}>PUBLISHED (OPEN)</span>;
     }
     return <span style={{ ...style, backgroundColor: '#fee2e2', color: '#991b1b' }}>PUBLISHED (EXPIRED)</span>;
+  }
+  if (status === 'PENDING_APPROVAL') {
+    return <span style={{ ...style, backgroundColor: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>AWAITING APPROVAL</span>;
   }
   if (status === 'DRAFT') {
     return <span style={{ ...style, backgroundColor: '#f1f5f9', color: '#475569' }}>DRAFT</span>;

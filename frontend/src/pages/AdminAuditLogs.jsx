@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { apiRequest } from '../utils/api';
+import { apiRequest, downloadFile } from '../utils/api';
 import { downloadCsv } from '../utils/csv';
 import { IconSearch } from '../components/icons/AdminIcons';
 
@@ -43,6 +43,8 @@ function AdminAuditLogs() {
   const [integrity, setIntegrity] = useState(null);
   const [verifying, setVerifying] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [shipping, setShipping] = useState(null);
+  const [bundling, setBundling] = useState(false);
   const [live, setLive] = useState(false);
 
   const [filters, setFilters] = useState({ q: '', category: '', action: '', severity: '', outcome: '', from: '', to: '' });
@@ -160,6 +162,8 @@ function AdminAuditLogs() {
 
   const hasFilters = Object.keys(activeFilters).length > 0;
 
+  useEffect(() => { apiRequest('/admin/audit-logs/shipping').then(setShipping).catch(() => {}); }, []);
+
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', paddingBottom: '60px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
@@ -180,8 +184,19 @@ function AdminAuditLogs() {
           <button type="button" onClick={handleExport} disabled={exporting} style={{ ...buttonStyle, backgroundColor: '#fff', color: '#0F172A', border: '1px solid #CBD5E1' }}>
             {exporting ? 'Preparing…' : '⬇ Export CSV'}
           </button>
+          <button type="button" disabled={bundling} onClick={async () => { setBundling(true); try { await downloadFile('/admin/audit-logs/bundle', 'audit-bundle.ndjson'); } catch (err) { setError(err.message); } finally { setBundling(false); } }} title="Full signed chain for off-site storage" style={{ ...buttonStyle, backgroundColor: '#fff', color: '#0F172A', border: '1px solid #CBD5E1' }}>
+            {bundling ? 'Preparing…' : '⬇ Off-site copy'}
+          </button>
         </div>
       </div>
+
+      {shipping && (
+        <div style={{ fontSize: '0.8rem', color: shipping.enabled ? '#065F46' : '#92400E', marginBottom: 12 }}>
+          {shipping.enabled
+            ? `Off-site shipping is on (${shipping.target}); records up to #${shipping.shippedUpToSeq ?? 0} have been copied.`
+            : 'Off-site shipping is not configured. Set AUDIT_SHIP_DIR or AUDIT_SHIP_URL on the server, or download an off-site copy regularly.'}
+        </div>
+      )}
 
       {integrity && (
         <div role="status" style={{ padding: '12px 16px', borderRadius: '10px', marginBottom: '16px', fontSize: '0.88rem', fontWeight: 600, backgroundColor: integrity.ok ? '#ECFDF5' : integrity.keyMismatch ? '#FFFBEB' : '#FEF2F2', border: `1px solid ${integrity.ok ? '#A7F3D0' : integrity.keyMismatch ? '#FCD34D' : '#FECACA'}`, color: integrity.ok ? '#065F46' : integrity.keyMismatch ? '#92400E' : '#991B1B' }}>

@@ -111,9 +111,10 @@ test('research outputs and exams apply to teaching posts only, and a year is nee
 });
 
 test('personal and contact details have no silent defaults', () => {
-  const ok = { postAppliedFor: 'Professor', title: 'Dr.', firstName: 'A', lastName: 'B', dob: '1985-04-10', gender: 'Female', maritalStatus: 'Married' };
+  const ok = { postAppliedFor: 'Professor', title: 'Dr.', firstName: 'A', lastName: 'B', dob: '1985-04-10', gender: 'Female', category: 'UR', pwd: 'No', maritalStatus: 'Married' };
   assert.equal(rules.validatePersonal(ok), null);
   assert.match(rules.validatePersonal({ ...ok, gender: '' }), /gender/);
+  assert.match(rules.validatePersonal({ ...ok, category: '' }), /category/);
   assert.match(rules.validatePersonal({ ...ok, maritalStatus: '' }), /marital/);
   assert.match(rules.validatePersonal({ ...ok, title: '' }), /title/);
   assert.match(rules.validatePersonal({ ...ok, dob: `${new Date().getFullYear() - 10}-01-01` }), /18/);

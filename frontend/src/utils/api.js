@@ -43,9 +43,11 @@ async function apiRequest(endpoint, options = {}) {
 
   // Handle expired/invalid token
   if (response.status === 401 && token) {
+    let staff = false;
+    try { staff = ['SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'ADMIN', 'COMMITTEE_MEMBER'].includes(JSON.parse(localStorage.getItem('user') || '{}').role); } catch { /* ignore */ }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    window.location.href = `${import.meta.env.BASE_URL}login`;
+    window.location.href = `${import.meta.env.BASE_URL}${staff ? 'admin/login' : 'login'}`;
     throw new Error('Session expired. Please log in again.');
   }
 
@@ -66,7 +68,11 @@ async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(typeof data === 'object' && data.error ? data.error : `Request failed with status ${response.status}`);
+    const failure = new Error(typeof data === 'object' && data.error ? data.error : `Request failed with status ${response.status}`);
+    // Callers that need more than the message (clash lists, error codes) read these.
+    failure.status = response.status;
+    failure.data = typeof data === 'object' ? data : null;
+    throw failure;
   }
 
   return data;

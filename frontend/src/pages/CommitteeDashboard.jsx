@@ -1,266 +1,181 @@
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
 
+const RECOMMENDATIONS = [
+  ['RECOMMEND', 'Recommend for selection'],
+  ['RECOMMEND_WITH_RESERVATION', 'Recommend with reservation'],
+  ['DO_NOT_RECOMMEND', 'Do not recommend']
+];
+
+const parseScores = (raw) => { try { return raw ? JSON.parse(raw) : {}; } catch { return {}; } };
+const candidateNames = (iv) => {
+  const list = (iv.candidates || []).map((c) => c.candidate?.name).filter(Boolean);
+  return list.length ? list : [iv.candidate?.name || 'Candidate'];
+};
+
 function CommitteeDashboard() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [selectedInterview, setSelectedInterview] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [scores, setScores] = useState({});
+  const [recommendation, setRecommendation] = useState('RECOMMEND');
+  const [remarks, setRemarks] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [recuse, setRecuse] = useState(null); // interview being declined
+  const [reason, setReason] = useState('');
 
-  // Evaluation Form state
-  const [evalData, setEvalData] = useState({
-    communication: 8,
-    technicalScore: 8,
-    experienceScore: 8,
-    domainScore: 8,
-    recommendation: 'RECOMMEND',
-    remarks: ''
-  });
-
-  useEffect(() => {
-    fetchAssignments();
-  }, []);
-
-  async function fetchAssignments() {
+  async function load() {
     try {
       setLoading(true);
-      const data = await apiRequest('/committee/assignments');
-      setAssignments(data || []);
+      setAssignments((await apiRequest('/committee/assignments')) || []);
     } catch (err) {
-      setError(err.message || 'Failed to load committee candidate assignments.');
+      setError(err.message || 'Failed to load your assignments.');
     } finally {
       setLoading(false);
     }
   }
+  useEffect(() => { load(); }, []);
 
-  const handleOpenEvaluation = (interview) => {
-    setSelectedInterview(interview);
-    setEvalData({
-      communication: 8,
-      technicalScore: 8,
-      experienceScore: 8,
-      domainScore: 8,
-      recommendation: 'RECOMMEND',
-      remarks: ''
-    });
+  const open = (iv) => {
+    const mine = iv.evaluations?.[0];
+    const prior = parseScores(mine?.scores);
+    const initial = {};
+    (iv.rubric?.criteria || []).forEach((c) => { initial[c.key] = prior[c.key] ?? ''; });
+    setScores(initial);
+    setRecommendation(mine?.recommendation || 'RECOMMEND');
+    setRemarks(mine?.remarks || '');
+    setError('');
+    setSelected(iv);
   };
 
-  const handleEvaluationSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!selectedInterview) return;
-
+    setBusy(true);
     setError('');
-    setSuccess('');
-
     try {
-      await apiRequest(`/interviews/${selectedInterview.id}/evaluation`, {
-        method: 'POST',
-        body: JSON.stringify(evalData)
-      });
-
-      setSuccess('Candidate evaluation score submitted confidentially.');
-      setSelectedInterview(null);
-      fetchAssignments();
+      const numeric = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Number(v)]));
+      await apiRequest(`/interviews/${selected.id}/evaluation`, { method: 'POST', body: JSON.stringify({ scores: numeric, recommendation, remarks }) });
+      setSuccess('Your score sheet has been recorded confidentially.');
+      setSelected(null);
+      load();
     } catch (err) {
-      setError(err.message || 'Failed to submit evaluation.');
+      setError(err.message || 'Failed to submit the evaluation.');
+    } finally {
+      setBusy(false);
     }
   };
 
+  const submitRecusal = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const res = await apiRequest(`/interviews/${recuse.id}/recuse`, { method: 'POST', body: JSON.stringify({ reason }) });
+      setSuccess(res.message);
+      setRecuse(null);
+      setReason('');
+      load();
+    } catch (err) {
+      setError(err.message || 'Could not record the recusal.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const criteria = selected?.rubric?.criteria || [];
+  const preview = (() => {
+    if (!criteria.length) return null;
+    const totalW = criteria.reduce((s, c) => s + c.weight, 0);
+    const got = criteria.reduce((s, c) => s + ((Number(scores[c.key]) || 0) / c.max) * c.weight, 0);
+    return Math.round((got / totalW) * 10000) / 100;
+  })();
+
   return (
-    <div className="container" style={{ maxWidth: '1050px' }}>
-      <div style={{ marginBottom: '25px' }}>
-        <h2 style={{ color: '#0f3b46', margin: 0, fontWeight: 800 }}>Selection Committee Evaluation Portal</h2>
-        <p style={{ color: '#64748b', margin: '4px 0 0 0' }}>
-          Evaluate assigned candidate dossiers and record confidential interview recommendations.
-        </p>
+    <div style={{ maxWidth: 1050 }}>
+      <div className="ap-head">
+        <div>
+          <h2>My evaluations</h2>
+          <p>Score the candidates on interviews you sit on. Your scores are confidential and independent of the other panelists.</p>
+        </div>
       </div>
 
-      {error && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#fee2e2', border: '1px solid #fca5a5', color: '#991b1b', borderRadius: '8px', marginBottom: '20px' }}>
-          {error}
-        </div>
-      )}
+      {error && !selected && !recuse && <div className="ap-alert err">{error}</div>}
+      {success && <div className="ap-alert ok">{success}</div>}
 
-      {success && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#721b28', borderRadius: '8px', marginBottom: '20px' }}>
-          {success}
-        </div>
-      )}
-
-      {/* EVALUATION FORM MODAL */}
-      {selectedInterview && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(15, 23, 42, 0.6)',
-          zIndex: 999,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          padding: '20px'
-        }}>
-          <div style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '16px',
-            maxWidth: '650px',
-            width: '100%',
-            maxHeight: '90vh',
-            overflowY: 'auto',
-            padding: '30px',
-            boxShadow: '0 20px 45px rgba(0,0,0,0.25)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h3 style={{ margin: 0, color: '#0f3b46' }}>Candidate Evaluation Form</h3>
-              <button 
-                onClick={() => setSelectedInterview(null)}
-                style={{ background: 'none', border: 'none', fontSize: '1.4rem', cursor: 'pointer', color: '#64748b' }}
-              >
-                &times;
-              </button>
-            </div>
-
-            <div style={{ backgroundColor: '#f8fafc', padding: '14px 18px', borderRadius: '8px', marginBottom: '20px' }}>
-              <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#0f2b5c' }}>
-                {selectedInterview.candidate?.name || 'Assigned Candidate'}
-              </div>
-              <div style={{ fontSize: '0.88rem', color: '#64748b' }}>
-                Vacancy: <strong>{selectedInterview.job?.position}</strong> ({selectedInterview.job?.department})
-              </div>
-            </div>
-
-            <form onSubmit={handleEvaluationSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                <div className="form-group">
-                  <label className="form-label">Communication Skills (1-10)</label>
-                  <input 
-                    type="number" 
-                    min="1" 
-                    max="10"
-                    className="form-input"
-                    value={evalData.communication}
-                    onChange={e => setEvalData({ ...evalData, communication: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Technical Expertise (1-10)</label>
-                  <input 
-                    type="number" 
-                    min="1" 
-                    max="10"
-                    className="form-input"
-                    value={evalData.technicalScore}
-                    onChange={e => setEvalData({ ...evalData, technicalScore: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
-                <div className="form-group">
-                  <label className="form-label">Relevant Experience (1-10)</label>
-                  <input 
-                    type="number" 
-                    min="1" 
-                    max="10"
-                    className="form-input"
-                    value={evalData.experienceScore}
-                    onChange={e => setEvalData({ ...evalData, experienceScore: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Domain Knowledge (1-10)</label>
-                  <input 
-                    type="number" 
-                    min="1" 
-                    max="10"
-                    className="form-input"
-                    value={evalData.domainScore}
-                    onChange={e => setEvalData({ ...evalData, domainScore: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-group" style={{ marginBottom: '16px' }}>
-                <label className="form-label">Committee Recommendation *</label>
-                <select 
-                  className="form-input"
-                  value={evalData.recommendation}
-                  onChange={e => setEvalData({ ...evalData, recommendation: e.target.value })}
-                >
-                  <option value="RECOMMEND">Recommend for Selection</option>
-                  <option value="RECOMMEND_WITH_RESERVATION">Recommend with Reservation</option>
-                  <option value="DO_NOT_RECOMMEND">Do Not Recommend</option>
-                </select>
-              </div>
-
-              <div className="form-group" style={{ marginBottom: '20px' }}>
-                <label className="form-label">Confidential Evaluation Remarks</label>
-                <textarea 
-                  className="form-input"
-                  rows="3"
-                  placeholder="Enter detailed strengths, technical assessment comments, and committee observations..."
-                  value={evalData.remarks}
-                  onChange={e => setEvalData({ ...evalData, remarks: e.target.value })}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-                <button 
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => setSelectedInterview(null)}
-                >
-                  Cancel
-                </button>
-                <button 
-                  type="submit"
-                  className="btn btn-primary"
-                >
-                  Submit Confidential Evaluation
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ASSIGNED CANDIDATES LIST */}
-      {loading ? (
-        <p style={{ color: '#64748b' }}>Loading assigned candidate dossiers...</p>
-      ) : assignments.length === 0 ? (
-        <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '40px', textAlign: 'center', color: '#64748b' }}>
-          <p style={{ margin: 0, fontSize: '1.05rem' }}>No candidate evaluations assigned to your profile currently.</p>
-        </div>
+      {loading ? <p>Loading…</p> : assignments.length === 0 ? (
+        <div className="ap-card"><p style={{ margin: 0, color: '#64748b' }}>No interviews are assigned to you right now.</p></div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-          {assignments.map(inv => (
-            <div key={inv.id} style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '14px', padding: '24px', boxShadow: '0 2px 8px rgba(15,23,42,0.04)' }}>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f3b46', marginBottom: '4px' }}>
-                {inv.candidate?.name || 'Candidate Dossier'}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+          {assignments.map((iv) => {
+            const done = iv.evaluations?.[0];
+            const when = new Date(iv.scheduledAt || iv.date);
+            return (
+              <div key={iv.id} className="ap-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <strong style={{ fontSize: '1.02rem' }}>{candidateNames(iv).join(', ')}</strong>
+                  {done ? <span className="ap-pill" style={{ background: '#d1fae5', color: '#065f46' }}>Scored {done.totalScore}</span> : <span className="ap-pill" style={{ background: '#fef3c7', color: '#92400e' }}>To score</span>}
+                </div>
+                <div style={{ fontSize: '.84rem', color: '#64748b', margin: '4px 0 12px' }}>{iv.job?.position} &middot; {iv.job?.department}</div>
+                <div className="ap-card-soft" style={{ fontSize: '.84rem', marginBottom: 12 }}>
+                  {when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                  {iv.rubric && <div style={{ color: '#64748b', marginTop: 4 }}>Sheet: {iv.rubric.name}</div>}
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button className="ap-btn solid sm" onClick={() => open(iv)} disabled={!iv.rubric}>{done ? 'Edit my scores' : 'Score candidate'}</button>
+                  {!done && <button className="ap-btn danger sm" onClick={() => { setRecuse(iv); setReason(''); setError(''); }}>I have a conflict</button>}
+                </div>
               </div>
-              <div style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '16px' }}>
-                Position: <strong>{inv.job?.position}</strong> ({inv.job?.department})
-              </div>
+            );
+          })}
+        </div>
+      )}
 
-              <div style={{ backgroundColor: '#f8fafc', padding: '12px 14px', borderRadius: '8px', fontSize: '0.85rem', color: '#475569', marginBottom: '18px' }}>
-                <div>🗓 Date: <strong>{new Date(inv.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} ({inv.time})</strong></div>
-                <div>📍 Mode: <strong>{inv.mode}</strong></div>
+      {selected && (
+        <div className="ap-modal-bg" onClick={() => setSelected(null)}>
+          <form className="ap-modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+            <h3>{candidateNames(selected).join(', ')}</h3>
+            <p className="ap-hint" style={{ marginTop: 0 }}>{selected.job?.position} &middot; {selected.rubric?.name}</p>
+            {error && <div className="ap-alert err">{error}</div>}
+            {criteria.map((c) => (
+              <div key={c.key} style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 10, alignItems: 'center', marginBottom: 10 }}>
+                <label htmlFor={`cr-${c.key}`} style={{ fontSize: '.88rem', fontWeight: 600 }}>{c.label}<span className="ap-hint" style={{ display: 'block', margin: 0 }}>weight {c.weight}</span></label>
+                <input id={`cr-${c.key}`} type="number" min="0" max={c.max} step="0.5" value={scores[c.key]} onChange={(e) => setScores({ ...scores, [c.key]: e.target.value })} placeholder={`0–${c.max}`} required />
               </div>
-
-              <button 
-                className="btn btn-primary btn-sm btn-block"
-                onClick={() => handleOpenEvaluation(inv)}
-              >
-                Evaluate Candidate &rarr;
-              </button>
+            ))}
+            {preview != null && <div className="ap-card-soft" style={{ margin: '4px 0 14px', fontSize: '.9rem' }}>Weighted total: <strong>{preview}</strong> / 100</div>}
+            <div className="ap-field">
+              <label>Recommendation *</label>
+              <select value={recommendation} onChange={(e) => setRecommendation(e.target.value)}>{RECOMMENDATIONS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             </div>
-          ))}
+            <div className="ap-field">
+              <label>Confidential remarks</label>
+              <textarea rows={3} value={remarks} onChange={(e) => setRemarks(e.target.value)} style={{ width: '100%', padding: 10, boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button type="button" className="ap-btn ghost" onClick={() => setSelected(null)}>Cancel</button>
+              <button className="ap-btn solid" disabled={busy}>{busy ? 'Saving…' : 'Submit scores'}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {recuse && (
+        <div className="ap-modal-bg" onClick={() => setRecuse(null)}>
+          <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={submitRecusal}>
+            <h3>Declare a conflict of interest</h3>
+            <p style={{ fontSize: '.88rem', marginTop: 0 }}>You will be removed from this interview and will not see the candidate's details. HR is told and the reason is kept in the audit log.</p>
+            {error && <div className="ap-alert err">{error}</div>}
+            <div className="ap-field">
+              <label>Reason * (at least 10 characters)</label>
+              <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} required minLength={10} style={{ width: '100%', padding: 10, boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+              <button type="button" className="ap-btn ghost" onClick={() => setRecuse(null)}>Cancel</button>
+              <button className="ap-btn danger" disabled={busy}>Recuse myself</button>
+            </div>
+          </form>
         </div>
       )}
     </div>

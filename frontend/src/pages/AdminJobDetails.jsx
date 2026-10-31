@@ -74,6 +74,31 @@ function AdminJobDetails() {
         </div>
       </div>
 
+      {job.status === 'PENDING_APPROVAL' && (
+        <div className="ap-alert" style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e' }}>This vacancy is waiting for approval and is not visible to applicants yet.</div>
+      )}
+      {job.status === 'DRAFT' && job.approvalNote && (
+        <div className="ap-alert err">Sent back for changes: {job.approvalNote}</div>
+      )}
+      {(() => {
+        let log = [];
+        try { log = JSON.parse(job.deadlineExtensions || '[]'); } catch { log = []; }
+        if (!log.length) return null;
+        return (
+          <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '12px 16px', marginBottom: 24, background: '#fff' }}>
+            <strong style={{ fontSize: '0.88rem' }}>Deadline history</strong>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.84rem', color: '#334155' }}>
+              {log.map((e, i) => (
+                <li key={i}>
+                  {e.from ? new Date(e.from).toLocaleDateString('en-IN') : '—'} &rarr; <strong>{new Date(e.to).toLocaleDateString('en-IN')}</strong>
+                  {e.reason ? ` — ${e.reason}` : ''} <span style={{ color: '#64748b' }}>({e.by || 'staff'}, {e.at ? new Date(e.at).toLocaleDateString('en-IN') : ''})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })()}
+
       <h3>Applications Received ({applications.length})</h3>
 
       {applications.length === 0 ? (

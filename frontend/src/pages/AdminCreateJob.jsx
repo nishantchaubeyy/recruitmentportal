@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { apiRequest, getMediaUrl } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 
 function compressPosterImage(file) {
   return new Promise((resolve) => {
@@ -43,6 +44,7 @@ const linkButtonStyle = { background: 'none', border: 'none', padding: 0, margin
 function AdminCreateJob() {
   const { id } = useParams(); // If id exists, it's Edit mode
   const isEditMode = Boolean(id);
+  const { can } = useContext(AuthContext);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -72,8 +74,11 @@ function AdminCreateJob() {
     posterUrl: '',
     openingDate: new Date().toISOString().split('T')[0],
     deadline: '',
-    status: 'DRAFT'
+    status: 'DRAFT',
+    postsByCategory: {},
+    extensionReason: ''
   });
+  const [originalDeadline, setOriginalDeadline] = useState('');
 
   const [schools, setSchools] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -176,8 +181,11 @@ function AdminCreateJob() {
           posterUrl: data.posterUrl || '',
           openingDate: data.openingDate ? data.openingDate.split('T')[0] : new Date().toISOString().split('T')[0],
           deadline: data.deadline ? data.deadline.split('T')[0] : '',
-          status: data.status || 'DRAFT'
+          status: data.status || 'DRAFT',
+          postsByCategory: (() => { try { return data.postsByCategory ? JSON.parse(data.postsByCategory) : {}; } catch { return {}; } })(),
+          extensionReason: ''
         });
+        setOriginalDeadline(data.deadline ? data.deadline.split('T')[0] : '');
       }
     } catch (err) {
       setErrorMsg('Failed to load existing vacancy details.');
@@ -358,6 +366,10 @@ function AdminCreateJob() {
       dateProblem = 'Number of positions must be a whole number of at least 1.';
     } else if (payload.openingDate && payload.deadline && payload.deadline < payload.openingDate) {
       dateProblem = 'The application deadline cannot be before the opening date.';
+    } else if (isEditMode && originalDeadline && payload.deadline !== originalDeadline && !String(payload.extensionReason || '').trim()) {
+      dateProblem = 'You changed the deadline. Please give a reason for the change.';
+    } else if (Object.values(payload.postsByCategory || {}).reduce((n, v) => n + (Number(v) || 0), 0) > positionsCount) {
+      dateProblem = 'The posts reserved by category add up to more than the number of openings.';
     } else if (payload.status === 'PUBLISHED' && payload.deadline < new Date().toISOString().split('T')[0]) {
       dateProblem = 'The deadline is already in the past, so applicants could not apply. Choose a later deadline before publishing.';
     }
@@ -711,11 +723,37 @@ function AdminCreateJob() {
                 <label style={labelStyle}>Publication Status</label>
                 <select style={selectStyle} value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })}>
                   <option value="DRAFT">Draft</option>
-                  <option value="PUBLISHED">Published</option>
+                  {formData.status === 'PENDING_APPROVAL' && <option value="PENDING_APPROVAL">Awaiting approval</option>}
+                  <option value="PUBLISHED">{can('vacancies.approve') ? 'Published' : 'Published (needs approval)'}</option>
                   <option value="CLOSED">Closed</option>
                   <option value="ARCHIVED">Archived</option>
                 </select>
               </div>
+            </div>
+
+            {isEditMode && originalDeadline && formData.deadline !== originalDeadline && (
+              <div style={{ ...formGroupStyle, marginTop: 12 }}>
+                <label style={labelStyle}>Reason for changing the deadline *</label>
+                <input type="text" style={inputStyle} value={formData.extensionReason} onChange={(e) => setFormData({ ...formData, extensionReason: e.target.value })} placeholder="Recorded in the vacancy history and audit log" />
+                {!can('vacancies.approve') && <div style={{ fontSize: '0.78rem', color: '#b45309', marginTop: 4 }}>Only a Super Administrator can change the deadline of a live vacancy.</div>}
+              </div>
+            )}
+
+            <div style={{ marginTop: 16 }}>
+              <label style={labelStyle}>Posts reserved by category (optional)</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 10 }}>
+                {['UR', 'OBC', 'SC', 'ST', 'EWS', 'PwD'].map((cat) => (
+                  <div key={cat}>
+                    <div style={{ fontSize: '0.74rem', fontWeight: 700, color: '#475569', marginBottom: 3 }}>{cat}</div>
+                    <input
+                      type="number" min="0" style={inputStyle}
+                      value={formData.postsByCategory?.[cat] ?? ''}
+                      onChange={(e) => setFormData({ ...formData, postsByCategory: { ...formData.postsByCategory, [cat]: e.target.value } })}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 6 }}>Used for the category-wise roster in Reports. The total must not exceed the number of openings.</div>
             </div>
           </div>
 

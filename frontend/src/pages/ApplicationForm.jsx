@@ -256,6 +256,8 @@ function ApplicationForm() {
   const [dob, setDob] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
+  const [category, setCategory] = useState('');
+  const [pwd, setPwd] = useState('');
   const [maritalStatus, setMaritalStatus] = useState('');
 
   // STEP 2: Contact Information
@@ -587,6 +589,8 @@ function ApplicationForm() {
               }
             }
             if (p.gender) setGender(p.gender);
+            if (p.category) setCategory(p.category);
+            if (p.pwd) setPwd(p.pwd);
             if (p.maritalStatus) setMaritalStatus(p.maritalStatus);
             if (p.email) setEmail(p.email);
             if (p.alternateEmail) setAlternateEmail(p.alternateEmail);
@@ -668,7 +672,7 @@ function ApplicationForm() {
           currentStep: stepToSave,
           completionPercentage: Math.round((stepToSave / 7) * 100),
           emailVerified,
-          personalInfo: { title: title !== 'Select' ? title : '', firstName, middleName, lastName, dob, age, gender, maritalStatus, email, alternateEmail },
+          personalInfo: { title: title !== 'Select' ? title : '', firstName, middleName, lastName, dob, age, gender, category, pwd, maritalStatus, email, alternateEmail },
           contactDetails: { mobile, alternateMobile, address, city, state, country, pinCode },
           qualifications,
           phdDetails: buildResearch(),
@@ -701,7 +705,7 @@ function ApplicationForm() {
   /** First problem on a step, or null. The same rules run on "Next" and again on the final submit. */
   const stepError = (step) => {
     if (step === 1) {
-      return validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, maritalStatus });
+      return validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, category, pwd, maritalStatus });
     }
     if (step === 2) {
       if (!email || !email.includes('@')) return 'A valid e-mail address is required.';
@@ -967,7 +971,7 @@ function ApplicationForm() {
         faculty: selectedFaculty,
         postAppliedFor,
         subjectAppliedFor,
-        personalInfo: { title: title !== 'Select' ? title : '', firstName, middleName, lastName, dob, age, gender, maritalStatus, email, alternateEmail },
+        personalInfo: { title: title !== 'Select' ? title : '', firstName, middleName, lastName, dob, age, gender, category, pwd, maritalStatus, email, alternateEmail },
         contactDetails: { mobile, alternateMobile, address, city, state, country, pinCode, email },
         qualifications: cleanQualifications(qualifications),
         phdDetails: buildResearch(),
@@ -1295,6 +1299,28 @@ function ApplicationForm() {
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Category <span className="required">*</span></label>
+                <select value={category} onChange={(e) => setCategory(e.target.value)} required>
+                  <option value="" disabled>-- Select --</option>
+                  <option value="UR">General / Unreserved (UR)</option>
+                  <option value="OBC">OBC</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="EWS">EWS</option>
+                  <option value="NOT_DISCLOSED">Prefer not to say</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Person with disability (PwD) <span className="required">*</span></label>
+                <select value={pwd} onChange={(e) => setPwd(e.target.value)} required>
+                  <option value="" disabled>-- Select --</option>
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
                 </select>
               </div>
 

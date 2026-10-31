@@ -14,6 +14,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const interviewRoutes = require('./routes/interviewRoutes');
 const committeeRoutes = require('./routes/committeeRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const offerRoutes = require('./routes/offerRoutes');
 const prisma = require('./services/prisma');
 const storageService = require('./services/storageService');
 // DYPIU Recruitment Portal Backend
@@ -111,6 +112,7 @@ app.use('/api/interviews', interviewRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/committee', committeeRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/offers', offerRoutes);
 app.use('/api', vacancyInterestRoutes);
 // jobRoutes exposes /api/public/* and /api/admin/vacancies|schools|departments,
 // plus /api/jobs and /api/jobs/:id. Mounted once at /api.
@@ -151,6 +153,7 @@ process.on('unhandledRejection', (reason) => {
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   const server = app.listen(PORT, async () => {
     console.log(`[Server] Running on port ${PORT}`);
+    require('./services/scheduler').startScheduler();
 
     // Verify database connection
     try {

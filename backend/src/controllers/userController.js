@@ -10,7 +10,10 @@ const {
   searchTerm
 } = require('../utils/validate');
 
-const STAFF_ROLES = ['SUPER_ADMIN', 'HR_ADMIN', 'HR_USER', 'COMMITTEE_MEMBER', 'ADMIN'];
+const { ROLES, PERMISSIONS, ASSIGNABLE_ROLES } = require('../constants/permissions');
+
+// ADMIN is legacy: existing accounts keep it, but it can no longer be assigned.
+const STAFF_ROLES = [...ASSIGNABLE_ROLES, 'ADMIN'];
 const USER_STATUSES = ['ACTIVE', 'INACTIVE', 'SUSPENDED'];
 const SUPER_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 const BCRYPT_COST = 12;
@@ -23,6 +26,8 @@ const safeUserSelect = {
   status: true,
   createdAt: true,
   updatedAt: true,
+  totpEnabled: true,
+  mustChangePassword: true,
   admin: { select: { name: true } },
   applicant: { select: { name: true, mobile: true } }
 };
@@ -83,8 +88,8 @@ async function createUser(req, res) {
   if (!isEmail(email) || !name || !password || !role) {
     return res.status(400).json({ error: 'A valid email, password, name, and role are required.' });
   }
-  if (!STAFF_ROLES.includes(role)) {
-    return res.status(400).json({ error: `Role must be one of: ${STAFF_ROLES.join(', ')}` });
+  if (!ASSIGNABLE_ROLES.includes(role)) {
+    return res.status(400).json({ error: `Role must be one of: ${ASSIGNABLE_ROLES.join(', ')}` });
   }
   const policy = passwordPolicyError(password, email);
   if (policy) return res.status(400).json({ error: policy });
@@ -96,6 +101,7 @@ async function createUser(req, res) {
         password: await bcrypt.hash(password, BCRYPT_COST),
         role,
         status: 'ACTIVE',
+        mustChangePassword: true,
         admin: { create: { name } }
       },
       select: safeUserSelect
@@ -207,8 +213,8 @@ async function updateUserRole(req, res) {
   const { id } = req.params;
   const { role } = req.body || {};
 
-  if (!STAFF_ROLES.includes(role)) {
-    return res.status(400).json({ error: `Role must be one of: ${STAFF_ROLES.join(', ')}` });
+  if (!ASSIGNABLE_ROLES.includes(role)) {
+    return res.status(400).json({ error: `Role must be one of: ${ASSIGNABLE_ROLES.join(', ')}` });
   }
   if (id === req.user.id) {
     return res.status(400).json({ error: 'You cannot change your own role.' });
@@ -260,7 +266,7 @@ async function resetUserPassword(req, res) {
       if (policy) return res.status(400).json({ error: policy });
     }
 
-    await prisma.user.update({ where: { id }, data: { password: await bcrypt.hash(password, BCRYPT_COST) } });
+    await prisma.user.update({ where: { id }, data: { password: await bcrypt.hash(password, BCRYPT_COST), mustChangePassword: true, tokenVersion: { increment: 1 } } });
 
     await logAuditAction({
       action: 'USER_PASSWORD_RESET_BY_ADMIN',
@@ -280,7 +286,78 @@ async function resetUserPassword(req, res) {
   }
 }
 
+/**
+ * GET /admin/rbac/roles - the role catalogue and permission matrix, with how many staff hold each role.
+ */
+async function getRoleCatalog(req, res) {
+  try {
+    const counts = await prisma.user.groupBy({
+      by: ['role'],
+      where: { role: { not: 'APPLICANT' }, status: 'ACTIVE' },
+      _count: { _all: true }
+    });
+    const countOf = Object.fromEntries(counts.map((c) => [c.role, c._count._all]));
+    const roles = Object.entries(ROLES).map(([key, r]) => ({
+      key,
+      label: r.label,
+      description: r.description,
+      legacy: Boolean(r.legacy),
+      assignable: ASSIGNABLE_ROLES.includes(key),
+      permissions: r.permissions,
+      activeUsers: countOf[key] || 0
+    }));
+    return res.json({
+      roles,
+      permissions: Object.entries(PERMISSIONS).map(([key, p]) => ({ key, ...p }))
+    });
+  } catch (error) {
+    console.error('Role catalog error:', error);
+    return res.status(500).json({ error: 'Failed to load roles.' });
+  }
+}
+
+/**
+ * GET /admin/users/:id/activity - last sign-ins and recent actions by this account.
+ */
+async function getUserActivity(req, res) {
+  try {
+    const rows = await prisma.auditLog.findMany({
+      where: { userId: req.params.id },
+      orderBy: { seq: 'desc' },
+      take: 15,
+      select: { id: true, action: true, summary: true, outcome: true, ipAddress: true, createdAt: true }
+    });
+    const lastLogin = rows.find((r) => r.action === 'USER_LOGIN') || (await prisma.auditLog.findFirst({
+      where: { userId: req.params.id, action: 'USER_LOGIN' },
+      orderBy: { seq: 'desc' },
+      select: { createdAt: true, ipAddress: true }
+    }));
+    return res.json({ lastLogin: lastLogin ? { at: lastLogin.createdAt, ip: lastLogin.ipAddress } : null, recent: rows });
+  } catch (error) {
+    console.error('User activity error:', error);
+    return res.status(500).json({ error: 'Failed to load activity.' });
+  }
+}
+
+/**
+ * POST /admin/users/:id/reset-2fa - lost phone: clears the user's authenticator so they can enrol again.
+ */
+async function resetUserTwoFactor(req, res) {
+  try {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!target) return res.status(404).json({ error: 'User not found.' });
+    await prisma.user.update({ where: { id: target.id }, data: { totpEnabled: false, totpSecret: null, recoveryCodes: null, tokenVersion: { increment: 1 } } });
+    await logAuditAction({ action: 'USER_2FA_RESET_BY_ADMIN', userId: req.user.id, targetType: 'User', targetId: target.id, severity: 'WARNING', req });
+    return res.json({ message: 'Two-factor authentication was reset. The user must set it up again.' });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to reset two-factor authentication.' });
+  }
+}
+
 module.exports = {
+  resetUserTwoFactor,
+  getRoleCatalog,
+  getUserActivity,
   getAllUsers,
   createUser,
   updateUser,

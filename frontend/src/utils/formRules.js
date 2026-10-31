@@ -305,7 +305,7 @@ export function ageOn(dob, today = new Date()) {
   return age;
 }
 
-export function validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, maritalStatus }) {
+export function validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, category, pwd, maritalStatus }) {
   if (!postAppliedFor) return 'Please select the post you are applying for.';
   if (!title) return 'Please select your title.';
   if (!String(firstName || '').trim() || !String(lastName || '').trim()) return 'First name and last name are required.';
@@ -315,6 +315,8 @@ export function validatePersonal({ postAppliedFor, title, firstName, lastName, d
   if (age < 18) return 'Applicants must be at least 18 years old.';
   if (age > 80) return 'Please check the date of birth.';
   if (!gender) return 'Please select your gender.';
+  if (!category) return 'Please select your category (choose "Prefer not to say" if you would rather not share it).';
+  if (!pwd) return 'Please say whether you are a person with disability.';
   if (!maritalStatus) return 'Please select your marital status.';
   return null;
 }

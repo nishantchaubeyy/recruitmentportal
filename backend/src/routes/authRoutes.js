@@ -14,6 +14,11 @@ router.post('/reset-password', authController.resetPassword);
 router.get('/me', authenticate, authController.getMe);
 router.post('/change-password', authenticate, authController.changePassword);
 router.post('/logout', authenticate, authController.logout);
+router.post('/2fa/verify', authController.verifyTwoFactorLogin);
+router.post('/2fa/setup', authenticate, authController.twoFactorSetup);
+router.post('/2fa/enable', authenticate, authController.twoFactorEnable);
+router.post('/2fa/disable', authenticate, authController.twoFactorDisable);
+router.put('/profile', authenticate, authController.updateProfile);
 
 // Applicant Auth Explicit Alias Routes (backward compat)
 router.post('/applicant/auth/register', authController.register);
