@@ -47,13 +47,13 @@ function Advertisments() {
       <div
         style={{
           backgroundColor: '#ffffff',
-          padding: '48px 24px 24px',
+          padding: '14px 24px 12px',
           textAlign: 'center',
           borderBottom: '2px solid #8B1235'
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'left', marginBottom: '16px' }}>
+          <div style={{ textAlign: 'left', marginBottom: '4px' }}>
             <button
               onClick={() => navigate(-1)}
               style={{
@@ -76,7 +76,7 @@ function Advertisments() {
             style={{
               margin: 0,
               color: '#8B1235',
-              fontSize: 'clamp(1.8rem, 3.8vw, 2.5rem)',
+              fontSize: 'clamp(1.2rem, 2.4vw, 1.7rem)',
               fontWeight: 800,
               fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
               letterSpacing: '0.5px',
@@ -91,7 +91,7 @@ function Advertisments() {
       </div>
 
       {/* ─── MAIN CONTENT LISTINGS ─── */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 16px 0' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '14px 16px 0' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '80px 0', color: '#64748b' }}>
             <div className="spinner" style={{ margin: '0 auto 16px auto' }}></div>

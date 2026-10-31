@@ -54,7 +54,7 @@ function AdCarousel({ slides }) {
       }}
     >
       <style>{`
-        .adc { position: relative; width: 100%; height: clamp(360px, 72vh, 720px); border-radius: 22px; overflow: hidden; background: #111; isolation: isolate; box-shadow: 0 18px 50px rgba(15,23,42,.25); }
+        .adc { position: relative; width: 100%; height: clamp(340px, calc(100vh - 215px), 760px); border-radius: 22px; overflow: hidden; background: #111; isolation: isolate; box-shadow: 0 18px 50px rgba(15,23,42,.25); }
         .adc-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
         .adc-slide.on { opacity: 1; pointer-events: auto; }
         .adc-bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(46px) saturate(1.5) brightness(.85); transform: scale(1.1); }
@@ -74,7 +74,7 @@ function AdCarousel({ slides }) {
         .adc-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 20px; cursor: zoom-out; }
         .adc-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
         @media (max-width: 640px) {
-          .adc { height: clamp(320px, 62vh, 520px); border-radius: 16px; }
+          .adc { height: clamp(320px, calc(100vh - 200px), 560px); border-radius: 16px; }
           .adc-img { padding: 16px 12px 40px; }
           .adc-arrow { width: 36px; height: 36px; } .adc-prev { left: 6px; } .adc-next { right: 6px; }
         }
