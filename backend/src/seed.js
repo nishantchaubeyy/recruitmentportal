@@ -445,7 +445,10 @@ async function main() {
     }
   ];
 
-  for (const pData of defaultPanels) {
+  // Panel A/B/C are structure and always exist. Their people (and the TEST panel) are demo data: development only.
+  const panelsToSeed = seedSamples ? defaultPanels : defaultPanels.filter((p) => p.code !== 'TEST').map((p) => ({ ...p, members: [] }));
+
+  for (const pData of panelsToSeed) {
     const { members, ...panelFields } = pData;
     let panel = await prisma.interviewPanel.findUnique({
       where: { code: panelFields.code }

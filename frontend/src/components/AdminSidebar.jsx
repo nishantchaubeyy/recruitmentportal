@@ -32,8 +32,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Interviews', path: '/admin/interviews', icon: IconCalendar, perm: 'interviews.manage' },
       { label: 'Interview Panels', path: '/admin/interview-panels', icon: IconUsers, perm: 'panels.manage' },
-      { label: 'Scoring Rubrics', path: '/admin/rubrics', icon: IconFileText, perm: 'rubrics.manage' },
-      { label: 'My Evaluations', path: '/committee/dashboard', icon: IconUserCheck, perm: 'evaluations.submit' }
+      { label: 'My Evaluations', path: '/committee/dashboard', icon: IconUserCheck, perm: 'evaluations.submit', roles: ['COMMITTEE_MEMBER'] }
     ]
   },
   {
@@ -72,7 +71,7 @@ function AdminSidebar({ open, onClose }) {
 
       <nav className="ap-nav">
         {NAV_GROUPS.map((group) => {
-          const items = group.items.filter((i) => can(i.perm));
+          const items = group.items.filter((i) => can(i.perm) && (!i.roles || i.roles.includes(user?.role)));
           if (items.length === 0) return null;
           return (
             <div key={group.title} className="ap-nav-group">
