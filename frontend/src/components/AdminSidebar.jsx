@@ -7,7 +7,7 @@ import {
 } from './icons/AdminIcons';
 
 // Each entry is shown only when the signed-in role holds the permission (the server enforces it too).
-const NAV_GROUPS = [
+export const NAV_GROUPS = [
   {
     title: 'Workspace',
     items: [

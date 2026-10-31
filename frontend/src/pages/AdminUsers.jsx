@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext, useMemo, useCallback } from 'react';
 import { apiRequest } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
+import { NAV_GROUPS } from '../components/AdminSidebar';
 
 const ROLE_COLORS = {
   SUPER_ADMIN: { bg: '#fef3c7', fg: '#92400e' },
@@ -226,6 +227,7 @@ function AdminUsers() {
       {createOpen && (
         <CreateModal
           roles={assignable}
+          permissionCatalog={catalog.permissions}
           onClose={() => setCreateOpen(false)}
           onCreate={async (form) => {
             const ok = await act(() => apiRequest('/admin/users', { method: 'POST', body: JSON.stringify(form) }),
@@ -314,7 +316,55 @@ function RolesTab({ catalog }) {
   );
 }
 
-function CreateModal({ roles, onClose, onCreate }) {
+// What a role can open in the admin panel and do there, taken from the same matrix the server enforces.
+function AccessPreview({ role, permissionCatalog }) {
+  const [showAll, setShowAll] = useState(false);
+  if (!role) return null;
+  const held = new Set(role.permissions);
+  const groups = NAV_GROUPS
+    .map((g) => ({ title: g.title, items: g.items.filter((i) => held.has(i.perm) && (!i.roles || i.roles.includes(role.key))) }))
+    .filter((g) => g.items.length);
+  const total = NAV_GROUPS.reduce((n, g) => n + g.items.length, 0);
+  const count = groups.reduce((n, g) => n + g.items.length, 0);
+  const byGroup = {};
+  (permissionCatalog || []).forEach((p) => { (byGroup[p.group] = byGroup[p.group] || []).push(p); });
+
+  return (
+    <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '12px 14px', margin: '4px 0 16px', background: '#f8fafc' }}>
+      <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6, color: '#64748b', marginBottom: 8 }}>
+        Admin panel access &mdash; {count} of {total} modules
+      </div>
+      {groups.length === 0 && <div className="ap-hint">No admin-panel modules. This role only sees its own workspace.</div>}
+      {groups.map((g) => (
+        <div key={g.title} style={{ marginBottom: 6 }}>
+          <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 700, marginBottom: 3 }}>{g.title}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {g.items.map((i) => <span key={i.path} className="ap-pill" style={{ background: '#e0e7ff', color: '#3730a3' }}>{i.label}</span>)}
+          </div>
+        </div>
+      ))}
+      <button type="button" className="ap-btn sm ghost" style={{ marginTop: 6 }} onClick={() => setShowAll(!showAll)}>
+        {showAll ? 'Hide' : 'Show'} detailed permissions ({role.permissions.length} of {(permissionCatalog || []).length})
+      </button>
+      {showAll && (
+        <div style={{ marginTop: 8, maxHeight: 190, overflowY: 'auto', fontSize: '0.82rem' }}>
+          {Object.entries(byGroup).map(([group, perms]) => (
+            <div key={group} style={{ marginBottom: 6 }}>
+              <div style={{ fontWeight: 800, color: '#475569' }}>{group}</div>
+              {perms.map((p) => (
+                <div key={p.key} style={{ color: held.has(p.key) ? '#065f46' : '#94a3b8', textDecoration: held.has(p.key) ? 'none' : 'line-through' }}>
+                  {held.has(p.key) ? '✓' : '✕'} {p.label}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CreateModal({ roles, permissionCatalog, onClose, onCreate }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'HR_USER' });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -341,6 +391,7 @@ function CreateModal({ roles, onClose, onCreate }) {
           <select value={form.role} onChange={set('role')}>{roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</select>
           {chosen && <div className="ap-hint">{chosen.description}</div>}
         </div>
+        <AccessPreview role={chosen} permissionCatalog={permissionCatalog} />
         <div className="ap-field">
           <label>Temporary password</label>
           <div style={{ display: 'flex', gap: 8 }}>
