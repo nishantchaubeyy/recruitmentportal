@@ -31,7 +31,7 @@ PERSISTENT_ENV="/opt/dypiu-recruitment/.env"
 WEB_ROOT="/var/www/recruitment"
 UPLOAD_DIR="/var/lib/dypiu-recruitment/uploads"
 
-BACKUP_DIR="/var/backups/dypiu-recruitment"
+BACKUP_DIR="${BACKUP_DIR:-/opt/dypiu-recruitment/backups}"
 
 # 0. Pre-flight security checks (fail early, before anything on the server changes)
 echo -e "\n${YELLOW}[0/7] Pre-flight checks...${NC}"
@@ -115,7 +115,8 @@ cd "$PROJECT_DIR/backend"
 
 # Back the database up first: migrations are forward-only, this is the way back.
 if command -v pg_dump &> /dev/null; then
-    mkdir -p "$BACKUP_DIR" 2>/dev/null || sudo -n mkdir -p "$BACKUP_DIR" || true
+    mkdir -p "$BACKUP_DIR" || { echo -e "${RED}❌ Cannot create backup folder $BACKUP_DIR${NC}"; exit 1; }
+    chmod 700 "$BACKUP_DIR" || true
     STAMP="$(date +%Y%m%d-%H%M%S)"
     DB_URL="$(grep -E '^DATABASE_URL=' "$PROJECT_DIR/backend/.env" | tail -n1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e 's/?schema=.*$//')"
     if pg_dump "$DB_URL" --format=custom --file="$BACKUP_DIR/pre-deploy-$STAMP.dump"; then
