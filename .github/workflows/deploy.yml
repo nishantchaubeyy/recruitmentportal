@@ -14,85 +14,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # ---------------------------------------------------------------------------
-  # Gate: runs on a disposable GitHub-hosted machine. Nothing reaches the server
-  # unless every check here passes.
-  # ---------------------------------------------------------------------------
-  verify:
-    name: Tests and security checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      NODE_ENV: test
-      JWT_SECRET: ci-only-secret-0123456789-0123456789-abcdef
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
-    steps:
-      - name: Check out the pushed commit
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Refuse committed secrets
-        run: |
-          set -e
-          # Real environment files must never be in git (only *.example templates).
-          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v -E '\.example$|frontend/\.env\.production$' || true)
-          if [ -n "$bad" ]; then echo "Committed environment file(s):"; echo "$bad"; exit 1; fi
-          # Private keys and obvious credentials in tracked files.
-          if git grep -n -I -E -- '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- . ':!*.md'; then
-            echo "A secret appears to be committed."; exit 1
-          fi
-
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm ci --no-audit --no-fund
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci --no-audit --no-fund
-
-      - name: Validate the Prisma schema and migrations folder
-        working-directory: backend
-        run: |
-          set -e
-          npx prisma validate --schema=../prisma/schema.prisma
-          # Every migration folder needs a migration.sql, and names must sort in order.
-          for d in ../prisma/migrations/*/; do
-            [ -f "$d/migration.sql" ] || { echo "Missing migration.sql in $d"; exit 1; }
-          done
-          ls ../prisma/migrations | grep -E '^[0-9]{14}_' | sort -c
-
-      - name: Backend tests
-        working-directory: backend
-        run: npm test
-
-      - name: Frontend production build
-        working-directory: frontend
-        env:
-          VITE_API_URL: /recruitment/api
-        run: npm run build
-
-      - name: Dependency vulnerability scan (production dependencies, high or critical)
-        run: |
-          (cd backend && npm audit --omit=dev --audit-level=high)
-          (cd frontend && npm audit --omit=dev --audit-level=high)
-
-  # ---------------------------------------------------------------------------
-  # Deploy: runs on the server, only after the gate passed.
-  # ---------------------------------------------------------------------------
+  # One job: checks and tests run first, and the live site is only changed
+  # (database migration, frontend copy, PM2 reload) after they pass.
   deploy:
-    name: Deploy Recruitment to Intranet
-    needs: verify
+    name: Test and deploy Recruitment to Intranet
     if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, recruitment]
     timeout-minutes: 30
     steps:
-      - name: Update production repository to the verified commit
+      - name: Update production repository to the pushed commit
         env:
           SHA: ${{ github.sha }}
         run: |
@@ -101,10 +31,28 @@ jobs:
           # Remember what is live now so a failed release can be rolled back.
           git rev-parse HEAD > /opt/dypiu-recruitment/.previous-release || true
           git fetch origin main
-          # Deploy exactly the commit that passed the tests, not whatever main has moved on to.
           git reset --hard "$SHA"
 
-      - name: Deploy application (tests, backup, migrations, build, reload)
+      - name: Security checks (secrets, schema, migrations)
+        run: |
+          set -euo pipefail
+          cd /opt/dypiu-recruitment/repo
+          # Real environment files must never be in git (only *.example templates).
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v -E '\.example$|frontend/\.env\.production$' || true)
+          if [ -n "$bad" ]; then echo "Committed environment file(s):"; echo "$bad"; exit 1; fi
+          if git grep -n -I -E -- '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}' -- . ':!*.md'; then
+            echo "A secret appears to be committed."; exit 1
+          fi
+          # Every migration folder needs a migration.sql, and names must sort in order.
+          for d in prisma/migrations/*/; do
+            [ -f "$d/migration.sql" ] || { echo "Missing migration.sql in $d"; exit 1; }
+          done
+          ls prisma/migrations | grep -E '^[0-9]{14}_' | sort -c
+
+      # deploy-intranet.sh installs with npm ci, audits dependencies, runs the backend
+      # tests and a trial frontend build BEFORE it backs up and migrates the database,
+      # copies the frontend and reloads PM2. Any failure stops the release there.
+      - name: Test and deploy application
         run: |
           set -euo pipefail
           cd /opt/dypiu-recruitment/repo
