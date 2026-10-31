@@ -154,14 +154,21 @@ mkdir -p "$UPLOAD_DIR" 2>/dev/null || sudo -n mkdir -p "$UPLOAD_DIR" || true
 chmod 750 "$UPLOAD_DIR" 2>/dev/null || true
 chmod 600 "$PROJECT_DIR/backend/.env" 2>/dev/null || true
 
-if rsync -av --delete "$PROJECT_DIR/frontend/dist/" "$WEB_ROOT/" 2>/dev/null; then
+if rsync -av --delete --chmod=D755,F644 "$PROJECT_DIR/frontend/dist/" "$WEB_ROOT/" 2>/dev/null; then
     echo -e "${GREEN}✓ Frontend copied to $WEB_ROOT${NC}"
 else
-    sudo -n rsync -av --delete "$PROJECT_DIR/frontend/dist/" "$WEB_ROOT/" || {
+    sudo -n rsync -av --delete --chmod=D755,F644 "$PROJECT_DIR/frontend/dist/" "$WEB_ROOT/" || {
         echo -e "${RED}❌ Could not copy files to $WEB_ROOT. Check permissions.${NC}"
         exit 1
     }
 fi
+
+chmod -R u=rwX,go=rX "$WEB_ROOT" 2>/dev/null || sudo -n chmod -R u=rwX,go=rX "$WEB_ROOT" || true
+INDEX_MODE="$(stat -c '%a' "$WEB_ROOT/index.html" 2>/dev/null || echo 000)"
+case "$INDEX_MODE" in
+    *4|*5|*6|*7) ;;
+    *) echo -e "${RED}❌ $WEB_ROOT/index.html is not world-readable (mode $INDEX_MODE); nginx would answer 403.${NC}"; exit 1 ;;
+esac
 
 # 6. Reload Backend PM2 Process
 echo -e "\n${YELLOW}[7/7] Reloading backend service via PM2...${NC}"
