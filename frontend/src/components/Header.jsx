@@ -5,7 +5,7 @@ import { apiRequest } from '../utils/api';
 
 const STYLE = `
 .dh { background: linear-gradient(180deg, #7a1c2b, #651523); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 14px rgba(0,0,0,.28); border-bottom: 2px solid #d9a43c; }
-.dh-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(14px, 3vw, 44px); height: 64px; }
+.dh-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(14px, 2.4vw, 44px); height: 64px; }
 .dh-brand { text-decoration: none; color: #fff; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
 .dh-brand img { height: 46px; width: auto; flex-shrink: 0; background: #fff; border-radius: 10px; padding: 4px; box-sizing: content-box; }
 .dh-brand b { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: clamp(.95rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
