@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
@@ -26,5 +26,27 @@ export default function ScrollToTop() {
     }
   }, [pathname, search, hash]);
 
-  return null;
+  // Floating "back to top" button, shown once the page has been scrolled a little.
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 500);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  return (
+    <>
+      <style>{`
+        .stt { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f2b01e; background: #8B1235; color: #f2b01e; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.3); opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .2s, transform .2s, background .15s; padding: 0; }
+        .stt.on { opacity: 1; transform: none; pointer-events: auto; }
+        .stt:hover { background: #5d1220; }
+        @media (max-width: 560px) { .stt { right: 12px; bottom: 12px; width: 42px; height: 42px; } }
+      `}</style>
+      <button type="button" className={`stt${show ? ' on' : ''}`} aria-label="Scroll to top" title="Back to top" tabIndex={show ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
+      </button>
+    </>
+  );
 }
