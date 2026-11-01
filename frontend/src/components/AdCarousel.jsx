@@ -8,7 +8,10 @@ const INTERVAL_MS = 5000;
  * blurred, colour-matched copy of itself, so the poster's own palette fills the stage.
  * slides: [{ id, url, title, subtitle }]
  */
-function AdCarousel({ slides, className = '' }) {
+function AdCarousel({ slides: allSlides, className = '' }) {
+  // A poster whose file is missing would show as a black slide, so slides that fail to load are dropped.
+  const [broken, setBroken] = useState(() => new Set());
+  const slides = allSlides.filter((s) => !broken.has(s.id));
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -84,7 +87,7 @@ function AdCarousel({ slides, className = '' }) {
         <div key={s.id} className={`adc-slide${i === index ? ' on' : ''}`} aria-hidden={i !== index}>
           <div className="adc-bg" style={{ backgroundImage: `url("${getMediaUrl(s.url)}")` }} />
           <div className="adc-shade" />
-          <img className="adc-img" src={getMediaUrl(s.url)} alt={s.title} loading={i === 0 ? 'eager' : 'lazy'} onClick={() => setZoom(true)} />
+          <img className="adc-img" src={getMediaUrl(s.url)} alt={s.title} loading="eager" onClick={() => setZoom(true)} onError={() => setBroken((b) => new Set(b).add(s.id))} />
         </div>
       ))}
 

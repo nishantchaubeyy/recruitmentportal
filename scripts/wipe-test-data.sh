@@ -61,8 +61,9 @@ psql "$DB_URL" -v keep="$KEEP" -v wipe_audit="$WIPE_AUDIT" -f "$HERE/wipe-test-d
 
 # Uploaded files (resumes, documents, posters) belong to the deleted records.
 if [ -n "$UPLOAD_DIR" ] && [ -d "$UPLOAD_DIR" ] && [ "$(echo "$UPLOAD_DIR" | awk -F/ '{print NF}')" -ge 4 ]; then
-  find "$UPLOAD_DIR" -mindepth 1 -delete
-  echo "Uploaded files removed from $UPLOAD_DIR"
+  # School advertisement posters belong to records that are kept, so the posters folder stays.
+  find "$UPLOAD_DIR" -mindepth 1 -maxdepth 1 ! -name posters -exec rm -rf {} +
+  echo "Uploaded files removed from $UPLOAD_DIR (posters folder kept)"
 else
   echo "Uploads not touched (UPLOAD_DIR missing or too short to be safe): ${UPLOAD_DIR:-unset}"
 fi

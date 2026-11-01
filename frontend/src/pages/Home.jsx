@@ -1064,9 +1064,9 @@ function Home() {
         <h2>Life &amp; environment at DYPIU</h2>
         <div className="hm-photos">
           {[
-            ['https://www.dypiu.ac.in/assets/images/home/campus_image_desktop.jpg', 'The campus', 'Our Akurdi campus'],
-            ['https://www.dypiu.ac.in/assets/images/news_event_img/1793093793_saLDTN7qgH_DSC05771-1mb.jpg', 'Convocation', 'Celebrating our graduates'],
-            ['https://www.dypiu.ac.in/assets/images/news_event_img/1793187788_1ccz5BkuiL_DSC05550-1mb.jpg', 'Smart Factory Centre of Excellence', 'Industry-linked research']
+            [`${import.meta.env.BASE_URL}campus/campus.jpg`, 'The campus', 'Our Akurdi campus'],
+            [`${import.meta.env.BASE_URL}campus/convocation.jpg`, 'Convocation', 'Celebrating our graduates'],
+            [`${import.meta.env.BASE_URL}campus/smart-factory.jpg`, 'Smart Factory Centre of Excellence', 'Industry-linked research']
           ].map(([src, label, caption]) => (
             <figure key={src}>
               <img src={src} alt={label} loading="lazy" onError={(e) => { e.currentTarget.closest('figure').style.display = 'none'; }} />
