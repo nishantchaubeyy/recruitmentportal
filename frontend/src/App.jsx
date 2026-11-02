@@ -171,7 +171,7 @@ function App() {
           <Route path="/application-tracking" element={<Navigate to="/" replace />} />
 
           {/* Admin Login (Standalone) */}
-          <Route path="/admin/login" element={<PublicLayout><AdminLogin /></PublicLayout>} />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/forgot-password" element={<PublicLayout><ForgotPassword /></PublicLayout>} />
 
           {/* Applicant Protected Routes */}
