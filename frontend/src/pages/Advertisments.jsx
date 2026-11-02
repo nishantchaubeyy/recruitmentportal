@@ -38,7 +38,7 @@ function Advertisments() {
   const slides = [
     ...schoolPosters.map((s) => ({ id: `school-${s.id}`, url: s.posterUrl || s.recruitmentPosterUrl, title: `Recruitment poster for ${s.name}`, subtitle: s.name })),
     ...jobPosters.map((j) => ({ id: `job-${j.id}`, url: j.posterUrl, title: `Recruitment poster for ${j.position}`, subtitle: j.position }))
-  ];
+  ].filter((slide, index, allSlides) => allSlides.findIndex((candidate) => candidate.url === slide.url) === index);
   const hasAnyPosters = schoolPosters.length > 0 || jobPosters.length > 0;
 
   return (

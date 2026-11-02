@@ -1,8 +1,11 @@
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const { passwordPolicyError } = require('./utils/validate');
+const storageService = require('./services/storageService');
 
 const prisma = new PrismaClient();
 const isProduction = process.env.NODE_ENV === 'production';
@@ -259,6 +262,137 @@ async function main() {
   const adminSchool = schoolsMap['University Administration & Operations'];
   const adminDept = departmentsMap['University Administrative Services-University Administration & Operations'];
   const hrExecPos = positionsMap['HR Executive-University Administrative Services-University Administration & Operations'];
+
+  // Current official recruitment campaign. These records are deliberately seeded in
+  // production as well as development so a normal deployment publishes the supplied
+  // vacancies and their original advertisement artwork without an admin re-upload.
+  const copyCampaignPoster = async (sourceName, publicName) => {
+    const source = path.resolve(__dirname, '../seed-assets/posters', sourceName);
+    const targetDir = path.join(storageService.POSTER_ROOT, 'official-2026-11');
+    const target = path.join(targetDir, publicName);
+    await fs.promises.mkdir(targetDir, { recursive: true });
+    await fs.promises.copyFile(source, target);
+    await fs.promises.chmod(target, 0o640).catch(() => {});
+    return `/uploads/posters/official-2026-11/${publicName}`;
+  };
+
+  const registrarPoster = await copyCampaignPoster('registrar.jpeg', 'registrar.jpeg');
+  const financePoster = await copyCampaignPoster('cfo-and-senior-purchase-officer.jpeg', 'cfo-and-senior-purchase-officer.jpeg');
+  const hrHeadPoster = await copyCampaignPoster('head-human-resource.jpeg', 'head-human-resource.jpeg');
+  const campaignOpeningDate = new Date('2026-11-01T18:30:00.000Z');
+  const campaignDeadline = new Date('2026-11-30T18:29:59.999Z');
+  const registrarDept = departmentsMap['Registrar & Secretarial Office-University Administration & Operations'];
+  const financeSchool = schoolsMap['Finance & Accounts'];
+  const financeDept = departmentsMap['Finance & Accounts Department-Finance & Accounts'];
+
+  const currentVacancies = [
+    {
+      vacancyNumber: 'VAC-2026-REGISTRAR',
+      position: 'Registrar',
+      type: 'NON_TEACHING',
+      department: 'Registrar & Secretarial Office',
+      schoolId: adminSchool?.id,
+      departmentId: registrarDept?.id,
+      positionId: null,
+      employmentType: 'Full Time',
+      numPositions: 1,
+      qualification: "Master's degree with at least 55% marks or an equivalent grade, as per UGC norms.",
+      experience: '15 years as an Assistant Professor at Academic Level 11 or above; or 8 years at Academic Level 12 or above, including as Associate Professor, with 3 years in educational administration; or 15 years of administrative experience including 8 years as Deputy Registrar or an equivalent post. Comparable experience in a research establishment or another higher-education institution is also eligible.',
+      skills: 'University administration, statutory compliance, academic governance, institutional leadership',
+      description: 'DY Patil International University invites applications for the position of Registrar. Interested candidates may submit an updated resume through the recruitment portal or share it with careers@dypiu.ac.in.',
+      salaryScale: 'As per university norms',
+      location: 'Akurdi, Pune',
+      openingDate: campaignOpeningDate,
+      deadline: campaignDeadline,
+      requiredDocuments: 'Updated CV/resume, educational certificates, experience certificates, and supporting documents',
+      eligibilityCriteria: 'Applicants must satisfy the qualification and one of the experience pathways stated in the official advertisement.',
+      posterUrl: registrarPoster,
+      status: 'PUBLISHED',
+      createdBy: adminUser.id
+    },
+    {
+      vacancyNumber: 'VAC-2026-CFO',
+      position: 'Chief Finance Officer',
+      type: 'NON_TEACHING',
+      department: 'Finance & Accounts',
+      schoolId: financeSchool?.id,
+      departmentId: financeDept?.id,
+      positionId: null,
+      employmentType: 'Full Time',
+      numPositions: 1,
+      qualification: 'Post-graduate degree in Finance, Accounting, Economics, Business, or a related discipline. CA, CPA, ACCA, CFA, or an equivalent professional qualification is preferred.',
+      experience: '10+ years of senior financial leadership experience, preferably in complex, regulated, international, higher-education, public-sector, or large institutional environments. Experience in strategy, governance, budgeting, risk, compliance, reporting, taxation, capital projects, and cross-border operations is desirable.',
+      skills: 'Financial strategy, governance, budgeting, risk management, compliance, taxation, stakeholder management',
+      description: 'Lead the university finance function with responsibility for financial strategy, governance, budgeting, risk management, compliance, reporting, and institutional financial stewardship. Candidates may also share an updated resume with careers@dypiu.ac.in.',
+      salaryScale: 'As per university norms',
+      location: 'Akurdi, Pune',
+      openingDate: campaignOpeningDate,
+      deadline: campaignDeadline,
+      requiredDocuments: 'Updated CV/resume, educational and professional qualification certificates, and experience certificates',
+      eligibilityCriteria: 'High integrity, sound judgement, strong analytical ability, and the ability to work effectively across cultures and jurisdictions.',
+      posterUrl: financePoster,
+      status: 'PUBLISHED',
+      createdBy: adminUser.id
+    },
+    {
+      vacancyNumber: 'VAC-2026-SPO',
+      position: 'Senior Purchase Officer',
+      type: 'NON_TEACHING',
+      department: 'Finance & Accounts',
+      schoolId: financeSchool?.id,
+      departmentId: financeDept?.id,
+      positionId: null,
+      employmentType: 'Full Time',
+      numPositions: 1,
+      qualification: 'Graduate or post-graduate degree in any discipline from a recognized university.',
+      experience: 'Minimum 10+ years of relevant experience in purchasing, procurement, vendor management, or supply-chain operations. Experience in a university, educational institution, or large organization is preferred.',
+      skills: 'Negotiation, procurement, vendor management, supply-chain operations, MS Office, ERP procurement systems',
+      description: 'Manage procurement operations, vendor relationships, purchasing controls, and supply-chain coordination for the university. Candidates may also share an updated resume with careers@dypiu.ac.in.',
+      salaryScale: 'As per university norms',
+      location: 'Akurdi, Pune',
+      openingDate: campaignOpeningDate,
+      deadline: campaignDeadline,
+      requiredDocuments: 'Updated CV/resume, educational certificates, and experience certificates',
+      eligibilityCriteria: 'Strong negotiation, analytical, communication, and vendor-management skills with proficiency in MS Office and ERP-based procurement systems.',
+      posterUrl: financePoster,
+      status: 'PUBLISHED',
+      createdBy: adminUser.id
+    },
+    {
+      vacancyNumber: 'VAC-2026-HRHEAD',
+      position: 'Head Human Resource',
+      type: 'NON_TEACHING',
+      department: 'University Administration & Operations',
+      schoolId: adminSchool?.id,
+      departmentId: adminDept?.id,
+      positionId: null,
+      employmentType: 'Full Time',
+      numPositions: 1,
+      qualification: 'MBA in Human Resources or a related field. Candidates with an educational-institution background are strongly preferred.',
+      experience: 'Minimum 15 years of overall experience in Human Resources, including at least 5 years in a Head HR role for a mid- to large-sized organization. Educational or institutional HR experience is highly preferred.',
+      skills: 'Labour-law compliance, HR policy, payroll management, HR analytics, data-driven decision-making, leadership, strategic planning',
+      description: 'DY Patil International University invites applications for the leadership role of Head Human Resource. Apply through the recruitment portal; the original campaign form is available at forms.gle/mULnVUf4xnpu6itP7.',
+      salaryScale: 'As per university norms',
+      location: 'Akurdi, Pune, Maharashtra',
+      openingDate: campaignOpeningDate,
+      deadline: campaignDeadline,
+      requiredDocuments: 'Updated CV/resume, MBA or related qualification certificate, and experience certificates',
+      eligibilityCriteria: 'In-depth knowledge of labour laws and compliance, HR policies, payroll, analytics, leadership, and strategic planning.',
+      posterUrl: hrHeadPoster,
+      status: 'PUBLISHED',
+      createdBy: adminUser.id
+    }
+  ];
+
+  console.log('[Seed] Publishing current official vacancies...');
+  for (const vacancy of currentVacancies) {
+    await prisma.job.upsert({
+      where: { vacancyNumber: vacancy.vacancyNumber },
+      create: vacancy,
+      update: vacancy
+    });
+    console.log(`[Seed] Published vacancy: ${vacancy.vacancyNumber} - ${vacancy.position}`);
+  }
 
   const sampleVacancies = [
     {

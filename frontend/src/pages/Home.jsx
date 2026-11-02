@@ -111,7 +111,7 @@ function Home() {
   const slides = [
     ...schools.filter((x) => Boolean(x.posterUrl || x.recruitmentPosterUrl)).map((x) => ({ id: `school-${x.id}`, url: x.posterUrl || x.recruitmentPosterUrl, title: `Recruitment poster for ${x.name}`, subtitle: x.name })),
     ...vacancies.filter((v) => Boolean(v.posterUrl)).map((v) => ({ id: `job-${v.id}`, url: v.posterUrl, title: `Recruitment poster for ${v.position || v.title}`, subtitle: v.position || v.title }))
-  ];
+  ].filter((slide, index, allSlides) => allSlides.findIndex((candidate) => candidate.url === slide.url) === index);
   const setCategory = (key) => setSelectedCategory(key);
 
   const toggleCategoryCheckbox = (catKey) => {
