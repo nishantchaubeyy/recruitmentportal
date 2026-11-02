@@ -156,13 +156,20 @@ async function normaliseJobInput(input, { partial }) {
 async function generateVacancyNumber() {
   const currentYear = new Date().getFullYear();
   const prefix = `VAC-${currentYear}-`;
-  
-  const last = await prisma.job.findFirst({
+
+  // Custom references (for example VAC-2026-REGISTRAR) share the prefix but
+  // must not participate in the numeric sequence. Lexicographic sorting put
+  // those references above VAC-2026-005 and repeatedly generated 001.
+  const existing = await prisma.job.findMany({
     where: { vacancyNumber: { startsWith: prefix } },
-    orderBy: { vacancyNumber: 'desc' },
     select: { vacancyNumber: true }
   });
-  const lastSeq = last ? parseInt(last.vacancyNumber.slice(prefix.length), 10) || 0 : 0;
+
+  const lastSeq = existing.reduce((highest, row) => {
+    const suffix = row.vacancyNumber.slice(prefix.length);
+    return /^\d+$/.test(suffix) ? Math.max(highest, Number(suffix)) : highest;
+  }, 0);
+
   return `${prefix}${String(lastSeq + 1).padStart(3, '0')}`;
 }
 
@@ -1001,6 +1008,7 @@ async function getAcademicStructure(req, res) {
 module.exports = {
   // exported for tests
   _normaliseJobInput: normaliseJobInput,
+  _generateVacancyNumber: generateVacancyNumber,
   getPublicVacancies,
   getPublicVacancyById,
   getAllJobs,

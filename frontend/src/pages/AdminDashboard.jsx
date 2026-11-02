@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 import {
   IconBriefcase,
   IconFileText,
@@ -15,6 +16,10 @@ import PipelineBoard from '../components/PipelineBoard';
 
 function AdminDashboard() {
   const navigate = useNavigate();
+  const { can } = useContext(AuthContext);
+  const canViewVacancies = can('vacancies.view');
+  const canViewApplications = can('applications.view');
+  const canViewReports = can('reports.view');
   const [metrics, setMetrics] = useState({
     totalJobs: 0,
     activeJobs: 0,
@@ -36,9 +41,9 @@ function AdminDashboard() {
       try {
         setLoading(true);
         const [jobsData, appsData, summary] = await Promise.all([
-          apiRequest('/admin/vacancies').catch(() => []),
-          apiRequest('/applications?limit=100').catch(() => []),
-          apiRequest('/reports/summary').catch(() => null)
+          canViewVacancies ? apiRequest('/admin/vacancies').catch(() => []) : Promise.resolve([]),
+          canViewApplications ? apiRequest('/applications?limit=100').catch(() => []) : Promise.resolve([]),
+          canViewReports ? apiRequest('/reports/summary').catch(() => null) : Promise.resolve(null)
         ]);
 
         const jobsList = Array.isArray(jobsData) ? jobsData : [];
@@ -79,7 +84,7 @@ function AdminDashboard() {
       }
     }
     fetchDashboardData();
-  }, []);
+  }, [canViewVacancies, canViewApplications, canViewReports]);
 
   const getStatusBadgeStyle = (status) => {
     switch (status) {

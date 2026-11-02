@@ -11,8 +11,16 @@ const fs = require('fs');
 const path = require('path');
 
 const prismaPath = require.resolve('../src/services/prisma');
-require.cache[prismaPath] = { id: prismaPath, filename: prismaPath, loaded: true, exports: { auditLog: {}, $transaction: async () => null } };
-const { _normaliseJobInput: normaliseJobInput } = require('../src/controllers/jobController');
+const prismaStub = {
+  auditLog: {},
+  job: { findMany: async () => [] },
+  $transaction: async () => null
+};
+require.cache[prismaPath] = { id: prismaPath, filename: prismaPath, loaded: true, exports: prismaStub };
+const {
+  _normaliseJobInput: normaliseJobInput,
+  _generateVacancyNumber: generateVacancyNumber
+} = require('../src/controllers/jobController');
 
 function jobColumns() {
   const schema = fs.readFileSync(path.join(__dirname, '../../prisma/schema.prisma'), 'utf8');
@@ -46,4 +54,17 @@ test('schoolName is accepted as a form helper but never stored', async () => {
   assert.equal('schoolName' in data, false);
   const bad = await normaliseJobInput(formPayload({ schoolName: 42 }), { partial: true });
   assert.match(bad.error, /schoolName/);
+});
+
+test('vacancy numbering ignores custom references that share the yearly prefix', async () => {
+  const year = new Date().getFullYear();
+  prismaStub.job.findMany = async () => [
+    { vacancyNumber: `VAC-${year}-001` },
+    { vacancyNumber: `VAC-${year}-009` },
+    { vacancyNumber: `VAC-${year}-ERP-001` },
+    { vacancyNumber: `VAC-${year}-REGISTRAR` },
+    { vacancyNumber: `VAC-${year}-12A` }
+  ];
+
+  assert.equal(await generateVacancyNumber(), `VAC-${year}-010`);
 });

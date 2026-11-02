@@ -1315,7 +1315,9 @@ function ApplicationForm() {
                   <option value="NOT_DISCLOSED">Prefer not to say</option>
                 </select>
               </div>
+            </div>
 
+            <div className="app-form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginTop: '20px' }}>
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Person with disability (PwD) <span className="required">*</span></label>
                 <select value={pwd} onChange={(e) => setPwd(e.target.value)} required>

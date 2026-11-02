@@ -4,8 +4,8 @@ import { getMediaUrl } from '../utils/api';
 const INTERVAL_MS = 5000;
 
 /**
- * Auto-playing advertisement carousel. Each slide shows the WHOLE poster (never cropped) over a
- * blurred, colour-matched copy of itself, so the poster's own palette fills the stage.
+ * Auto-playing advertisement carousel. Posters stay uncropped and are presented on a clean,
+ * neutral stage with standard carousel controls.
  * slides: [{ id, url, title, subtitle }]
  */
 function AdCarousel({ slides: allSlides, className = '' }) {
@@ -57,42 +57,40 @@ function AdCarousel({ slides: allSlides, className = '' }) {
       }}
     >
       <style>{`
-        .adc { position: relative; width: 100%; height: clamp(340px, calc(100vh - 215px), 760px); border-radius: 22px; overflow: hidden; background: #111; isolation: isolate; box-shadow: 0 18px 50px rgba(15,23,42,.25); }
-        .adc-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+        .adc { position: relative; width: 100%; height: clamp(440px, calc(100vh - 190px), 820px); border: 1px solid #dfe8e3; border-radius: 18px; overflow: hidden; background: #fff; isolation: isolate; box-shadow: 0 10px 32px rgba(21,61,48,.10); }
+        .adc-slide { position: absolute; inset: 0 0 52px; opacity: 0; transition: opacity .45s ease; pointer-events: none; background: #f7f9f8; }
         .adc-slide.on { opacity: 1; pointer-events: auto; }
-        .adc-bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(46px) saturate(1.5) brightness(.85); transform: scale(1.1); }
-        .adc-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45)); }
-        .adc-img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 22px 70px 46px; box-sizing: border-box; cursor: zoom-in; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
-        .adc-badge { position: absolute; z-index: 3; top: 16px; left: 16px; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .8px; padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(6px); }
-        .adc-badge i { display: inline-block; width: 7px; height: 7px; background: #ef4444; border-radius: 50%; margin-right: 7px; }
-        .adc-count { position: absolute; z-index: 3; top: 16px; right: 16px; background: rgba(0,0,0,.55); color: #fff; font-size: .75rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; }
-        .adc-arrow { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .15s, transform .15s; }
-        .adc-arrow:hover { background: rgba(0,0,0,.85); transform: translateY(-50%) scale(1.06); }
-        .adc-prev { left: 14px; } .adc-next { right: 14px; }
-        .adc-dots { position: absolute; z-index: 3; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
-        .adc-dot { width: 9px; height: 9px; padding: 0; border-radius: 999px; border: 0; background: rgba(255,255,255,.5); cursor: pointer; transition: all .25s; }
-        .adc-dot.on { width: 28px; background: #fbbf24; }
-        .adc-bar { position: absolute; z-index: 3; left: 0; bottom: 0; height: 3px; background: #fbbf24; animation: adcbar ${INTERVAL_MS}ms linear; }
-        @keyframes adcbar { from { width: 0 } to { width: 100% } }
+        .adc-img { width: 100%; height: 100%; object-fit: contain; padding: 12px 56px; box-sizing: border-box; cursor: zoom-in; }
+        .adc-arrow { position: absolute; z-index: 3; top: calc(50% - 26px); transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1px solid #d6e2dc; background: rgba(255,255,255,.94); color: #153D30; display: grid; place-items: center; cursor: pointer; box-shadow: 0 5px 16px rgba(21,61,48,.14); transition: border-color .15s, color .15s, transform .15s, box-shadow .15s; }
+        .adc-arrow:hover { border-color: #08A064; color: #078052; transform: translateY(-50%) scale(1.05); box-shadow: 0 7px 20px rgba(21,61,48,.20); }
+        .adc-prev { left: 12px; } .adc-next { right: 12px; }
+        .adc-footer { position: absolute; z-index: 4; inset: auto 0 0; height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 18px; border-top: 1px solid #e3ebe7; background: #fff; box-sizing: border-box; }
+        .adc-title { min-width: 0; overflow: hidden; color: #153D30; font-size: .84rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+        .adc-dots { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .adc-dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: #bdcbc4; cursor: pointer; transition: background .2s, transform .2s; }
+        .adc-dot:hover { background: #6e8d7e; }
+        .adc-dot.on { background: #078052; transform: scale(1.3); }
+        .adc-count { justify-self: end; color: #64748B; font-size: .78rem; font-weight: 700; }
         .adc-zoom { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 20px; cursor: zoom-out; }
         .adc-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
         @media (max-width: 640px) {
-          .adc { height: clamp(320px, calc(100vh - 200px), 560px); border-radius: 16px; }
-          .adc-img { padding: 16px 12px 40px; }
-          .adc-arrow { width: 36px; height: 36px; } .adc-prev { left: 6px; } .adc-next { right: 6px; }
+          .adc { height: clamp(430px, calc(100vh - 160px), 650px); border-radius: 14px; }
+          .adc-slide { bottom: 48px; }
+          .adc-img { padding: 8px; }
+          .adc-arrow { top: calc(50% - 24px); width: 36px; height: 36px; }
+          .adc-arrow svg { width: 18px; height: 18px; }
+          .adc-prev { left: 8px; } .adc-next { right: 8px; }
+          .adc-footer { height: 48px; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 0 12px; }
+          .adc-title { font-size: .75rem; }
+          .adc-count { font-size: .72rem; }
         }
       `}</style>
 
       {slides.map((s, i) => (
         <div key={s.id} className={`adc-slide${i === index ? ' on' : ''}`} aria-hidden={i !== index}>
-          <div className="adc-bg" style={{ backgroundImage: `url("${getMediaUrl(s.url)}")` }} />
-          <div className="adc-shade" />
           <img className="adc-img" src={getMediaUrl(s.url)} alt={s.title} loading="eager" onClick={() => setZoom(true)} onError={() => setBroken((b) => new Set(b).add(s.id))} />
         </div>
       ))}
-
-      <div className="adc-badge"><i />{current.subtitle || 'RECRUITMENT'}</div>
-      {count > 1 && <div className="adc-count">{index + 1} / {count}</div>}
 
       {count > 1 && (
         <>
@@ -102,14 +100,18 @@ function AdCarousel({ slides: allSlides, className = '' }) {
           <button className="adc-arrow adc-next" onClick={() => go(index + 1)} aria-label="Next advertisement">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
           </button>
-          <div className="adc-dots">
-            {slides.map((s, i) => (
-              <button key={s.id} className={`adc-dot${i === index ? ' on' : ''}`} onClick={() => go(i)} aria-label={`Go to advertisement ${i + 1}`} />
-            ))}
-          </div>
-          {!paused && !zoom && <div key={index} className="adc-bar" />}
         </>
       )}
+
+      <div className="adc-footer">
+        <div className="adc-title">{current.subtitle || 'Recruitment advertisement'}</div>
+        <div className="adc-dots">
+          {count > 1 && slides.map((s, i) => (
+            <button key={s.id} className={`adc-dot${i === index ? ' on' : ''}`} onClick={() => go(i)} aria-label={`Go to advertisement ${i + 1}`} />
+          ))}
+        </div>
+        <div className="adc-count">{index + 1} / {count}</div>
+      </div>
 
       {zoom && (
         <div className="adc-zoom" onClick={() => setZoom(false)}>
