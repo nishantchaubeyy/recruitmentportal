@@ -143,7 +143,7 @@ function DocumentRequestPanel({ application = null, applications = [], onClose, 
               {result.emailStatus !== 'SENT' && result.emailError && <div style={{ marginTop: 4, fontWeight: 500 }}>{result.emailError}</div>}
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '18px' }}>
-              <button type="button" onClick={onClose} style={{ padding: '10px 24px', border: 'none', backgroundColor: '#721B28', color: '#fff', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Done</button>
+              <button type="button" onClick={onClose} style={{ padding: '10px 24px', border: 'none', backgroundColor: '#0f172a', color: '#fff', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}>Done</button>
             </div>
           </div>
         ) : (
@@ -224,7 +224,7 @@ function DocumentRequestPanel({ application = null, applications = [], onClose, 
                     <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0F172A' }}>
                       Documents to request ({items.length}) · {mandatoryCount} mandatory, {items.length - mandatoryCount} optional
                     </span>
-                    <button type="button" onClick={() => setItems(suggestChecklist(fullApp, catalog))} style={{ border: 'none', background: 'none', color: '#721B28', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', padding: 0, letterSpacing: 'normal', textTransform: 'none' }}>
+                    <button type="button" onClick={() => setItems(suggestChecklist(fullApp, catalog))} style={{ border: 'none', background: 'none', color: '#0f172a', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', padding: 0, letterSpacing: 'normal', textTransform: 'none' }}>
                       Reset to suggested list
                     </button>
                   </div>
@@ -242,7 +242,7 @@ function DocumentRequestPanel({ application = null, applications = [], onClose, 
                                 type="button"
                                 aria-pressed={item.isMandatory === value}
                                 onClick={() => setMandatory(index, value)}
-                                style={{ border: 'none', borderRadius: 0, padding: '4px 10px', fontSize: '0.72rem', letterSpacing: '0.03em', fontWeight: 800, cursor: 'pointer', backgroundColor: item.isMandatory === value ? (value ? '#721B28' : '#475569') : '#fff', color: item.isMandatory === value ? '#fff' : '#64748B' }}
+                                style={{ border: 'none', borderRadius: 0, padding: '4px 10px', fontSize: '0.72rem', letterSpacing: '0.03em', fontWeight: 800, cursor: 'pointer', backgroundColor: item.isMandatory === value ? (value ? '#0f172a' : '#475569') : '#fff', color: item.isMandatory === value ? '#fff' : '#64748B' }}
                               >
                                 {text}
                               </button>
@@ -284,7 +284,7 @@ function DocumentRequestPanel({ application = null, applications = [], onClose, 
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
               <button type="button" onClick={onClose} style={{ padding: '10px 18px', border: '1px solid #CBD5E1', backgroundColor: '#fff', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-              <button type="submit" disabled={submitting || !summary || loadingApp || Boolean(existing)} style={{ padding: '10px 24px', border: 'none', backgroundColor: '#721B28', color: '#fff', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 700, cursor: submitting || !summary || existing ? 'not-allowed' : 'pointer', opacity: submitting || !summary || existing ? 0.6 : 1 }}>
+              <button type="submit" disabled={submitting || !summary || loadingApp || Boolean(existing)} style={{ padding: '10px 24px', border: 'none', backgroundColor: '#0f172a', color: '#fff', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 700, cursor: submitting || !summary || existing ? 'not-allowed' : 'pointer', opacity: submitting || !summary || existing ? 0.6 : 1 }}>
                 {submitting ? 'Sending…' : 'Send Document Request'}
               </button>
             </div>

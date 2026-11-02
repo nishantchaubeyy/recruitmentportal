@@ -7,8 +7,8 @@
   --ap-rail: #0b0f1a;
   --ap-rail-2: #141a29;
   --ap-rail-text: #9aa3b5;
-  --ap-accent: #4f46e5;
-  --ap-accent-soft: #eef0ff;
+  --ap-accent: #0f172a;
+  --ap-accent-soft: #f1f5f9;
   --ap-ink: #0f172a;
   --ap-muted: #64748b;
   --ap-line: #e8eaf0;
@@ -96,7 +96,7 @@
 .admin-layout-container button[type="submit"],
 .admin-layout-container .btn-primary { background: var(--ap-accent) !important; border-color: var(--ap-accent) !important; border-radius: 12px; }
 .admin-layout-container button[type="submit"]:hover,
-.admin-layout-container .btn-primary:hover { background: #4338ca !important; border-color: #4338ca !important; }
+.admin-layout-container .btn-primary:hover { background: #1e293b !important; border-color: #1e293b !important; }
 .admin-layout-container .btn-outline { background: #fff; border: 1.5px solid #c7cbe8; color: #3730a3; }
 .admin-layout-container .btn-outline:hover { background: var(--ap-accent-soft); }
 
@@ -121,7 +121,7 @@
 .ap-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 12px; border: 1.5px solid var(--ap-accent); background: #fff; color: var(--ap-accent); font-weight: 700; font-size: .84rem; cursor: pointer; }
 .ap-btn:hover { background: var(--ap-accent-soft); }
 .ap-btn.solid { background: var(--ap-accent); color: #fff; }
-.ap-btn.solid:hover { background: #4338ca; }
+.ap-btn.solid:hover { background: #1e293b; }
 .ap-btn.ghost { border-color: var(--ap-line); color: #334155; background: var(--ap-surface); }
 .ap-btn.danger { border-color: #fecaca; color: #b91c1c; background: #fff; }
 .ap-btn.sm { padding: 6px 11px; font-size: .78rem; border-radius: 10px; }

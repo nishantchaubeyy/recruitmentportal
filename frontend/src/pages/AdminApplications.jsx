@@ -301,7 +301,7 @@ function AdminApplications() {
       )}
 
       {actionSuccess && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#721B28', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
+        <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#0f172a', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
           {actionSuccess}
         </div>
       )}
@@ -320,8 +320,8 @@ function AdminApplications() {
                 padding: '10px 16px',
                 fontSize: '0.86rem',
                 fontWeight: active ? 800 : 600,
-                color: active ? '#721B28' : '#64748B',
-                borderBottom: active ? '3px solid #721B28' : '3px solid transparent',
+                color: active ? '#0f172a' : '#64748B',
+                borderBottom: active ? '3px solid #0f172a' : '3px solid transparent',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 transition: 'all 0.15s ease'
@@ -351,7 +351,7 @@ function AdminApplications() {
             />
           </div>
 
-          <button type="submit" style={{ backgroundColor: '#721B28', color: '#FFFFFF', padding: '9px 20px', border: 'none', borderRadius: '6px', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer' }}>
+          <button type="submit" style={{ backgroundColor: '#0f172a', color: '#FFFFFF', padding: '9px 20px', border: 'none', borderRadius: '6px', fontSize: '0.84rem', fontWeight: 700, cursor: 'pointer' }}>
             Search
           </button>
         </form>
@@ -445,8 +445,8 @@ function AdminApplications() {
               style={{
                 width: '100%',
                 backgroundColor: '#FFFFFF',
-                border: '1.5px solid #721B28',
-                color: '#721B28',
+                border: '1.5px solid #0f172a',
+                color: '#0f172a',
                 padding: '8px 12px',
                 borderRadius: '6px',
                 fontSize: '0.82rem',
@@ -488,7 +488,7 @@ function AdminApplications() {
           <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
               <thead>
-                <tr style={{ backgroundColor: '#721B28', color: '#FFFFFF', textAlign: 'left' }}>
+                <tr style={{ backgroundColor: '#0f172a', color: '#FFFFFF', textAlign: 'left' }}>
                   <th style={{ padding: '12px 0 12px 14px', width: 24 }}>
                     <input type="checkbox" aria-label="Select all on this page" checked={applications.length > 0 && selected.length === applications.length} onChange={(e) => setSelected(e.target.checked ? applications.map((a) => a.id) : [])} />
                   </th>
@@ -524,7 +524,7 @@ function AdminApplications() {
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: 600, color: '#1E293B' }}>{app.job?.position || app.personalInfo?.postAppliedFor || 'Position'}</div>
-                        <div style={{ display: 'inline-block', fontSize: '0.72rem', color: '#721B28', fontWeight: 700, backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: '4px', marginTop: '2px' }}>
+                        <div style={{ display: 'inline-block', fontSize: '0.72rem', color: '#0f172a', fontWeight: 700, backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: '4px', marginTop: '2px' }}>
                           {typeBadgeText}
                         </div>
                       </td>
@@ -553,8 +553,8 @@ function AdminApplications() {
                             onClick={() => handleDownloadCV(app.id, resumeOf(app).id, resumeOf(app).originalName)}
                             style={{
                               backgroundColor: '#FFFFFF',
-                              border: '1.5px solid #721B28',
-                              color: '#721B28',
+                              border: '1.5px solid #0f172a',
+                              color: '#0f172a',
                               padding: '5px 10px',
                               borderRadius: '5px',
                               fontSize: '0.78rem',
@@ -564,11 +564,11 @@ function AdminApplications() {
                               alignItems: 'center',
                               gap: '5px',
                               whiteSpace: 'nowrap',
-                              boxShadow: '0 1px 2px rgba(114,27,40,0.06)'
+                              boxShadow: '0 1px 2px rgba(15,23,42,0.06)'
                             }}
                             title={`Download Resume: ${resumeOf(app).originalName || 'resume.pdf'}`}
                           >
-                            <IconDownload size={13} color="#721B28" />
+                            <IconDownload size={13} color="#0f172a" />
                             Download Resume
                           </button>
                         ) : (
@@ -582,7 +582,7 @@ function AdminApplications() {
                           <button
                             onClick={() => setSelectedAppForInterview(app)}
                             style={{
-                              backgroundColor: '#721B28',
+                              backgroundColor: '#0f172a',
                               color: '#FFFFFF',
                               border: 'none',
                               padding: '5px 10px',

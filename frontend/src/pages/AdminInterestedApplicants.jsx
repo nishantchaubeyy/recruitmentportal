@@ -79,7 +79,7 @@ function AdminInterestedApplicants() {
     <div style={{ padding: '24px 30px' }}>
       {/* Action Notification Banner */}
       {notificationMsg && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '14px 18px', borderRadius: '10px', marginBottom: '20px', fontWeight: 600 }}>
+        <div style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '14px 18px', borderRadius: '10px', marginBottom: '20px', fontWeight: 600 }}>
           ✓ {notificationMsg}
         </div>
       )}
@@ -92,7 +92,7 @@ function AdminInterestedApplicants() {
         </div>
 
         <div style={cardSummaryStyle}>
-          <div style={{ ...summaryNumberStyle, color: '#721b28' }}>
+          <div style={{ ...summaryNumberStyle, color: '#0f172a' }}>
             {interests.filter(i => i.category === 'TEACHING').length}
           </div>
           <div style={summaryLabelStyle}>Teaching Candidates Waiting</div>
@@ -204,7 +204,7 @@ function AdminInterestedApplicants() {
               whiteSpace: 'nowrap'
             }}
           >
-            <IconDownload size={16} color="#721B28" />
+            <IconDownload size={16} color="#0f172a" />
             <span>Download CSV</span>
           </button>
         </div>
@@ -287,7 +287,7 @@ function AdminInterestedApplicants() {
                   </td>
                   <td style={tdStyle}>
                     {item.status === 'NOTIFIED' ? (
-                      <span style={{ backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 800 }}>
+                      <span style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '12px', fontSize: '0.78rem', fontWeight: 800 }}>
                         ✓ Notified ({item.notifiedAt ? new Date(item.notifiedAt).toLocaleDateString() : 'Yes'})
                       </span>
                     ) : (

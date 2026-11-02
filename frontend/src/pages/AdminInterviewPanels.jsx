@@ -187,7 +187,7 @@ function AdminInterviewPanels() {
       )}
 
       {success && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#721B28', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
+        <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#0f172a', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
           {success}
         </div>
       )}
@@ -206,8 +206,8 @@ function AdminInterviewPanels() {
                 padding: '12px 20px',
                 fontSize: '0.92rem',
                 fontWeight: active ? 800 : 600,
-                color: active ? '#721B28' : '#64748B',
-                borderBottom: active ? '3px solid #721B28' : '3px solid transparent',
+                color: active ? '#0f172a' : '#64748B',
+                borderBottom: active ? '3px solid #0f172a' : '3px solid transparent',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -217,7 +217,7 @@ function AdminInterviewPanels() {
             >
               <span>{panel.name}</span>
               <span style={{
-                backgroundColor: active ? '#721B28' : '#F1F5F9',
+                backgroundColor: active ? '#0f172a' : '#F1F5F9',
                 color: active ? '#FFFFFF' : '#64748B',
                 padding: '2px 8px',
                 borderRadius: '12px',
@@ -278,7 +278,7 @@ function AdminInterviewPanels() {
             <div style={{ overflowX: 'auto', border: '1px solid #E2E8F0', borderRadius: '8px' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                 <thead>
-                  <tr style={{ backgroundColor: '#721B28', color: '#FFFFFF', textAlign: 'left' }}>
+                  <tr style={{ backgroundColor: '#0f172a', color: '#FFFFFF', textAlign: 'left' }}>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Panelist Name</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Designation / Department</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Email</th>
@@ -358,7 +358,7 @@ function AdminInterviewPanels() {
         <div style={modalBackdropStyle}>
           <div style={modalContainerStyle}>
             <div style={{ padding: '18px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, color: '#721B28', fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, color: '#0f172a', fontSize: '1.15rem', fontWeight: 800 }}>
                 {editingMember ? `Edit Panelist (${editingMember.name})` : `Add Panelist to ${selectedPanel?.name}`}
               </h3>
               <button
@@ -444,7 +444,7 @@ function AdminInterviewPanels() {
         <div style={modalBackdropStyle}>
           <div style={modalContainerStyle}>
             <div style={{ padding: '18px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, color: '#721B28', fontSize: '1.15rem', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, color: '#0f172a', fontSize: '1.15rem', fontWeight: 800 }}>
                 Create Custom Interview Panel
               </h3>
               <button
@@ -534,7 +534,7 @@ const primaryButtonStyle = {
 };
 
 const maroonButtonStyle = {
-  backgroundColor: '#721B28',
+  backgroundColor: '#0f172a',
   color: '#FFFFFF',
   padding: '10px 18px',
   borderRadius: '8px',

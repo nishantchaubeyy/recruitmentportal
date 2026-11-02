@@ -230,7 +230,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         }
 
         .sim-header {
-          background: linear-gradient(135deg, #7B1F2B 0%, #5C1520 100%);
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
           padding: 22px 28px;
           display: flex;
           align-items: flex-start;
@@ -342,7 +342,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
 
         .sim-section-number {
           width: 22px; height: 22px;
-          background: #7B1F2B;
+          background: #0f172a;
           color: white;
           font-size: 11px;
           font-weight: 700;
@@ -398,7 +398,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         .sim-select:focus,
         .sim-input:focus,
         .sim-textarea:focus {
-          border-color: #7B1F2B;
+          border-color: #0f172a;
           box-shadow: 0 0 0 3px rgba(123, 31, 43, 0.1);
         }
 
@@ -438,7 +438,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
           font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.04em;
-          color: #7B1F2B;
+          color: #0f172a;
           cursor: pointer;
           padding: 0;
         }
@@ -475,7 +475,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         }
 
         .sim-panelist-card.selected {
-          border-color: #7B1F2B;
+          border-color: #0f172a;
           background: #F8EDEF;
         }
 
@@ -493,8 +493,8 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         }
 
         .sim-panelist-card.selected .sim-checkbox {
-          background: #7B1F2B;
-          border-color: #7B1F2B;
+          background: #0f172a;
+          border-color: #0f172a;
         }
 
         .sim-checkbox svg {
@@ -655,7 +655,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         }
 
         .sim-footer-note svg {
-          width: 14px; height: 14px; flex-shrink: 0; color: #7B1F2B;
+          width: 14px; height: 14px; flex-shrink: 0; color: #0f172a;
         }
 
         .sim-footer-actions {
@@ -692,7 +692,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
         }
 
         .sim-btn-primary {
-          background: linear-gradient(135deg, #7B1F2B 0%, #5C1520 100%);
+          background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
           color: white;
           box-shadow: 0 2px 8px rgba(123, 31, 43, 0.35);
         }
@@ -755,13 +755,13 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
               {application ? (
                 <div className="sim-candidate-banner">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#7B1F2B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Candidate:</span>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Candidate:</span>
                     <strong style={{ fontSize: '14px', color: '#111827' }}>{candidateName}</strong>
                     <span style={{ fontSize: '12.5px', color: '#6B7280' }}>({candidateEmail})</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#7B1F2B' }}>{positionTitle}</span>
-                    <span style={{ background: '#FFFFFF', color: '#7B1F2B', border: '1px solid #E5E7EB', fontSize: '11.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#0f172a' }}>{positionTitle}</span>
+                    <span style={{ background: '#FFFFFF', color: '#0f172a', border: '1px solid #E5E7EB', fontSize: '11.5px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px' }}>
                       #{appNumber}
                     </span>
                   </div>

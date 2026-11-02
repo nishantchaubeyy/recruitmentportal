@@ -85,7 +85,7 @@ function AdminCustomizedJobs() {
         <Link
           to="/admin/jobs/create?type=CUSTOM"
           style={{
-            backgroundColor: '#721B28',
+            backgroundColor: '#0f172a',
             color: '#FFFFFF',
             padding: '10px 20px',
             borderRadius: '8px',
@@ -95,7 +95,7 @@ function AdminCustomizedJobs() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            boxShadow: '0 2px 4px rgba(114,27,40,0.2)'
+            boxShadow: '0 2px 4px rgba(15,23,42,0.2)'
           }}
         >
           <IconPlus size={16} color="#FFFFFF" />
@@ -104,7 +104,7 @@ function AdminCustomizedJobs() {
       </div>
 
       {actionBanner && (
-        <div style={{ backgroundColor: '#FEF2F2', color: '#721B28', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
+        <div style={{ backgroundColor: '#FEF2F2', color: '#0f172a', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
           {actionBanner}
         </div>
       )}
@@ -171,7 +171,7 @@ function AdminCustomizedJobs() {
           <div style={{ display: 'flex', alignItems: 'flex-end', height: '100%', paddingTop: '18px' }}>
             <button
               onClick={() => { setCategoryFilter(''); setStatusFilter(''); setSearchQuery(''); }}
-              style={{ background: 'none', border: 'none', color: '#721B28', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              style={{ background: 'none', border: 'none', color: '#0f172a', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
             >
               Reset Filters
             </button>
@@ -192,7 +192,7 @@ function AdminCustomizedJobs() {
           <Link
             to="/admin/jobs/create?type=CUSTOM"
             style={{
-              backgroundColor: '#721B28',
+              backgroundColor: '#0f172a',
               color: '#FFFFFF',
               padding: '9px 18px',
               borderRadius: '6px',
@@ -208,7 +208,7 @@ function AdminCustomizedJobs() {
         <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
             <thead>
-              <tr style={{ backgroundColor: '#721B28', color: '#FFFFFF', textAlign: 'left' }}>
+              <tr style={{ backgroundColor: '#0f172a', color: '#FFFFFF', textAlign: 'left' }}>
                 <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Position</th>
                 <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Category</th>
                 <th style={{ padding: '12px 16px', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>School / Dept</th>
@@ -238,7 +238,7 @@ function AdminCustomizedJobs() {
                     <td style={{ padding: '14px 16px' }}>
                       <span style={{
                         backgroundColor: '#FEF2F2',
-                        color: '#721B28',
+                        color: '#0f172a',
                         padding: '3px 10px',
                         borderRadius: '12px',
                         fontSize: '0.74rem',

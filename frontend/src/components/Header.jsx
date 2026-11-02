@@ -4,17 +4,17 @@ import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
 
 const STYLE = `
-.dh { background: linear-gradient(180deg, #7a1c2b, #651523); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 14px rgba(0,0,0,.28); border-bottom: 2px solid #d9a43c; }
+.dh { background: rgba(255,255,255,.72); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); position: sticky; top: 0; z-index: 50; box-shadow: 0 1px 0 rgba(15,23,42,.08), 0 8px 24px rgba(15,23,42,.06); }
 .dh-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(14px, 2.4vw, 44px); height: 64px; }
-.dh-brand { text-decoration: none; color: #fff; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
-.dh-brand img { height: 46px; width: auto; flex-shrink: 0; background: #fff; border-radius: 10px; padding: 4px; box-sizing: content-box; }
-.dh-brand b { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: clamp(.95rem, 2.2vw, 1.55rem); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.dh-brand { text-decoration: none; color: #0f172a; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
+.dh-brand img { height: 48px; width: auto; flex-shrink: 0; display: block; }
+.dh-brand b { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-size: clamp(.95rem, 2.2vw, 1.45rem); font-weight: 800; letter-spacing: .12em; color: #7a1c2b; text-transform: uppercase; }
 .dh-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 32px); flex-shrink: 0; }
-.dh-login { background: #f2b01e; color: #4a0f1a; border: 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: .88rem; letter-spacing: .06em; text-transform: uppercase; padding: 9px 22px; cursor: pointer; transition: transform .15s, background .15s; }
-.dh-login:hover { background: #ffc94a; transform: translateY(-1px); }
+.dh-login { background: #0f172a; color: #fff; border: 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: .88rem; letter-spacing: .06em; text-transform: uppercase; padding: 9px 22px; cursor: pointer; transition: transform .15s, background .15s; }
+.dh-login:hover { background: #1e293b; transform: translateY(-1px); }
 .dh-user { position: relative; }
-.dh-avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #f2b01e; background: #4a0f1a; color: #f2b01e; font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; display: grid; place-items: center; padding: 0; transition: box-shadow .2s; }
-.dh-avatar:hover, .dh-avatar[aria-expanded="true"] { box-shadow: 0 0 0 4px rgba(242,176,30,.28); }
+.dh-avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #0f172a; background: #0f172a; color: #fff; font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; display: grid; place-items: center; padding: 0; transition: box-shadow .2s; }
+.dh-avatar:hover, .dh-avatar[aria-expanded="true"] { box-shadow: 0 0 0 4px rgba(15,23,42,.15); }
 .dh-menu { position: absolute; right: 0; top: calc(100% + 12px); width: 280px; background: #1c1917; color: #f5f5f4; border: 1px solid rgba(242,176,30,.35); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.45); padding: 8px; animation: dhpop .14s ease-out; }
 @keyframes dhpop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
 .dh-who { padding: 12px 12px 12px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 6px; }
@@ -30,7 +30,7 @@ const STYLE = `
 @media (max-width: 560px) {
   .dh-inner { height: auto; min-height: 60px; padding-top: 6px; padding-bottom: 6px; }
   .dh-brand { gap: 9px; }
-  .dh-brand img { height: 34px; padding: 3px; border-radius: 8px; }
+  .dh-brand img { height: 36px; }
   .dh-brand b { letter-spacing: .05em; font-size: .78rem; line-height: 1.2; }
   .dh-login { padding: 8px 14px; font-size: .78rem; }
   .dh-avatar { width: 38px; height: 38px; }
@@ -102,7 +102,7 @@ function Header() {
       <style>{STYLE}</style>
       <div className="dh-inner">
         <Link to="/" className="dh-brand" aria-label="D Y Patil International University">
-          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
+          <img src={`${import.meta.env.BASE_URL}dypiu-crest-only.png`} alt="" />
           <b>D Y Patil International University</b>
         </Link>
 

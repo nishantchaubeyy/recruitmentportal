@@ -201,7 +201,7 @@ function AdminSchools() {
             <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase' }}>
               Posters Active
             </div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#721b28' }}>
+            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
               {totalWithPoster} / {totalSchools} Schools
             </div>
           </div>
@@ -209,7 +209,7 @@ function AdminSchools() {
       </div>
 
       {successBanner && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>✓</span>
           <span>{successBanner}</span>
         </div>
@@ -363,8 +363,8 @@ function AdminSchools() {
                       {/* Current Display Mode */}
                       <td style={{ padding: '16px 16px' }}>
                         {hasPoster ? (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 700 }}>
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#721b28' }}></span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 700 }}>
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#0f172a' }}></span>
                             Poster Mode (Active)
                           </div>
                         ) : (
@@ -409,7 +409,7 @@ function AdminSchools() {
                               style={{
                                 background: 'none',
                                 border: 'none',
-                                color: '#721b28',
+                                color: '#0f172a',
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -533,7 +533,7 @@ function AdminSchools() {
               <div
                 onClick={() => fileInputRef.current?.click()}
                 style={{
-                  border: '2px dashed #721b28',
+                  border: '2px dashed #0f172a',
                   borderRadius: '10px',
                   padding: '24px 16px',
                   textAlign: 'center',
@@ -558,7 +558,7 @@ function AdminSchools() {
                       alt="Selected Preview"
                       style={{ maxHeight: '220px', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}
                     />
-                    <div style={{ marginTop: '10px', fontSize: '0.85rem', fontWeight: 700, color: '#721b28' }}>
+                    <div style={{ marginTop: '10px', fontSize: '0.85rem', fontWeight: 700, color: '#0f172a' }}>
                       {selectedFile?.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
@@ -659,7 +659,7 @@ function AdminSchools() {
 
             <div style={{ padding: '14px 24px', backgroundColor: '#f8fafc', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                Status: <strong style={{ color: '#721b28' }}>Active on website</strong>
+                Status: <strong style={{ color: '#0f172a' }}>Active on website</strong>
               </span>
               <button
                 onClick={() => setPreviewModalSchool(null)}
@@ -710,7 +710,7 @@ const inputStyle = {
 };
 
 const primaryBtnStyle = {
-  backgroundColor: '#721b28',
+  backgroundColor: '#0f172a',
   color: '#ffffff',
   border: 'none',
   padding: '7px 14px',

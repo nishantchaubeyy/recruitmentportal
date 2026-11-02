@@ -347,7 +347,7 @@ function AdminInterviews() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span style={{ backgroundColor: '#721B28', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <span style={{ backgroundColor: '#0f172a', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '3px 8px', borderRadius: '4px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               DYPIU HR
             </span>
             <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600 }}>Interview Scheduling & Email Distribution</span>
@@ -536,7 +536,7 @@ function AdminInterviews() {
                         padding: '3px 8px',
                         borderRadius: '4px',
                         backgroundColor: inv.status === 'CANCELLED' ? '#FEE2E2' : inv.status === 'RESCHEDULED' ? '#FEF3C7' : '#FDF2F4',
-                        color: inv.status === 'CANCELLED' ? '#991B1B' : inv.status === 'RESCHEDULED' ? '#92400E' : '#721B28',
+                        color: inv.status === 'CANCELLED' ? '#991B1B' : inv.status === 'RESCHEDULED' ? '#92400E' : '#0f172a',
                         textTransform: 'uppercase'
                       }}>
                         {inv.status}
@@ -562,7 +562,7 @@ function AdminInterviews() {
                     <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0F172A' }}>
                       📅 {formattedDate}
                     </div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#721B28', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
                       ⏰ {timeStr} (IST)
                     </div>
                   </div>

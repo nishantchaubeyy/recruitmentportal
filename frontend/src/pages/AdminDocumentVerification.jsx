@@ -212,7 +212,7 @@ function AdminDocumentVerification() {
           <button
             type="button"
             onClick={openRequestPanel}
-            style={{ backgroundColor: '#721B28', color: '#fff', border: 'none', padding: '11px 22px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(114, 27, 40, 0.2)' }}
+            style={{ backgroundColor: '#0f172a', color: '#fff', border: 'none', padding: '11px 22px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(15,23,42, 0.2)' }}
           >
             <IconPlus size={16} />
             Request Documents
@@ -269,7 +269,7 @@ function AdminDocumentVerification() {
         </div>
       ) : filteredRequests.length === 0 ? (
         <div style={{ backgroundColor: '#fff', border: '1.5px dashed #CBD5E1', borderRadius: '12px', padding: '60px 24px', textAlign: 'center' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#FDF2F8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto', color: '#721B28' }}>
+          <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#FDF2F8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto', color: '#0f172a' }}>
             <IconFolder size={26} />
           </div>
           <h3 style={{ margin: '0 0 6px 0', color: '#0F172A', fontSize: '1.15rem', fontWeight: 800 }}>No document requests</h3>
@@ -278,7 +278,7 @@ function AdminDocumentVerification() {
               ? 'No documents have been requested yet. Open a shortlisted or selected candidate to request their documents.'
               : 'No requests match this filter.'}
           </p>
-          <button type="button" onClick={openRequestPanel} style={{ backgroundColor: '#721B28', color: '#fff', border: 'none', padding: '9px 20px', borderRadius: '8px', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer' }}>
+          <button type="button" onClick={openRequestPanel} style={{ backgroundColor: '#0f172a', color: '#fff', border: 'none', padding: '9px 20px', borderRadius: '8px', fontWeight: 700, fontSize: '0.86rem', cursor: 'pointer' }}>
             Request Documents
           </button>
         </div>
@@ -329,7 +329,7 @@ function AdminDocumentVerification() {
                 </div>
 
                 {req.message && (
-                  <div style={{ fontSize: '0.82rem', color: '#475569', backgroundColor: '#F8FAFC', padding: '8px 12px', borderRadius: '6px', marginBottom: '14px', borderLeft: '3px solid #721B28', whiteSpace: 'pre-line' }}>
+                  <div style={{ fontSize: '0.82rem', color: '#475569', backgroundColor: '#F8FAFC', padding: '8px 12px', borderRadius: '6px', marginBottom: '14px', borderLeft: '3px solid #0f172a', whiteSpace: 'pre-line' }}>
                     <strong>Message to candidate:</strong> {req.message}
                   </div>
                 )}

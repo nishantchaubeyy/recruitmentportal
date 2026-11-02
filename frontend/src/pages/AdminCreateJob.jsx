@@ -39,7 +39,7 @@ function compressPosterImage(file) {
   });
 }
 
-const linkButtonStyle = { background: 'none', border: 'none', padding: 0, marginTop: '6px', color: '#721b28', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', textAlign: 'left', letterSpacing: 'normal', textTransform: 'none' };
+const linkButtonStyle = { background: 'none', border: 'none', padding: 0, marginTop: '6px', color: '#0f172a', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', textAlign: 'left', letterSpacing: 'normal', textTransform: 'none' };
 
 function AdminCreateJob() {
   const { id } = useParams(); // If id exists, it's Edit mode
@@ -932,7 +932,7 @@ function AdminCreateJob() {
                           e.target.style.display = 'none';
                         }}
                       />
-                      <div style={{ fontSize: '0.78rem', color: '#721b28', fontWeight: 700, marginTop: '8px' }}>
+                      <div style={{ fontSize: '0.78rem', color: '#0f172a', fontWeight: 700, marginTop: '8px' }}>
                         Custom Poster Image Active
                       </div>
                     </div>
@@ -1050,7 +1050,7 @@ const publishBtnStyle = {
   padding: '10px 24px',
   borderRadius: '8px',
   border: 'none',
-  backgroundColor: '#721b28',
+  backgroundColor: '#0f172a',
   color: '#ffffff',
   fontWeight: 700,
   fontSize: '0.9rem',

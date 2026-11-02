@@ -379,7 +379,7 @@ function AdminReviewApplication() {
                   type="button"
                   onClick={() => setShowDocumentPanel(true)}
                   style={{
-                    backgroundColor: app.status === APPLICATION_STATUS.SELECTED ? '#166534' : '#721B28',
+                    backgroundColor: app.status === APPLICATION_STATUS.SELECTED ? '#166534' : '#0f172a',
                     color: '#ffffff',
                     padding: '6px 14px',
                     borderRadius: '4px',
@@ -399,7 +399,7 @@ function AdminReviewApplication() {
                 type="button"
                 onClick={() => setShowScheduleModal(true)}
                 style={{
-                  backgroundColor: '#721B28',
+                  backgroundColor: '#0f172a',
                   color: '#ffffff',
                   padding: '6px 14px',
                   borderRadius: '4px',
@@ -762,7 +762,7 @@ function AdminReviewApplication() {
                       type="button"
                       onClick={(e) => handleViewFile(e, doc)} 
                       style={{
-                        backgroundColor: '#721b28',
+                        backgroundColor: '#0f172a',
                         border: 'none',
                         color: '#ffffff',
                         padding: '6px 14px',

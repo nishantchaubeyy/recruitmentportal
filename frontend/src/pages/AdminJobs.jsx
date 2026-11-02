@@ -139,14 +139,14 @@ function AdminJobs() {
         <Link
           to="/admin/jobs/create"
           style={{
-            backgroundColor: '#721b28',
+            backgroundColor: '#0f172a',
             color: '#ffffff',
             padding: '10px 20px',
             borderRadius: '8px',
             textDecoration: 'none',
             fontWeight: 700,
             fontSize: '0.9rem',
-            boxShadow: '0 2px 4px rgba(114,27,40,0.2)'
+            boxShadow: '0 2px 4px rgba(15,23,42,0.2)'
           }}
         >
           + Create Vacancy
@@ -154,7 +154,7 @@ function AdminJobs() {
       </div>
 
       {actionBanner && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600 }}>
+        <div style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600 }}>
           ✓ {actionBanner}
         </div>
       )}
@@ -336,7 +336,7 @@ function AdminJobs() {
                           </div>
                         )}
                         <hr style={{ margin: '4px 0', border: 'none', borderTop: '1px solid #f1f5f9' }} />
-                        <div style={{ ...menuItemStyle, color: '#721b28' }} onClick={() => handleTriggerNotify(v.id, v.position)}>
+                        <div style={{ ...menuItemStyle, color: '#0f172a' }} onClick={() => handleTriggerNotify(v.id, v.position)}>
                           Notify Interested ({v.interestCount || 0})
                         </div>
                       </div>
@@ -382,7 +382,7 @@ function StatusBadge({ status, isOpen }) {
   let style = { padding: '4px 10px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 800 };
   if (status === 'PUBLISHED') {
     if (isOpen) {
-      return <span style={{ ...style, backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca' }}>PUBLISHED (OPEN)</span>;
+      return <span style={{ ...style, backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca' }}>PUBLISHED (OPEN)</span>;
     }
     return <span style={{ ...style, backgroundColor: '#fee2e2', color: '#991b1b' }}>PUBLISHED (EXPIRED)</span>;
   }
