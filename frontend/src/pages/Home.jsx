@@ -776,11 +776,9 @@ function Home() {
         /* ── NEW HOME LAYOUT ── */
         .nt-bar { display: flex; align-items: stretch; margin: 0 clamp(12px, 2.4vw, 44px) 12px; max-width: 1680px; margin-left: auto; margin-right: auto; width: calc(100% - 2 * clamp(12px, 2.4vw, 44px)); background: #E5EEE9; border: 1px solid #cfe6da; border-radius: 10px; overflow: hidden; }
         .nt-label { flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; background: #E78619; color: #fff; font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-        .nt-track { flex: 1; min-width: 0; overflow: hidden; }
+        .nt-track { position: relative; flex: 1; min-width: 0; min-height: 44px; overflow: hidden; }
         .nt-run { display: flex; width: max-content; animation: ntscroll linear infinite; }
-        .nt-run.is-static { width: 100%; animation: none; }
-        .nt-run.is-static .nt-set { width: 100%; }
-        .nt-run.is-static .nt-item { width: 100%; justify-content: center; box-sizing: border-box; }
+        .nt-run.is-single { position: absolute; top: 50%; left: 100%; animation: ntsingle 16s linear -4s infinite; will-change: left, transform; }
         .nt-track:hover .nt-run { animation-play-state: paused; }
         .nt-set { display: flex; align-items: center; flex-shrink: 0; }
         .nt-item { display: inline-flex; align-items: center; gap: 12px; padding: 10px 0 10px 22px; white-space: nowrap; font-size: .92rem; color: #153D30; }
@@ -791,6 +789,7 @@ function Home() {
         .nt-btn:hover { animation: none; background: #078052; }
         .nt-btn:focus-visible { outline: 3px solid #0593D9; outline-offset: 2px; }
         @keyframes ntscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes ntsingle { from { left: 100%; transform: translate(0, -50%); } to { left: 0; transform: translate(-100%, -50%); } }
         @keyframes ntflash { 0%, 100% { background: #08A064; } 50% { background: #E78619; } }
         .cr-banner { background-size: cover; background-position: center; padding: 34px 0 30px; color: #fff; }
         .cr-banner h1 { margin: 0 0 14px; font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; color: #fff; text-transform: none; letter-spacing: 0; }
@@ -977,7 +976,7 @@ function Home() {
         <div className="nt-bar" role="region" aria-label="New openings">
           <span className="nt-label">New Openings</span>
           <div className="nt-track">
-            <div className={`nt-run${vacancies.length === 1 ? ' is-static' : ''}`} style={vacancies.length > 1 ? { animationDuration: `${Math.max(20, vacancies.length * 9)}s` } : undefined}>
+            <div className={`nt-run${vacancies.length === 1 ? ' is-single' : ''}`} style={vacancies.length > 1 ? { animationDuration: `${Math.max(20, vacancies.length * 9)}s` } : undefined}>
               {(vacancies.length === 1 ? [0] : [0, 1]).map((copy) => (
                 <div className="nt-set" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
                   {[...vacancies]

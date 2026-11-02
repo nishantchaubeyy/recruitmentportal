@@ -5,11 +5,13 @@
 - Card-alignment references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6232504e-2b08-408e-8091-251017c933f7.png` (alternating vacancy-card spacing and action alignment) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-7ab1012b-97bb-4f85-8c26-f09acc5ca6e5.png` (mobile title/count spacing).
 - Surface/footer references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6fe33207-69d6-48d6-b32c-a89dcf76ba99.png` (unwanted green card backing/edge) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-936a1b10-d1a1-4f5d-a735-fe401e9acd20.png` (oversized, wrapping footer with overlapping back-to-top control).
 - Final spacing reference: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-da49c46c-8f4a-4a18-b47f-b8661ab648dc.png` (mobile navbar visually touching the hero/content region).
+- Single-vacancy ticker references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-20653b43-fa55-4a49-8401-c6e328816111.png` (one desktop vacancy rendered statically) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-ba697ea5-c203-44a5-9765-92183c303e5f.png` (empty clipped ticker track on phone).
 - Implementation: `http://localhost:4173/recruitment/`, browser-rendered in the Codex in-app browser.
 - Implementation screenshot: Codex in-app browser capture, tab 1, open mobile drawer state, 2026-11-02.
 - Latest implementation captures: Codex in-app browser tab 1 at 405 x 800 CSS px for the full card/action region and 320 x 800 CSS px for the narrow title/count state, device scale 1.
 - Surface/footer implementation capture: Codex in-app browser tab 1 at 320 x 800 CSS px (305 px document client width), scrolled to the application-journey, campus, and footer region, device scale 1.
 - Final responsive captures: Codex in-app browser tab 1 at 393 x 852 CSS px for navbar spacing/mobile drawer and 820 x 1180 CSS px for the tablet header and vacancy-card layout, device scale 1.
+- Single-vacancy implementation captures: controlled browser state with exactly one `.nt-item`, captured at 1440 x 900 and 393 x 852 CSS px, device scale 1.
 - Viewport and pixels: source 414 x 768 px; implementation 414 x 768 CSS px and 414 x 768 capture px at device scale 1. No density normalization was required.
 - State: public home route, mobile navigation open, unauthenticated.
 
@@ -58,6 +60,8 @@
 - Tablet comfort iteration: the compact DYPIU/hamburger header and readable vacancy-card layout now remain active through 900 px. At 820 x 1180, the page used the compact header, every vacancy row rendered as a full-width card, and `document.scrollWidth === clientWidth`.
 - Final device matrix: every public route (`/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, `/apply`) passed at 360 x 800 Android, 768 x 1024 tablet, and 1366 x 768 laptop. Home/application also passed at 375 x 667 iPhone SE, 393 x 852 modern iPhone, 412 x 915 large Android, 820 x 1180 iPad portrait, 1440 x 900 desktop, and 1920 x 1080 wide desktop.
 - Navigation interactions: mobile drawer open/close retained exact document width and body scroll lock; desktop Vacancies menu opened with `aria-expanded=true` and no overflow. Final browser console error/warning check was clean.
+- Single-vacancy ticker iteration: removed the `is-static` branch and introduced a dedicated `ntsingle` track animation. The implementation renders one item only, starts it partway through the track using a negative delay, and animates from the track's right edge until the item fully exits left.
+- Single-vacancy regression evidence: desktop test rendered one item with animation name `ntsingle`, moved it from 919 px to 288 px, and kept it visible. Mobile test rendered one item, initially visible at 175 px, then moved it to -10 px while it continued crossing the 117-368 px clipped track. No duplicate ticker node was present in either state.
 
 **Primary Interactions Tested**
 
@@ -90,6 +94,8 @@
 - [x] Eight-pixel navbar-to-content gap verified geometrically and visually.
 - [x] Tablet breakpoint uses compact navigation and card-based vacancies through 900 px.
 - [x] Final Android, iOS, tablet, laptop, desktop, and wide-desktop route matrix passed.
+- [x] One-vacancy ticker moves on desktop and remains visible on mobile.
+- [x] Single-vacancy state renders exactly one ticker item with no duplicate copy.
 - [x] Applicant form/dashboard mobile tightening.
 - [x] Admin mobile density improvements.
 - [x] Production build and responsive browser checks.
