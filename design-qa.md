@@ -3,9 +3,11 @@
 - Source visual truth: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6bf6ef6c-fe75-46ec-bff3-725996e89111.png` (open mobile navigation reference), supported by `codex-clipboard-34ac6e81-e8ff-494b-be5c-208e9f7a8e78.png` for elevated step cards and `codex-clipboard-c819ffec-0219-4dce-9e83-736872f43c25.png` for the broken mobile state.
 - Latest responsive references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-172fb748-f735-43a6-be23-1ae32c4b63b7.png` (cropped openings/filter card), `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6ac19838-fa14-4f2a-81c3-2330bc06435f.png` (stacked supporting cards), and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-a1b0fe2b-d95c-403b-a8c8-d3389c2ae4ac.png` (oversized mobile ticker).
 - Card-alignment references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6232504e-2b08-408e-8091-251017c933f7.png` (alternating vacancy-card spacing and action alignment) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-7ab1012b-97bb-4f85-8c26-f09acc5ca6e5.png` (mobile title/count spacing).
+- Surface/footer references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6fe33207-69d6-48d6-b32c-a89dcf76ba99.png` (unwanted green card backing/edge) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-936a1b10-d1a1-4f5d-a735-fe401e9acd20.png` (oversized, wrapping footer with overlapping back-to-top control).
 - Implementation: `http://localhost:4173/recruitment/`, browser-rendered in the Codex in-app browser.
 - Implementation screenshot: Codex in-app browser capture, tab 1, open mobile drawer state, 2026-11-02.
 - Latest implementation captures: Codex in-app browser tab 1 at 405 x 800 CSS px for the full card/action region and 320 x 800 CSS px for the narrow title/count state, device scale 1.
+- Surface/footer implementation capture: Codex in-app browser tab 1 at 320 x 800 CSS px (305 px document client width), scrolled to the application-journey, campus, and footer region, device scale 1.
 - Viewport and pixels: source 414 x 768 px; implementation 414 x 768 CSS px and 414 x 768 capture px at device scale 1. No density normalization was required.
 - State: public home route, mobile navigation open, unauthenticated.
 
@@ -47,6 +49,9 @@
 - Card-alignment iteration: browser measurements exposed an alternating-row specificity collision. Even cards forced the hidden serial-number cell back to `display: block` and replaced the action grid with a block, producing 44-45 px of extra height and inconsistent buttons. The zebra selector now changes only background color; all five cards hide the serial cell and use the same two-column action grid with equal tracks and 44 px controls.
 - Narrow-heading iteration: a global `26px !important` title rule overrode the mobile clamp. The scoped mobile heading now wins at 17.92 px in a 320 px viewport; `CURRENT OPENINGS` and `(5 roles)` share one aligned row with an 8 px gap instead of splitting into disconnected columns.
 - Whole-site spacing audit: at the effective 305 px document width, `/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, and `/apply` all reported `document.scrollWidth === body.scrollWidth === clientWidth`. The only elements wider than the viewport were the intentionally clipped animated ticker track and its children.
+- Surface iteration: removed the separate green/orange top and side rails from vacancy, journey, category, supporting, legacy job, and KPI cards. Cards now use a single neutral `#dfe3e1` outline, preserving elevation without a colored layer appearing behind the rounded surface.
+- Footer iteration: removed the orange footer stripe and dot separators, reduced mobile padding to 9 x 10 px, and organized the five links into a bordered three-column grid. At a 305 px client width the footer measured 115 px high with no overflow; all link rows measured 28 px high.
+- Floating-control iteration: the back-to-top control now uses a dark-green ring with white iconography and an intersection observer hides it while the footer is visible. The final footer capture measured control opacity `0` and `pointer-events: none`, eliminating the overlap seen in the reference.
 
 **Primary Interactions Tested**
 
@@ -73,6 +78,9 @@
 - [x] Alternating vacancy-card specificity conflict removed.
 - [x] Every mobile vacancy card uses equal action tracks and consistent padding.
 - [x] Mobile section title/count spacing normalized down to 320 px.
+- [x] Decorative green/orange card rails removed across public and shared card styles.
+- [x] Mobile footer reduced to a compact, structured three-column grid.
+- [x] Back-to-top control restyled and prevented from overlapping the footer.
 - [x] Applicant form/dashboard mobile tightening.
 - [x] Admin mobile density improvements.
 - [x] Production build and responsive browser checks.

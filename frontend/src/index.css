@@ -1008,14 +1008,7 @@ body {
 }
 
 .job-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  border-radius: 14px 14px 0 0;
-  background: var(--dypiu-blue);
+  display: none;
 }
 
 .job-card.type-teaching::before {
@@ -1992,13 +1985,7 @@ footer.footer-dypiu {
 }
 
 .kpi-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: #0f2b5c;
+  display: none;
 }
 
 .kpi-card.kpi-blue::before { background: #0f2b5c; }
@@ -3005,7 +2992,7 @@ a:hover { color: var(--brand-green-dark); }
    ========================================================================== */
 
 :root {
-  --surface-border: #cfe6da;
+  --surface-border: #dfe3e1;
   --surface-shadow: 0 12px 30px rgba(21, 61, 48, 0.12), 0 2px 6px rgba(21, 61, 48, 0.06);
   --surface-shadow-hover: 0 18px 42px rgba(21, 61, 48, 0.18), 0 4px 10px rgba(21, 61, 48, 0.08);
 }
