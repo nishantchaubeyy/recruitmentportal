@@ -56,6 +56,12 @@ test('schoolName is accepted as a form helper but never stored', async () => {
   assert.match(bad.error, /schoolName/);
 });
 
+test('a custom vacancy reference is retained when a vacancy is edited', async () => {
+  const { data, error } = await normaliseJobInput({ vacancyNumber: ' VAC-2026-ERP ' }, { partial: true });
+  assert.equal(error, undefined);
+  assert.equal(data.vacancyNumber, 'VAC-2026-ERP');
+});
+
 test('vacancy numbering ignores custom references that share the yearly prefix', async () => {
   const year = new Date().getFullYear();
   prismaStub.job.findMany = async () => [

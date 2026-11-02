@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import AdCarousel from '../components/AdCarousel';
+import { buildAdvertisementSlides } from '../utils/advertisementSlides';
 
 function Advertisments() {
   const navigate = useNavigate();
@@ -32,14 +33,8 @@ function Advertisments() {
     }
   };
 
-  // Filter School Posters and Job Posters with active uploaded images
-  const schoolPosters = schools.filter(s => Boolean(s.posterUrl || s.recruitmentPosterUrl));
-  const jobPosters = vacancies.filter(j => Boolean(j.posterUrl));
-  const slides = [
-    ...schoolPosters.map((s) => ({ id: `school-${s.id}`, url: s.posterUrl || s.recruitmentPosterUrl, title: `Recruitment poster for ${s.name}`, subtitle: s.name })),
-    ...jobPosters.map((j) => ({ id: `job-${j.id}`, url: j.posterUrl, title: `Recruitment poster for ${j.position}`, subtitle: j.position }))
-  ].filter((slide, index, allSlides) => allSlides.findIndex((candidate) => candidate.url === slide.url) === index);
-  const hasAnyPosters = schoolPosters.length > 0 || jobPosters.length > 0;
+  const slides = buildAdvertisementSlides(vacancies, schools);
+  const hasAnyPosters = slides.length > 0;
 
   return (
     <div style={{ backgroundColor: '#ffffff', minHeight: '100vh', paddingBottom: '80px' }}>
@@ -91,7 +86,7 @@ function Advertisments() {
       </div>
 
       {/* ─── MAIN CONTENT LISTINGS ─── */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '14px 16px 0' }}>
+      <div style={{ maxWidth: '1500px', margin: '0 auto', padding: '14px 16px 0' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '80px 0', color: '#64748b' }}>
             <div className="spinner" style={{ margin: '0 auto 16px auto' }}></div>

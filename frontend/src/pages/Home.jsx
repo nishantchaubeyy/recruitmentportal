@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest, getMediaUrl } from '../utils/api';
 import AdCarousel from '../components/AdCarousel';
+import { buildAdvertisementSlides } from '../utils/advertisementSlides';
 
 /* ─── STYLES ─────────────────────────────────────────────────── */
 const s = {
@@ -108,10 +109,7 @@ function Home() {
 
   const teachingCount = vacancies.filter((v) => (v.type || '').toUpperCase() === 'TEACHING').length;
   const nonTeachingCount = vacancies.filter((v) => (v.type || '').toUpperCase() === 'NON_TEACHING').length;
-  const slides = [
-    ...schools.filter((x) => Boolean(x.posterUrl || x.recruitmentPosterUrl)).map((x) => ({ id: `school-${x.id}`, url: x.posterUrl || x.recruitmentPosterUrl, title: `Recruitment poster for ${x.name}`, subtitle: x.name })),
-    ...vacancies.filter((v) => Boolean(v.posterUrl)).map((v) => ({ id: `job-${v.id}`, url: v.posterUrl, title: `Recruitment poster for ${v.position || v.title}`, subtitle: v.position || v.title }))
-  ].filter((slide, index, allSlides) => allSlides.findIndex((candidate) => candidate.url === slide.url) === index);
+  const slides = buildAdvertisementSlides(vacancies, schools);
   const setCategory = (key) => setSelectedCategory(key);
 
   const toggleCategoryCheckbox = (catKey) => {
@@ -829,7 +827,6 @@ function Home() {
         }
         .hm-wrap { max-width: 1680px; margin: 0 auto; padding: 0 clamp(14px, 2.4vw, 44px); }
         .hm-ads { padding-top: 18px; }
-        .adc.adc-home { height: clamp(420px, 62vh, 680px); }
         .hm-hero { padding-top: 24px; padding-bottom: 4px; }
         .hm-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #078052; background: #eef6f1; border: 1px solid #f5d0d7; padding: 6px 14px; border-radius: 999px; }
         .hm-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #E78619; box-shadow: 0 0 0 3px rgba(231,134,25,.3); }
@@ -934,7 +931,6 @@ function Home() {
           .cr-banner h1 { margin-bottom: 8px; font-size: 1.45rem; }
           .cr-crumb { font-size: .8rem; }
           .hm-ads { padding-top: 10px; }
-          .adc.adc-home { height: clamp(430px, 70vh, 590px); border-radius: 14px; }
           .hm-grid { display: block; width: 100%; min-width: 0; max-width: 100%; margin-top: 14px; }
           .hm-grid > #open-positions { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
           .hm-grid > .hm-side { width: auto; min-width: 0; max-width: none; margin-top: 18px; }

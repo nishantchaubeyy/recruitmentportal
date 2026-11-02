@@ -83,7 +83,7 @@ async function normaliseJobInput(input, { partial }) {
   const need = (cond, msg) => (cond ? null : msg);
 
   const strings = {
-    position: 200, department: 200, employmentType: 50, qualification: 2000, experience: 1000,
+    vacancyNumber: 40, position: 200, department: 200, employmentType: 50, qualification: 2000, experience: 1000,
     skills: 2000, description: 10000, salaryScale: 200, location: 200,
     requiredDocuments: 2000, eligibilityCriteria: 4000,
     customCategory: 200, customLabel: 200
@@ -541,6 +541,8 @@ async function updateJob(req, res) {
     const parsed = await normaliseJobInput(req.body || {}, { partial: true });
     if (parsed.error) return res.status(400).json({ error: parsed.error });
     const updateData = parsed.data;
+    // Leaving the edit field blank keeps the existing reference; a supplied reference is persisted.
+    if (updateData.vacancyNumber === '') delete updateData.vacancyNumber;
 
     const opening = updateData.openingDate || existing.openingDate;
     const deadline = updateData.deadline || existing.deadline;
@@ -589,6 +591,7 @@ async function updateJob(req, res) {
     return res.json({ message: 'Vacancy opening updated successfully.', job: updatedJob });
   } catch (error) {
     console.error('Update job error:', error);
+    if (error.code === 'P2002') return res.status(409).json({ error: 'A vacancy with this reference number already exists.' });
     return res.status(500).json({ error: 'Failed to update vacancy opening.' });
   }
 }
