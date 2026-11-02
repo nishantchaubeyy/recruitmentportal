@@ -808,7 +808,7 @@ function Home() {
         .cr-link:focus-visible, .btn-search-submit:focus-visible, .hm-chip:focus-visible { outline: 3px solid #0593D9; outline-offset: 2px; }
         .cr-link.cr-apply { display: inline-block; white-space: nowrap; background: #08A064; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 700; margin-bottom: 6px; transition: background .15s; }
         .cr-link.cr-apply:hover { background: #078052; color: #fff; text-decoration: none; }
-        @media (max-width: 700px) {
+        @media (max-width: 900px) {
           .cr-table-wrap { overflow: visible; border: 0; background: transparent; box-shadow: none; }
           .cr-table, .cr-table tbody { display: block; width: 100%; }
           .cr-table thead { display: none; }

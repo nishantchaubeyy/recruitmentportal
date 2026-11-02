@@ -50,8 +50,8 @@ const STYLE = `
 .dh-item.danger svg { color: #b42318; }
 .dh-sep { height: 1px; background: #E2EAE5; margin: 6px 0; }
 .dh-mobile-name, .dh-mobile-toggle, .dh-mobile-drawer { display: none; }
-@media (max-width: 768px) {
-  .dh { padding: 8px 10px; }
+@media (max-width: 900px) {
+  .dh { padding: 8px 10px; margin-bottom: 8px; }
   .dh-inner { height: 58px; min-height: 58px; padding: 0 8px 0 12px; border-radius: 16px; background: rgba(255,255,255,.96); border-color: #d9e6df; box-shadow: 0 8px 24px rgba(21,61,48,.16); }
   .dh-brand { flex: 0 1 auto; gap: 9px; }
   .dh-brand img { height: 38px; }

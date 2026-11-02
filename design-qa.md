@@ -4,10 +4,12 @@
 - Latest responsive references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-172fb748-f735-43a6-be23-1ae32c4b63b7.png` (cropped openings/filter card), `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6ac19838-fa14-4f2a-81c3-2330bc06435f.png` (stacked supporting cards), and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-a1b0fe2b-d95c-403b-a8c8-d3389c2ae4ac.png` (oversized mobile ticker).
 - Card-alignment references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6232504e-2b08-408e-8091-251017c933f7.png` (alternating vacancy-card spacing and action alignment) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-7ab1012b-97bb-4f85-8c26-f09acc5ca6e5.png` (mobile title/count spacing).
 - Surface/footer references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6fe33207-69d6-48d6-b32c-a89dcf76ba99.png` (unwanted green card backing/edge) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-936a1b10-d1a1-4f5d-a735-fe401e9acd20.png` (oversized, wrapping footer with overlapping back-to-top control).
+- Final spacing reference: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-da49c46c-8f4a-4a18-b47f-b8661ab648dc.png` (mobile navbar visually touching the hero/content region).
 - Implementation: `http://localhost:4173/recruitment/`, browser-rendered in the Codex in-app browser.
 - Implementation screenshot: Codex in-app browser capture, tab 1, open mobile drawer state, 2026-11-02.
 - Latest implementation captures: Codex in-app browser tab 1 at 405 x 800 CSS px for the full card/action region and 320 x 800 CSS px for the narrow title/count state, device scale 1.
 - Surface/footer implementation capture: Codex in-app browser tab 1 at 320 x 800 CSS px (305 px document client width), scrolled to the application-journey, campus, and footer region, device scale 1.
+- Final responsive captures: Codex in-app browser tab 1 at 393 x 852 CSS px for navbar spacing/mobile drawer and 820 x 1180 CSS px for the tablet header and vacancy-card layout, device scale 1.
 - Viewport and pixels: source 414 x 768 px; implementation 414 x 768 CSS px and 414 x 768 capture px at device scale 1. No density normalization was required.
 - State: public home route, mobile navigation open, unauthenticated.
 
@@ -52,6 +54,10 @@
 - Surface iteration: removed the separate green/orange top and side rails from vacancy, journey, category, supporting, legacy job, and KPI cards. Cards now use a single neutral `#dfe3e1` outline, preserving elevation without a colored layer appearing behind the rounded surface.
 - Footer iteration: removed the orange footer stripe and dot separators, reduced mobile padding to 9 x 10 px, and organized the five links into a bordered three-column grid. At a 305 px client width the footer measured 115 px high with no overflow; all link rows measured 28 px high.
 - Floating-control iteration: the back-to-top control now uses a dark-green ring with white iconography and an intersection observer hides it while the footer is visible. The final footer capture measured control opacity `0` and `pointer-events: none`, eliminating the overlap seen in the reference.
+- Final spacing iteration: the compact header now has an explicit 8 px bottom margin through the tablet breakpoint. Browser geometry measured header bottom `74px` and main top `82px`, producing the requested visible separation without adding excess vertical scroll.
+- Tablet comfort iteration: the compact DYPIU/hamburger header and readable vacancy-card layout now remain active through 900 px. At 820 x 1180, the page used the compact header, every vacancy row rendered as a full-width card, and `document.scrollWidth === clientWidth`.
+- Final device matrix: every public route (`/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, `/apply`) passed at 360 x 800 Android, 768 x 1024 tablet, and 1366 x 768 laptop. Home/application also passed at 375 x 667 iPhone SE, 393 x 852 modern iPhone, 412 x 915 large Android, 820 x 1180 iPad portrait, 1440 x 900 desktop, and 1920 x 1080 wide desktop.
+- Navigation interactions: mobile drawer open/close retained exact document width and body scroll lock; desktop Vacancies menu opened with `aria-expanded=true` and no overflow. Final browser console error/warning check was clean.
 
 **Primary Interactions Tested**
 
@@ -81,6 +87,9 @@
 - [x] Decorative green/orange card rails removed across public and shared card styles.
 - [x] Mobile footer reduced to a compact, structured three-column grid.
 - [x] Back-to-top control restyled and prevented from overlapping the footer.
+- [x] Eight-pixel navbar-to-content gap verified geometrically and visually.
+- [x] Tablet breakpoint uses compact navigation and card-based vacancies through 900 px.
+- [x] Final Android, iOS, tablet, laptop, desktop, and wide-desktop route matrix passed.
 - [x] Applicant form/dashboard mobile tightening.
 - [x] Admin mobile density improvements.
 - [x] Production build and responsive browser checks.
