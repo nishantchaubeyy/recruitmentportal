@@ -8,6 +8,7 @@ const STYLE = `
 .dh-inner { pointer-events: auto; max-width: 1680px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; padding: 0 16px 0 14px; background: rgba(255,255,255,.74); -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); border: 1px solid rgba(255,255,255,.65); border-radius: 14px; box-shadow: 0 14px 38px rgba(21,61,48,.22), 0 4px 10px rgba(21,61,48,.10), inset 0 1px 0 rgba(255,255,255,.7); }
 .dh-brand { flex: 1; text-decoration: none; color: #0f172a; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
 .dh-brand img { height: 46px; width: auto; flex-shrink: 0; display: block; }
+.dh-desktop-brand { flex: 1; min-width: 0; display: flex; }
 .dh-type { flex: 1; min-width: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800; color: #000; text-transform: uppercase; font-size: clamp(1.1rem, 1.7vw, 1.45rem); line-height: 1.1; letter-spacing: .03em; display: flex; align-items: center; min-height: 1.2em; }
 .dh-type.full { font-size: clamp(.8rem, 1.45vw, 1.2rem); letter-spacing: .05em; }
 @media (min-width: 700px) { .dh-type span { white-space: nowrap; } }
@@ -48,17 +49,34 @@ const STYLE = `
 .dh-item.danger:hover { background: #fef3f2; color: #b42318; }
 .dh-item.danger svg { color: #b42318; }
 .dh-sep { height: 1px; background: #E2EAE5; margin: 6px 0; }
-@media (max-width: 560px) {
-  .dh { padding: 8px 10px 10px; }
-  .dh-inner { height: auto; min-height: 56px; padding-top: 6px; padding-bottom: 6px; border-radius: 12px; }
-  .dh-brand { gap: 9px; }
-  .dh-brand img { height: 44px; }
-  .dh-type { font-size: 1.2rem; min-height: 2.2em; }
-  .dh-type.full { font-size: .74rem; letter-spacing: .03em; }
-  .dh-login { padding: 8px 14px; font-size: .78rem; }
-  .dh-ad { padding: 7px 11px; font-size: .68rem; letter-spacing: .03em; }
-  .dh-ad::before { display: none; }
-  .dh-avatar { width: 38px; height: 38px; }
+.dh-mobile-name, .dh-mobile-toggle, .dh-mobile-drawer { display: none; }
+@media (max-width: 768px) {
+  .dh { padding: 8px 10px; }
+  .dh-inner { height: 58px; min-height: 58px; padding: 0 8px 0 12px; border-radius: 16px; background: rgba(255,255,255,.96); border-color: #d9e6df; box-shadow: 0 8px 24px rgba(21,61,48,.16); }
+  .dh-brand { flex: 0 1 auto; gap: 9px; }
+  .dh-brand img { height: 38px; }
+  .dh-desktop-brand, .dh-nav { display: none; }
+  .dh-mobile-name { display: block; color: #153D30; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; }
+  .dh-mobile-toggle { display: flex; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #153D30; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+  .dh-mobile-toggle .hamburger-bar { display: block; width: 19px; height: 2px; margin: 0; border-radius: 2px; background: #fff; transition: transform .2s ease, opacity .2s ease; }
+  .dh-mobile-toggle .hamburger-bar.open:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .dh-mobile-toggle .hamburger-bar.open:nth-child(2) { opacity: 0; }
+  .dh-mobile-toggle .hamburger-bar.open:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .dh-mobile-drawer { pointer-events: auto; display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)); background: rgba(245,248,246,.985); overflow-y: auto; animation: dhDrawerIn .2s ease-out; }
+  @keyframes dhDrawerIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  .dh-mobile-drawer-head { display: flex; align-items: center; gap: 11px; min-height: 66px; padding: 8px 10px 8px 16px; border: 1px solid #cfe6da; border-radius: 24px; background: #fff; color: #153D30; box-shadow: 0 14px 34px rgba(21,61,48,.14); }
+  .dh-mobile-drawer-head img { width: 34px; height: 42px; object-fit: contain; }
+  .dh-mobile-drawer-head strong { flex: 1; font-size: .82rem; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
+  .dh-mobile-close { display: flex; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #27292e; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+  .dh-mobile-close .hamburger-bar { display: block; width: 20px; height: 2px; margin: 0; border-radius: 2px; background: #fff; }
+  .dh-mobile-close .hamburger-bar:first-child { transform: translateY(1px) rotate(45deg); }
+  .dh-mobile-close .hamburger-bar:last-child { transform: translateY(-1px) rotate(-45deg); }
+  .dh-mobile-links { margin-top: 18px; border: 1px solid #cfe6da; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 14px 34px rgba(21,61,48,.12); }
+  .dh-mobile-link { width: 100%; min-height: 68px; display: flex; align-items: center; padding: 0 24px; border: 0; border-bottom: 1px solid #E2EAE5; border-radius: 0; background: transparent; color: #153D30; text-decoration: none; text-transform: uppercase; font: inherit; font-size: .94rem; font-weight: 800; letter-spacing: .04em; text-align: left; }
+  .dh-mobile-link:last-child { border-bottom: 0; }
+  .dh-mobile-link:hover, .dh-mobile-link:focus-visible, .dh-mobile-link.active { background: #E5EEE9; color: #078052; outline: 0; box-shadow: inset 4px 0 0 #078052; }
+  .dh-mobile-account { margin-top: auto; padding-top: 14px; }
+  .dh-mobile-account .dh-mobile-link { border: 1px solid #08A064; border-radius: 18px; color: #078052; background: #fff; box-shadow: 0 10px 24px rgba(21,61,48,.10); }
 }
 `;
 
@@ -115,6 +133,7 @@ function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [hasDocRequests, setHasDocRequests] = useState(false);
   const wrapRef = useRef(null);
   const [vacOpen, setVacOpen] = useState(false);
@@ -136,7 +155,19 @@ function Header() {
     }
   }, [user]);
 
-  useEffect(() => { setMenuOpen(false); setVacOpen(false); }, [location.pathname]);
+  useEffect(() => { setMenuOpen(false); setVacOpen(false); setMobileOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (!vacOpen) return undefined;
@@ -173,7 +204,8 @@ function Header() {
       <div className="dh-inner">
         <Link to="/" className="dh-brand" aria-label="D Y Patil International University">
           <img src={`${import.meta.env.BASE_URL}dypiu-crest-only.png`} alt="" />
-          <TypingBrand />
+          <span className="dh-desktop-brand"><TypingBrand /></span>
+          <span className="dh-mobile-name">DYPIU</span>
         </Link>
 
         <nav className="dh-nav">
@@ -243,7 +275,49 @@ function Header() {
             </div>
           )}
         </nav>
+
+        <button
+          type="button"
+          className="dh-mobile-toggle"
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation menu"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
+        >
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+        </button>
       </div>
+
+      {mobileOpen && (
+        <div id="mobile-navigation" className="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+          <div className="dh-mobile-drawer-head">
+            <img src={`${import.meta.env.BASE_URL}dypiu-crest-only.png`} alt="" />
+            <strong>D Y Patil International University</strong>
+            <button type="button" className="dh-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu">
+              <span className="hamburger-bar" />
+              <span className="hamburger-bar" />
+            </button>
+          </div>
+
+          <nav className="dh-mobile-links" aria-label="Primary navigation">
+            <Link className={`dh-mobile-link${location.pathname === '/' ? ' active' : ''}`} to="/">Home</Link>
+            <Link className={`dh-mobile-link${location.pathname === '/advertisments' ? ' active' : ''}`} to="/advertisments">Advertisements</Link>
+            <Link className={`dh-mobile-link${location.pathname === '/teaching' ? ' active' : ''}`} to="/teaching">Teaching vacancies</Link>
+            <Link className={`dh-mobile-link${location.pathname === '/non-teaching' ? ' active' : ''}`} to="/non-teaching">Non-teaching vacancies</Link>
+            {user && <button type="button" className="dh-mobile-link" onClick={() => go(isStaff ? '/admin/dashboard' : '/applicant/dashboard')}>{isStaff ? 'Admin panel' : 'My applications'}</button>}
+          </nav>
+
+          <div className="dh-mobile-account">
+            {!user ? (
+              <button type="button" className="dh-mobile-link" onClick={() => { setMobileOpen(false); navigate('/login'); }}>Candidate login</button>
+            ) : (
+              <button type="button" className="dh-mobile-link" onClick={() => go(isStaff ? '/admin/profile' : '/applicant/dashboard')}>{displayName}</button>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

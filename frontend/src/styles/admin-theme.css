@@ -113,7 +113,7 @@
 .admin-layout-container textarea:focus { border-color: var(--ap-accent) !important; box-shadow: 0 0 0 3px rgba(79, 70, 229, .15) !important; }
 
 /* ---- Reusable pieces for pages ---- */
-.ap-card { background: #fff; border: 1px solid var(--ap-line); border-radius: 18px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.03); }
+.ap-card { background: #fff; border: 1px solid #d9e2ec; border-radius: 18px; padding: 18px; box-shadow: 0 10px 28px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.04); }
 .ap-card-soft { background: var(--ap-surface); border-radius: 16px; padding: 14px; }
 .ap-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .ap-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.3px; }
@@ -165,3 +165,21 @@
 .ap-bell-item small { display: block; color: var(--ap-muted); font-weight: 400; margin-top: 3px; font-size: .72rem; }
 .ap-mailbar { background: #fffbeb; color: #92400e; border-bottom: 1px solid #fde68a; padding: 10px 28px; font-size: .84rem; }
 @media (max-width: 900px) { .ap-mailbar { padding: 10px 16px; } }
+
+@media (max-width: 600px) {
+  .ap-topbar { gap: 10px; padding: 10px 12px; }
+  .ap-title { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-content { padding: 14px 10px 28px; }
+  .ap-head { gap: 10px; margin-bottom: 14px; }
+  .ap-head h2 { font-size: 1.08rem; }
+  .ap-head > .ap-btn { width: 100%; justify-content: center; }
+  .ap-card { padding: 14px; border-radius: 16px; }
+  .ap-toolbar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .ap-toolbar input, .ap-toolbar select, .ap-toolbar .ap-btn { width: 100%; min-width: 0; box-sizing: border-box; }
+  .ap-tabs { display: flex; width: 100%; overflow-x: auto; box-sizing: border-box; }
+  .ap-tab { flex: 0 0 auto; }
+  .ap-table-wrap { margin-left: -4px; margin-right: -4px; border-radius: 14px; }
+  .ap-modal-bg { padding: 10px; align-items: flex-end; }
+  .ap-modal { max-height: calc(100dvh - 20px); padding: 18px 14px; border-radius: 20px 20px 12px 12px; }
+  .ap-bell-panel { position: fixed; top: 64px; left: 10px; right: 10px; width: auto; max-width: none; }
+}

@@ -2999,5 +2999,170 @@ a:hover { color: var(--brand-green-dark); }
 }
 
 
+/* ==========================================================================
+   ELEVATED SURFACES + MOBILE REFORM
+   A shared, bold pop-up treatment for the public and applicant experiences.
+   ========================================================================== */
+
+:root {
+  --surface-border: #cfe6da;
+  --surface-shadow: 0 12px 30px rgba(21, 61, 48, 0.12), 0 2px 6px rgba(21, 61, 48, 0.06);
+  --surface-shadow-hover: 0 18px 42px rgba(21, 61, 48, 0.18), 0 4px 10px rgba(21, 61, 48, 0.08);
+}
+
+.job-card,
+.form-section-card,
+.vertical-card-container,
+.careers-card,
+.careers-card-box,
+.ad-alert-card,
+.ad-interview-card,
+.ad-notif-card,
+.ad-app-card,
+.success-card,
+.app-header-card,
+.app-step-progress-card,
+.app-form-body-card {
+  border: 1px solid var(--surface-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--surface-shadow) !important;
+  background-clip: padding-box;
+}
+
+.job-card:hover,
+.ad-interview-card:hover,
+.ad-app-card:hover {
+  border-color: #08A064 !important;
+  box-shadow: var(--surface-shadow-hover) !important;
+}
+
+html, body, #root { max-width: 100%; overflow-x: clip; }
+img, video, canvas { max-width: 100%; }
+
+@media (max-width: 768px) {
+  body { font-size: 15px; }
+
+  #root,
+  #root > div,
+  main,
+  main > div,
+  main > section {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  main,
+  .page-container,
+  .container,
+  .content-wrapper,
+  .applicant-page,
+  .app-form-container,
+  .ad-page {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  h1 { font-size: clamp(1.45rem, 7vw, 2rem); line-height: 1.15; }
+  h2 { font-size: clamp(1.2rem, 5.5vw, 1.6rem); line-height: 1.2; }
+
+  button, .btn, input[type="submit"], input[type="button"] {
+    max-width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  input, select, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+  .hm,
+  .hm-wrap,
+  .hm-grid,
+  .open-positions-section,
+  .search-bar-container,
+  .search-grid,
+  .cr-table-wrap,
+  .cr-table,
+  .ad-page,
+  .app-form-container,
+  .ap-main,
+  .ap-content {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  p, li, td, th, label, a, span, strong, small { overflow-wrap: anywhere; }
+
+  .card,
+  .form-card,
+  .step-card,
+  .stepper-card,
+  .form-section-card,
+  .job-card,
+  .vertical-card-container,
+  .careers-card,
+  .careers-card-box,
+  .ad-alert-card,
+  .ad-interview-card,
+  .ad-notif-card,
+  .ad-app-card,
+  .success-card,
+  .app-header-card,
+  .app-step-progress-card,
+  .app-form-body-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    border-radius: 16px !important;
+    box-shadow: var(--surface-shadow) !important;
+  }
+
+  .ad-page { padding: 18px 12px 32px !important; }
+  .ad-header { margin-bottom: 16px !important; }
+  .ad-title { font-size: 1.4rem !important; }
+  .ad-subtitle { font-size: .84rem !important; }
+  .ad-section { margin-bottom: 20px !important; }
+  .ad-alert-card, .ad-interview-card, .ad-app-card { padding: 15px !important; }
+  .ad-app-card { display: block !important; }
+  .ad-app-info { min-width: 0 !important; width: 100%; }
+  .ad-app-card > :last-child { width: 100%; margin-top: 12px; }
+  .ad-app-card .ad-btn, .ad-app-card .btn { width: 100%; justify-content: center; }
+  .ad-interview-meta { gap: 6px !important; }
+  .ad-link-status { width: 100%; margin-left: 0 !important; }
+  .ad-detail-row { display: grid !important; grid-template-columns: 1fr !important; gap: 7px !important; padding: 11px !important; }
+  .ad-notif-item { align-items: flex-start !important; padding: 12px !important; }
+  .ad-notif-item .ad-btn { flex: 0 0 auto; min-height: 36px; padding: 6px 10px; }
+
+  .app-form-container { padding: 10px !important; }
+  .app-header-card, .app-step-progress-card, .app-form-body-card { margin-bottom: 12px !important; }
+  .app-form-body-card { padding: 16px 13px !important; }
+  .app-form-grid-2col,
+  .app-form-grid-3col,
+  .app-form-grid-4col,
+  .app-form-grid-dob,
+  .app-qual-grid,
+  .app-exp-grid { gap: 10px !important; margin-bottom: 12px !important; }
+  .app-form-actions-bar { position: sticky; bottom: 8px; z-index: 20; padding: 9px; border: 1px solid var(--surface-border); border-radius: 14px; background: rgba(255,255,255,.94); box-shadow: 0 12px 30px rgba(21,61,48,.18); backdrop-filter: blur(10px); }
+
+  .modal-card,
+  .portal-modal-card,
+  .poster-modal-card {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    border-radius: 18px !important;
+  }
+
+  .footer-dypiu .footer-content { padding: 26px 14px 22px !important; gap: 18px !important; }
+}
+
+@media (max-width: 420px) {
+  .ad-page, .app-form-container { padding-left: 9px !important; padding-right: 9px !important; }
+  .ad-alert-card, .ad-interview-card, .ad-app-card { padding: 13px !important; }
+}
+
 /* One typeface everywhere, including form controls. */
 button, input, select, textarea, optgroup { font-family: inherit; }

@@ -1142,14 +1142,15 @@ function ApplicationForm() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundColor: isDone ? '#E78619' : isCurrent ? '#078052' : '#f1f1f1',
-                  color: isDone ? '#111111' : isCurrent ? '#ffffff' : '#6b6b6b',
+                  backgroundColor: isDone ? '#E5EEE9' : isCurrent ? '#078052' : '#ffffff',
+                  color: isDone ? '#078052' : isCurrent ? '#ffffff' : '#64748b',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontWeight: 800,
                   fontSize: '0.84rem',
-                  border: isCurrent ? '3px solid #E78619' : isDone ? '1px solid #E78619' : '1px solid #cbd5e1',
+                  border: isCurrent ? '3px solid #078052' : isDone ? '2px solid #08A064' : '1px solid #cbd5e1',
+                  boxShadow: isCurrent ? '0 0 0 3px rgba(8, 160, 100, 0.16)' : 'none',
                   transition: 'all 0.2s ease'
                 }}>
                   {isDone ? '✓' : s.id}

@@ -1,0 +1,72 @@
+**Comparison Target**
+
+- Source visual truth: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6bf6ef6c-fe75-46ec-bff3-725996e89111.png` (open mobile navigation reference), supported by `codex-clipboard-34ac6e81-e8ff-494b-be5c-208e9f7a8e78.png` for elevated step cards and `codex-clipboard-c819ffec-0219-4dce-9e83-736872f43c25.png` for the broken mobile state.
+- Latest responsive references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-172fb748-f735-43a6-be23-1ae32c4b63b7.png` (cropped openings/filter card), `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6ac19838-fa14-4f2a-81c3-2330bc06435f.png` (stacked supporting cards), and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-a1b0fe2b-d95c-403b-a8c8-d3389c2ae4ac.png` (oversized mobile ticker).
+- Implementation: `http://localhost:4173/recruitment/`, browser-rendered in the Codex in-app browser.
+- Implementation screenshot: Codex in-app browser capture, tab 1, open mobile drawer state, 2026-11-02.
+- Viewport and pixels: source 414 x 768 px; implementation 414 x 768 CSS px and 414 x 768 capture px at device scale 1. No density normalization was required.
+- State: public home route, mobile navigation open, unauthenticated.
+
+**Full-view Comparison Evidence**
+
+- The implementation follows the reference composition while applying the requested DYPIU correction: full-height light overlay, rounded top identity bar, circular close control, one rounded segmented navigation group, green active state, and a bottom account action.
+- The closed mobile view uses a compact white DYPIU-only header with a circular hamburger control. Search controls fit the viewport, and vacancy rows become elevated stacked cards rather than a wide table.
+- Browser measurements at the mobile breakpoint showed `scrollWidth` equal to `clientWidth`; there is no page-level horizontal overflow.
+
+**Focused Region Comparison Evidence**
+
+- Drawer header: crest, full university name, spacing, dark surface, and close affordance preserve the reference hierarchy. The longer DYPIU name wraps to two compact lines by design.
+- Navigation rows: row height, dividers, bold uppercase labels, rounded group, and green active state retain the reference structure without the unwanted black palette.
+- Elevated cards: the application journey and vacancy rows use a visible green top edge, rounded corners, and stronger shadow consistent with the supplied box reference.
+
+**Required Fidelity Surfaces**
+
+- Fonts and typography: Plus Jakarta Sans remains the product typeface. The drawer uses bold uppercase labels and compact line heights matching the reference hierarchy.
+- Spacing and layout rhythm: 10-12 px mobile gutters, 16-24 px rounded surfaces, 68 px navigation rows, compact filter gaps, and horizontally swipeable supporting sections reduce unnecessary page length.
+- Colors and visual tokens: white/light-green drawer surfaces, forest text, and DYPIU green focus/active accents now use one restrained color system.
+- Image quality and asset fidelity: the existing DYPIU crest is reused at native quality with `object-fit: contain`; no placeholder or generated brand asset is used.
+- Copy and content: navigation labels are specific to recruitment: Home, Advertisements, Teaching Vacancies, Non-Teaching Vacancies, and Candidate Login.
+
+**Findings**
+
+- No actionable P0, P1, or P2 differences remain.
+- [P3] The reference includes right-edge arrows in each navigation row. The implementation omits them to keep the longer recruitment labels uncluttered on narrow phones; row affordance remains clear through full-width tap targets and active styling.
+
+**Comparison History**
+
+- Initial mobile capture exposed the original wide table and desktop-style header density.
+- Fixes applied: dedicated mobile drawer, compact closed header, no-scroll body lock, responsive vacancy cards, constrained search controls, swipeable supporting sections, stronger surface elevation, and denser applicant/admin mobile layouts.
+- Post-fix evidence: 390 x 844 and 414 x 768 mobile captures showed working open/close navigation, readable stacked vacancy cards, complete filter controls, and no horizontal overflow. A 1440 x 900 regression check retained the desktop navigation and showed no horizontal overflow.
+- Feedback iteration: replaced the black drawer with light-green/white surfaces, removed the orange ring from the green active form step, made a one-vacancy ticker render exactly one static item, and shortened the hero copy to “Recruitments.” The 390 x 844 browser pass confirmed matching green background/border tokens on the active step, zero horizontal overflow, and no console errors.
+- Mobile overflow iteration: traced the crop to an intrinsic `1fr` grid track being widened by the swipe content. The mobile home grid now uses a constrained block layout; openings, search controls, filters, and vacancy cards measured 445 CSS px or less in a 460 px viewport (445 px document client width), with document `scrollWidth === clientWidth`.
+- Swipe-card iteration: the three supporting cards now remain on one snap-scrolling row. At 460 px, the rail measured 445 px wide with three 310 px cards positioned sequentially at 12-322, 334-644, and 656-966 px, exposing the next card as a swipe cue without widening the page.
+- Compact ticker iteration: the mobile ticker is 42 px high with a 28 px action control. A final 360 px pass showed wrapped classification chips, complete vacancy cards, no clipped content, and no console messages.
+- Representative route audit at 360 and 460 px covered `/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, and `/apply`; every document/body width matched its viewport.
+
+**Primary Interactions Tested**
+
+- Open mobile navigation.
+- Close mobile navigation.
+- Escape/body scroll-lock behavior is implemented.
+- Responsive switch between the mobile and desktop headers.
+- Vacancy data loading and mobile card transformation.
+
+**Console Check**
+
+- No browser console errors or warnings were reported in the final desktop/mobile verification pass.
+
+**Implementation Checklist**
+
+- [x] Compact DYPIU-only mobile header.
+- [x] Full university name in the open drawer.
+- [x] Working full-height hamburger drawer.
+- [x] Bold elevated card/panel styling.
+- [x] Mobile vacancy table converted to cards.
+- [x] Search/filter overflow removed.
+- [x] Three supporting cards converted to a touch-friendly horizontal snap rail.
+- [x] Mobile ticker and action controls reduced to compact dimensions.
+- [x] Applicant form/dashboard mobile tightening.
+- [x] Admin mobile density improvements.
+- [x] Production build and responsive browser checks.
+
+final result: passed
