@@ -124,9 +124,34 @@ function AdminJobs() {
   };
 
   return (
-    <div style={{ padding: '24px 32px' }}>
+    <div className="aj-page" style={{ padding: '24px 32px' }}>
+      <style>{`
+        .aj-table-scroll { width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-gutter: stable; }
+        .aj-table-scroll.has-menu { padding-bottom: 270px; margin-bottom: -270px; }
+        .aj-table { min-width: 1180px; }
+        .aj-table th:last-child, .aj-table .aj-actions-cell { position: sticky !important; right: 0; z-index: 4; background: #fff !important; box-shadow: -8px 0 14px -14px rgba(15,23,42,.55); }
+        .aj-table th:last-child { z-index: 5; background: #f8fafc !important; }
+        @media (max-width: 760px) {
+          .aj-page { padding: 14px 10px !important; }
+          .aj-header { align-items: flex-start !important; flex-wrap: wrap; gap: 12px; margin-bottom: 16px !important; }
+          .aj-header > div { min-width: 0; }
+          .aj-create { width: 100%; box-sizing: border-box; text-align: center; }
+          .aj-table-card { overflow: visible !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+          .aj-table-scroll, .aj-table-scroll.has-menu { overflow: visible; padding: 0; margin: 0; }
+          .aj-table { display: block; width: 100% !important; min-width: 0; }
+          .aj-table thead { display: none; }
+          .aj-table tbody { display: grid; gap: 12px; }
+          .aj-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 16px; border: 1px solid #e2e8f0 !important; border-radius: 14px; background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+          .aj-table td { display: block; min-width: 0; padding: 0 !important; border: 0 !important; text-align: left !important; overflow-wrap: anywhere; }
+          .aj-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: #64748b; font-size: .65rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+          .aj-table .aj-main-cell, .aj-table .aj-dept-cell, .aj-table .aj-actions-cell { grid-column: 1 / -1; }
+          .aj-table .aj-actions-cell { position: relative !important; right: auto; z-index: auto; padding-top: 10px !important; border-top: 1px solid #eef2f7 !important; background: transparent !important; box-shadow: none; }
+          .aj-action-button { width: 100%; min-height: 42px; }
+          .aj-action-menu { position: static !important; width: 100% !important; margin-top: 8px; box-sizing: border-box; box-shadow: none !important; }
+        }
+      `}</style>
       {/* Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="aj-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
           <h2 style={{ margin: 0, color: '#0f172a', fontSize: '1.5rem', fontWeight: 800 }}>
             Vacancy Management
@@ -137,6 +162,7 @@ function AdminJobs() {
         </div>
 
         <Link
+          className="aj-create"
           to="/admin/jobs/create"
           style={{
             backgroundColor: '#0f172a',
@@ -206,7 +232,7 @@ function AdminJobs() {
       </div>
 
       {/* HR Vacancies Table */}
-      <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'visible', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
+      <div className="aj-table-card" style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'visible', boxShadow: '0 2px 8px rgba(0,0,0,0.03)' }}>
         {loading ? (
           <div style={{ padding: '40px', textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
             Loading vacancy openings...
@@ -220,7 +246,8 @@ function AdminJobs() {
             No vacancies found matching the selected criteria.
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
+          <div className={`aj-table-scroll${actionMenuOpenId ? ' has-menu' : ''}`}>
+          <table className="aj-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 700 }}>
                 <th style={thStyle}>Position & Ref #</th>
@@ -237,15 +264,15 @@ function AdminJobs() {
             <tbody>
               {vacancies.map((v) => (
                 <tr key={v.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={tdStyle}>
+                  <td className="aj-main-cell" data-label="Position & Ref #" style={tdStyle}>
                     <div style={{ fontWeight: 800, color: '#0f172a' }}>{v.position}</div>
                     <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>Ref: {v.vacancyNumber}</div>
                   </td>
-                  <td style={tdStyle}>
+                  <td className="aj-dept-cell" data-label="School / Department" style={tdStyle}>
                     <div>{v.department}</div>
                     {v.school?.name && <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{v.school.name}</div>}
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Type" style={tdStyle}>
                     <span style={{
                       backgroundColor: v.type === 'TEACHING' ? '#f1f5f9' : '#e0e7ff',
                       color: v.type === 'TEACHING' ? '#475569' : '#3730a3',
@@ -257,10 +284,10 @@ function AdminJobs() {
                       {v.type === 'CUSTOM' ? (v.customLabel || v.customCategory || 'Customized') : v.type}
                     </span>
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Applications" style={tdStyle}>
                     <span style={{ fontWeight: 700, color: '#0f172a' }}>{v.applicationsCount || 0}</span>
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Interested" style={tdStyle}>
                     <Link
                       to={`/admin/vacancy-interests?position=${encodeURIComponent(v.position)}`}
                       style={{ fontWeight: 700, color: '#0f172a', textDecoration: 'none' }}
@@ -269,22 +296,23 @@ function AdminJobs() {
                       {v.interestCount || 0}
                     </Link>
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Opening Date" style={tdStyle}>
                     {new Date(v.openingDate || v.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Deadline" style={tdStyle}>
                     {new Date(v.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
-                  <td style={tdStyle}>
+                  <td data-label="Status" style={tdStyle}>
                     <StatusBadge status={v.status} isOpen={v.isApplicationOpen} />
                     {v.status === 'DRAFT' && v.approvalNote && (
                       <div style={{ fontSize: '0.74rem', color: '#b45309', marginTop: 4, maxWidth: 200 }} title={v.approvalNote}>Sent back: {v.approvalNote}</div>
                     )}
                     {v.autoClosedAt && v.status === 'CLOSED' && <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: 4 }}>Closed automatically at deadline</div>}
                   </td>
-                  <td style={{ ...tdStyle, textAlign: 'right', position: 'relative' }}>
+                  <td className="aj-actions-cell" data-label="Actions" style={{ ...tdStyle, textAlign: 'right' }}>
                     {/* Three Dot Action Menu Button */}
                     <button
+                      className="aj-action-button"
                       onClick={() => setActionMenuOpenId(actionMenuOpenId === v.id ? null : v.id)}
                       style={{
                         backgroundColor: '#f1f5f9',
@@ -301,7 +329,7 @@ function AdminJobs() {
 
                     {/* Popover Action Menu */}
                     {actionMenuOpenId === v.id && (
-                      <div style={menuStyle}>
+                      <div className="aj-action-menu" style={menuStyle}>
                         <div style={menuItemStyle} onClick={() => navigate(`/admin/jobs/${v.id}`)}>
                           View Details
                         </div>
@@ -346,6 +374,7 @@ function AdminJobs() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
 

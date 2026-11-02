@@ -136,8 +136,6 @@ function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hasDocRequests, setHasDocRequests] = useState(false);
   const wrapRef = useRef(null);
-  const [vacOpen, setVacOpen] = useState(false);
-  const vacRef = useRef(null);
 
   useEffect(() => {
     if (user && user.role === 'APPLICANT') {
@@ -155,7 +153,7 @@ function Header() {
     }
   }, [user]);
 
-  useEffect(() => { setMenuOpen(false); setVacOpen(false); setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { setMenuOpen(false); setMobileOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -168,15 +166,6 @@ function Header() {
       document.removeEventListener('keydown', onKey);
     };
   }, [mobileOpen]);
-
-  useEffect(() => {
-    if (!vacOpen) return undefined;
-    const onDown = (e) => { if (vacRef.current && !vacRef.current.contains(e.target)) setVacOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') setVacOpen(false); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-  }, [vacOpen]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -210,20 +199,6 @@ function Header() {
 
         <nav className="dh-nav">
           <Link to="/advertisments" className="dh-ad">Advertisements</Link>
-          <div className="dh-vac" ref={vacRef}>
-            <button type="button" className="dh-vacbtn" onClick={() => setVacOpen((o) => !o)} aria-haspopup="menu" aria-expanded={vacOpen}>
-              Vacancies
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transition: 'transform .15s', transform: vacOpen ? 'rotate(180deg)' : 'none' }}><polyline points="6 9 12 15 18 9" /></svg>
-            </button>
-            {vacOpen && (
-              <div className="dh-menu dh-vacmenu" role="menu">
-                <button type="button" role="menuitem" className="dh-item" onClick={() => { setVacOpen(false); navigate('/teaching'); }}>Teaching</button>
-                <button type="button" role="menuitem" className="dh-item" onClick={() => { setVacOpen(false); navigate('/non-teaching'); }}>Non-Teaching</button>
-                <div className="dh-sep" />
-                <button type="button" role="menuitem" className="dh-item" onClick={() => { setVacOpen(false); navigate('/'); }}>All openings</button>
-              </div>
-            )}
-          </div>
           {!user ? (
             <button type="button" className="dh-login" onClick={() => navigate('/login')}>Login</button>
           ) : (

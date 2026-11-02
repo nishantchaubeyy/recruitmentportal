@@ -17,6 +17,7 @@ function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [resumeChoiceOpen, setResumeChoiceOpen] = useState(false);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState({
     TEACHING: false,
     NON_TEACHING: false
@@ -863,6 +864,13 @@ function Home() {
         .hm-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
         .hm-card li button { font: inherit; background: none; border: 0; padding: 6px 0; color: #078052; font-weight: 700; font-size: .88rem; cursor: pointer; text-align: left; }
         .hm-card li button:hover { text-decoration: underline; }
+        .hm-resume-toggle { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 0; border-radius: 11px; background: #078052; color: #fff; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+        .hm-resume-toggle:hover { background: #056f47; }
+        .hm-resume-toggle svg { flex: 0 0 auto; transition: transform .18s; }
+        .hm-resume-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+        .hm-resume-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .hm-resume-options button { min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #cfe6da; border-radius: 10px; background: #f5f8f6; color: #153D30; font: inherit; font-size: .76rem; font-weight: 800; cursor: pointer; }
+        .hm-resume-options button:hover { border-color: #078052; color: #078052; background: #fff; }
         .hm-card-dark { background: linear-gradient(160deg, #078052, #153D30); border: 0; }
         .hm-card-dark h3 { color: #fff; }
         .hm-card-dark p { color: rgba(255,255,255,.85); }
@@ -1143,9 +1151,18 @@ function Home() {
           <a href="https://www.dypiu.ac.in" target="_blank" rel="noopener noreferrer">Visit dypiu.ac.in &rarr;</a>
         </div>
         <div className="hm-card">
-          <h3>Recruitment helpdesk</h3>
-          <p>Questions about a vacancy or your application?</p>
-          <a href="mailto:careers@dypiu.ac.in" className="hm-mail">careers@dypiu.ac.in</a>
+          <h3>Drop your resume</h3>
+          <p>Choose the type of position you want to apply for.</p>
+          <button type="button" className="hm-resume-toggle" onClick={() => setResumeChoiceOpen((open) => !open)} aria-expanded={resumeChoiceOpen} aria-controls="resume-position-choices">
+            Drop your resume
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+          {resumeChoiceOpen && (
+            <div className="hm-resume-options" id="resume-position-choices">
+              <button type="button" onClick={() => navigate('/teaching')}>Teaching</button>
+              <button type="button" onClick={() => navigate('/non-teaching')}>Non-Teaching</button>
+            </div>
+          )}
         </div>
         <div className="hm-card">
           <h3>Quick links</h3>
