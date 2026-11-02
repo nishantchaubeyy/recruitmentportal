@@ -2,8 +2,10 @@
 
 - Source visual truth: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6bf6ef6c-fe75-46ec-bff3-725996e89111.png` (open mobile navigation reference), supported by `codex-clipboard-34ac6e81-e8ff-494b-be5c-208e9f7a8e78.png` for elevated step cards and `codex-clipboard-c819ffec-0219-4dce-9e83-736872f43c25.png` for the broken mobile state.
 - Latest responsive references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-172fb748-f735-43a6-be23-1ae32c4b63b7.png` (cropped openings/filter card), `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6ac19838-fa14-4f2a-81c3-2330bc06435f.png` (stacked supporting cards), and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-a1b0fe2b-d95c-403b-a8c8-d3389c2ae4ac.png` (oversized mobile ticker).
+- Card-alignment references: `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-6232504e-2b08-408e-8091-251017c933f7.png` (alternating vacancy-card spacing and action alignment) and `C:\Users\yasht\AppData\Local\Temp\codex-clipboard-7ab1012b-97bb-4f85-8c26-f09acc5ca6e5.png` (mobile title/count spacing).
 - Implementation: `http://localhost:4173/recruitment/`, browser-rendered in the Codex in-app browser.
 - Implementation screenshot: Codex in-app browser capture, tab 1, open mobile drawer state, 2026-11-02.
+- Latest implementation captures: Codex in-app browser tab 1 at 405 x 800 CSS px for the full card/action region and 320 x 800 CSS px for the narrow title/count state, device scale 1.
 - Viewport and pixels: source 414 x 768 px; implementation 414 x 768 CSS px and 414 x 768 capture px at device scale 1. No density normalization was required.
 - State: public home route, mobile navigation open, unauthenticated.
 
@@ -42,6 +44,9 @@
 - Swipe-card iteration: the three supporting cards now remain on one snap-scrolling row. At 460 px, the rail measured 445 px wide with three 310 px cards positioned sequentially at 12-322, 334-644, and 656-966 px, exposing the next card as a swipe cue without widening the page.
 - Compact ticker iteration: the mobile ticker is 42 px high with a 28 px action control. A final 360 px pass showed wrapped classification chips, complete vacancy cards, no clipped content, and no console messages.
 - Representative route audit at 360 and 460 px covered `/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, and `/apply`; every document/body width matched its viewport.
+- Card-alignment iteration: browser measurements exposed an alternating-row specificity collision. Even cards forced the hidden serial-number cell back to `display: block` and replaced the action grid with a block, producing 44-45 px of extra height and inconsistent buttons. The zebra selector now changes only background color; all five cards hide the serial cell and use the same two-column action grid with equal tracks and 44 px controls.
+- Narrow-heading iteration: a global `26px !important` title rule overrode the mobile clamp. The scoped mobile heading now wins at 17.92 px in a 320 px viewport; `CURRENT OPENINGS` and `(5 roles)` share one aligned row with an 8 px gap instead of splitting into disconnected columns.
+- Whole-site spacing audit: at the effective 305 px document width, `/`, `/teaching`, `/non-teaching`, `/advertisments`, `/login`, `/admin/login`, `/forgot-password`, and `/apply` all reported `document.scrollWidth === body.scrollWidth === clientWidth`. The only elements wider than the viewport were the intentionally clipped animated ticker track and its children.
 
 **Primary Interactions Tested**
 
@@ -65,6 +70,9 @@
 - [x] Search/filter overflow removed.
 - [x] Three supporting cards converted to a touch-friendly horizontal snap rail.
 - [x] Mobile ticker and action controls reduced to compact dimensions.
+- [x] Alternating vacancy-card specificity conflict removed.
+- [x] Every mobile vacancy card uses equal action tracks and consistent padding.
+- [x] Mobile section title/count spacing normalized down to 320 px.
 - [x] Applicant form/dashboard mobile tightening.
 - [x] Admin mobile density improvements.
 - [x] Production build and responsive browser checks.
