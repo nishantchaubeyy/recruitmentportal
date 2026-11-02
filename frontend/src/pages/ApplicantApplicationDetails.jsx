@@ -51,7 +51,7 @@ function ApplicantApplicationDetails() {
   if (loading) {
     return (
       <div style={{ backgroundColor: '#F9FAFB', minHeight: '80vh', padding: '60px 20px', textAlign: 'center' }}>
-        <p style={{ color: '#4B5563', fontWeight: 600, fontFamily: 'Inter, sans-serif' }}>Loading your application details...</p>
+        <p style={{ color: '#4B5563', fontWeight: 600, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Loading your application details...</p>
       </div>
     );
   }
@@ -136,7 +136,7 @@ function ApplicantApplicationDetails() {
   ];
 
   return (
-    <div style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', padding: '32px 20px 80px', fontFamily: "'Inter', system-ui, sans-serif", color: '#1F2937' }}>
+    <div style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', padding: '32px 20px 80px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: '#1F2937' }}>
       
       {/* Top Action & Navigation Bar */}
       <div style={{ maxWidth: '900px', margin: '0 auto 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -256,7 +256,7 @@ function ApplicantApplicationDetails() {
               {timeline.map((entry, index) => (
                 <li key={entry.id || `${entry.newStatus}-${entry.changedAt}`} style={{ display: 'flex', gap: '12px', paddingBottom: index === timeline.length - 1 ? 0 : '14px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', marginTop: '4px', backgroundColor: index === 0 ? '#7B1F2B' : '#D1D5DB' }} />
+                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', marginTop: '4px', backgroundColor: index === 0 ? '#078052' : '#D1D5DB' }} />
                     {index !== timeline.length - 1 && <span style={{ flex: 1, width: '2px', backgroundColor: '#E5E7EB', marginTop: '4px' }} />}
                   </div>
                   <div>
@@ -726,7 +726,7 @@ const stageBadgeStyle = {
   width: '28px',
   height: '28px',
   borderRadius: '8px',
-  backgroundColor: '#7B1F2B',
+  backgroundColor: '#078052',
   color: '#FFFFFF',
   display: 'flex',
   alignItems: 'center',

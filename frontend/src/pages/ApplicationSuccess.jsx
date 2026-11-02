@@ -18,16 +18,16 @@ function ApplicationSuccess() {
         className="success-card" 
         style={{ 
           backgroundColor: '#ffffff', 
-          border: '2px solid #8B1235', 
+          border: '2px solid #078052', 
           borderRadius: '8px', 
           padding: '44px 36px', 
-          boxShadow: '0 4px 20px rgba(139,18,53,0.08)', 
+          boxShadow: '0 4px 20px rgba(8,128,82,0.08)', 
           textAlign: 'center' 
         }}
       >
         {isInterest ? (
           <>
-            <h2 style={{ color: '#8B1235', margin: '0 0 12px 0', fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
+            <h2 style={{ color: '#078052', margin: '0 0 12px 0', fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
               Form Submitted — Details Registered
             </h2>
             <p style={{ fontSize: '0.95rem', color: '#4B5563', margin: '0 0 32px 0', lineHeight: '1.6' }}>
@@ -36,7 +36,7 @@ function ApplicationSuccess() {
           </>
         ) : (
           <>
-            <h2 style={{ color: '#8B1235', margin: '0 0 12px 0', fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
+            <h2 style={{ color: '#078052', margin: '0 0 12px 0', fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
               Application Submitted Successfully
             </h2>
             <p style={{ fontSize: '0.95rem', color: '#4B5563', margin: '0 0 32px 0', lineHeight: '1.6' }}>
@@ -50,30 +50,30 @@ function ApplicationSuccess() {
         {/* Application Details Document Layout */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', alignItems: 'center', marginBottom: '32px' }}>
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#8B1235', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.75rem', color: '#078052', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               {isInterest ? 'REGISTRATION REFERENCE NUMBER' : 'APPLICATION NUMBER'}
             </span>
-            <strong style={{ fontSize: '1.6rem', color: '#8B1235', display: 'block', marginTop: '4px', fontWeight: 800, letterSpacing: '0.02em' }}>
+            <strong style={{ fontSize: '1.6rem', color: '#078052', display: 'block', marginTop: '4px', fontWeight: 800, letterSpacing: '0.02em' }}>
               {state.appNumber}
             </strong>
           </div>
 
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#8B1235', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.75rem', color: '#078052', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               POSITION / FACULTY
             </span>
-            <strong style={{ fontSize: '1.1rem', color: '#8B1235', display: 'block', marginTop: '4px', fontWeight: 800 }}>
+            <strong style={{ fontSize: '1.1rem', color: '#078052', display: 'block', marginTop: '4px', fontWeight: 800 }}>
               {state.position}
             </strong>
           </div>
 
           <div>
-            <span style={{ fontSize: '0.75rem', color: '#8B1235', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.75rem', color: '#078052', display: 'block', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               {isInterest ? 'NOTIFICATION STATUS' : 'APPLICATION STATUS'}
             </span>
             <span style={{ 
               fontSize: '1.15rem', 
-              color: '#8B1235', 
+              color: '#078052', 
               display: 'block', 
               marginTop: '4px', 
               fontWeight: 800,
@@ -88,7 +88,7 @@ function ApplicationSuccess() {
         <hr style={{ border: 'none', borderTop: '1px solid #E5E7EB', margin: '0 0 28px 0' }} />
 
                 <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', padding: '18px 22px', marginBottom: '28px', textAlign: 'left' }}>
-          <p style={{ margin: '0 0 6px 0', fontSize: '0.94rem', color: '#721b28', fontWeight: 700 }}>
+          <p style={{ margin: '0 0 6px 0', fontSize: '0.94rem', color: '#078052', fontWeight: 700 }}>
             📧 Confirmation &amp; Login Credentials Sent via Email
           </p>
           <p style={{ margin: 0, fontSize: '0.88rem', color: '#0f172a', lineHeight: '1.6' }}>
@@ -113,12 +113,12 @@ function ApplicationSuccess() {
               padding: '0 28px', 
               borderRadius: '6px', 
               border: 'none', 
-              backgroundColor: '#8B1235',
-              color: '#FCD34D', 
+              backgroundColor: '#078052',
+              color: '#FF8A00', 
               textDecoration: 'none', 
               fontWeight: 800, 
               fontSize: '0.92rem',
-              boxShadow: '0 2px 8px rgba(139,18,53,0.25)',
+              boxShadow: '0 2px 8px rgba(8,128,82,0.25)',
               transition: 'background-color 0.15s ease'
             }}
           >

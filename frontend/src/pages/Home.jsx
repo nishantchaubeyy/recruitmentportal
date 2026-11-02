@@ -83,6 +83,15 @@ function Home() {
     )
   );
 
+  // Category of a vacancy: Teaching / Non-Teaching, or the admin-defined label of a custom vacancy.
+  const categoryKey = (v) => {
+    const t = (v.type || '').toUpperCase();
+    if (t === 'CUSTOM') return `CUSTOM:${v.customLabel || v.customCategory || 'Other'}`;
+    return t;
+  };
+  const categoryLabel = (key) => (key === 'TEACHING' ? 'Teaching' : key === 'NON_TEACHING' ? 'Non-Teaching' : key.replace(/^CUSTOM:/, ''));
+  const categoryKeys = Array.from(new Set(vacancies.map(categoryKey).filter(Boolean)));
+
   // Filtered vacancies logic
   const filteredVacancies = vacancies.filter(v => {
     const title = (v.position || v.title || '').toLowerCase();
@@ -92,15 +101,9 @@ function Home() {
 
     const matchesQuery = !query || title.includes(query) || dept.includes(query);
     const matchesDept = !selectedDept || (v.department || (v.school && v.school.name)) === selectedDept;
-    const matchesCategorySelect = !selectedCategory || type === selectedCategory;
+    const matchesCategorySelect = !selectedCategory || categoryKey(v) === selectedCategory;
 
-    // Checkbox filters
-    const activeCats = [];
-    if (activeCategoryFilter.TEACHING) activeCats.push('TEACHING');
-    if (activeCategoryFilter.NON_TEACHING) activeCats.push('NON_TEACHING');
-    const matchesCheckboxCat = activeCats.length === 0 || activeCats.includes(type);
-
-    return matchesQuery && matchesDept && matchesCategorySelect && matchesCheckboxCat;
+    return matchesQuery && matchesDept && matchesCategorySelect;
   });
 
   const teachingCount = vacancies.filter((v) => (v.type || '').toUpperCase() === 'TEACHING').length;
@@ -109,8 +112,7 @@ function Home() {
     ...schools.filter((x) => Boolean(x.posterUrl || x.recruitmentPosterUrl)).map((x) => ({ id: `school-${x.id}`, url: x.posterUrl || x.recruitmentPosterUrl, title: `Recruitment poster for ${x.name}`, subtitle: x.name })),
     ...vacancies.filter((v) => Boolean(v.posterUrl)).map((v) => ({ id: `job-${v.id}`, url: v.posterUrl, title: `Recruitment poster for ${v.position || v.title}`, subtitle: v.position || v.title }))
   ];
-  const allCats = !activeCategoryFilter.TEACHING && !activeCategoryFilter.NON_TEACHING;
-  const setCategory = (key) => setActiveCategoryFilter({ TEACHING: key === 'TEACHING', NON_TEACHING: key === 'NON_TEACHING' });
+  const setCategory = (key) => setSelectedCategory(key);
 
   const toggleCategoryCheckbox = (catKey) => {
     setActiveCategoryFilter(prev => ({
@@ -123,7 +125,6 @@ function Home() {
     setSearchQuery('');
     setSelectedDept('');
     setSelectedCategory('');
-    setActiveCategoryFilter({ TEACHING: false, NON_TEACHING: false });
   };
 
   return (
@@ -155,7 +156,7 @@ function Home() {
         .open-positions h2,
         .open-positions-title,
         .section-title {
-          font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           font-size: 2.2rem;
           font-weight: 800;
           color: #000000;
@@ -211,11 +212,11 @@ function Home() {
         }
 
         .search-input-field:focus, .search-select-field:focus {
-          border-color: #8B1235;
+          border-color: #078052;
         }
 
         .btn-search-submit {
-          background-color: #8B1235;
+          background-color: #078052;
           color: #FFFFFF;
           font-weight: 700;
           font-size: 0.92rem;
@@ -231,8 +232,8 @@ function Home() {
         }
 
         .btn-search-submit:hover {
-          background-color: #700e2a;
-          color: #F2B01E;
+          background-color: #153D30;
+          color: #FF8A00; font-weight: 800;
         }
 
         .filter-checkbox-row {
@@ -257,7 +258,7 @@ function Home() {
         }
 
         .filter-checkbox-label input[type="checkbox"] {
-          accent-color: #8B1235;
+          accent-color: #078052;
           width: 16px;
           height: 16px;
           cursor: pointer;
@@ -266,7 +267,7 @@ function Home() {
         .btn-clear-filters {
           background: none;
           border: none;
-          color: #8B1235;
+          color: #078052;
           font-size: 0.85rem;
           font-weight: 700;
           cursor: pointer;
@@ -275,7 +276,7 @@ function Home() {
         }
 
         .btn-clear-filters:hover {
-          color: #700e2a;
+          color: #153D30;
         }
 
         /* ── ELONGATED FULL-WIDTH RECTANGULAR VACANCY BOXES ── */
@@ -288,7 +289,7 @@ function Home() {
 
         .job-card-elongated {
           background: #ffffff;
-          border: 2px solid #8B1235;
+          border: 2px solid #078052;
           border-radius: 12px;
           padding: 22px 28px;
           display: flex;
@@ -296,14 +297,14 @@ function Home() {
           justify-content: space-between;
           gap: 20px;
           width: 100%;
-          box-shadow: 0 4px 14px rgba(139, 18, 53, 0.06);
+          box-shadow: 0 4px 14px rgba(8,128,82, 0.06);
           transition: transform 0.2s ease, box-shadow 0.2s ease;
           box-sizing: border-box;
         }
 
         .job-card-elongated:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 28px rgba(139, 18, 53, 0.14);
+          box-shadow: 0 12px 28px rgba(8,128,82, 0.14);
         }
 
         @media (max-width: 768px) {
@@ -319,10 +320,10 @@ function Home() {
         }
 
         .job-title-elongated {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           font-size: 1.35rem;
           font-weight: 800;
-          color: #8B1235;
+          color: #078052;
           line-height: 1.25;
           margin: 0 0 6px 0;
         }
@@ -356,7 +357,7 @@ function Home() {
         }
 
         .job-tag-pill.type-pill {
-          background-color: #8B1235;
+          background-color: #078052;
           color: #FFFFFF;
           border: none;
         }
@@ -389,8 +390,8 @@ function Home() {
 
         .btn-elongated-advertisement {
           background-color: #ffffff;
-          color: #8B1235;
-          border: 1.5px solid #8B1235;
+          color: #078052;
+          border: 1.5px solid #078052;
           font-weight: 700;
           font-size: 0.88rem;
           padding: 9px 16px;
@@ -404,12 +405,12 @@ function Home() {
         }
 
         .btn-elongated-advertisement:hover {
-          background-color: #8B1235;
-          color: #F2B01E;
+          background-color: #078052;
+          color: #FF8A00;
         }
 
         .btn-elongated-details {
-          background-color: #8B1235;
+          background-color: #078052;
           color: #FFFFFF;
           font-weight: 700;
           font-size: 0.88rem;
@@ -425,13 +426,13 @@ function Home() {
         }
 
         .btn-elongated-details:hover {
-          background-color: #700e2a;
-          color: #F2B01E;
+          background-color: #153D30;
+          color: #FF8A00;
         }
 
         .btn-elongated-apply {
-          background-color: #8B1235;
-          color: #FCD34D;
+          background-color: #078052;
+          color: #FF8A00;
           font-weight: 800;
           font-size: 0.88rem;
           padding: 10px 20px;
@@ -443,11 +444,11 @@ function Home() {
           align-items: center;
           gap: 6px;
           white-space: nowrap;
-          box-shadow: 0 2px 8px rgba(139, 18, 53, 0.25);
+          box-shadow: 0 2px 8px rgba(8,128,82, 0.25);
         }
 
         .btn-elongated-apply:hover {
-          background-color: #700e2a;
+          background-color: #153D30;
           color: #ffffff;
         }
 
@@ -478,7 +479,7 @@ function Home() {
 
         .portal-modal-card {
           background-color: #ffffff;
-          border: 2px solid #8B1235;
+          border: 2px solid #078052;
           border-radius: 14px;
           max-width: 720px;
           width: 100%;
@@ -491,7 +492,7 @@ function Home() {
 
         .poster-modal-card {
           background-color: #ffffff;
-          border: 2px solid #8B1235;
+          border: 2px solid #078052;
           border-radius: 14px;
           max-width: 90vw;
           width: fit-content;
@@ -528,7 +529,7 @@ function Home() {
         }
 
         .portal-modal-close-btn:hover {
-          background: #8B1235;
+          background: #078052;
           color: #FFFFFF;
         }
 
@@ -536,16 +537,16 @@ function Home() {
           font-size: 0.75rem;
           font-weight: 800;
           letter-spacing: 1.5px;
-          color: #8B1235;
+          color: #078052;
           text-transform: uppercase;
           margin-bottom: 6px;
         }
 
         .modal-job-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           font-size: 1.75rem;
           font-weight: 800;
-          color: #8B1235;
+          color: #078052;
           margin: 0 0 8px 0;
           line-height: 1.2;
         }
@@ -589,7 +590,7 @@ function Home() {
           font-size: 0.85rem;
           font-weight: 800;
           text-transform: uppercase;
-          color: #8B1235;
+          color: #078052;
           letter-spacing: 0.5px;
           margin: 0 0 8px 0;
           border-bottom: 1px solid #e2e8f0;
@@ -614,7 +615,7 @@ function Home() {
         }
 
         .btn-modal-apply-now {
-          background-color: #8B1235;
+          background-color: #078052;
           color: #FFFFFF;
           font-weight: 800;
           font-size: 0.95rem;
@@ -626,8 +627,8 @@ function Home() {
         }
 
         .btn-modal-apply-now:hover {
-          background-color: #700e2a;
-          color: #F2B01E;
+          background-color: #153D30;
+          color: #FF8A00; font-weight: 800;
         }
 
         /* ─── CAREERS APPLICATION CATEGORY SELECTOR SECTION ─── */
@@ -667,7 +668,7 @@ function Home() {
         }
 
         .careers-title {
-          font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           font-size: 40px;
           font-weight: 800;
           color: #000000;
@@ -735,9 +736,9 @@ function Home() {
 
         .careers-btn,
         .portal-btn {
-          background-color: #8B1235;
+          background-color: #078052;
           color: #ffffff;
-          border: 2px solid #8B1235;
+          border: 2px solid #078052;
           transition: all 0.3s ease;
           letter-spacing: 0.075em;
           display: block;
@@ -756,9 +757,9 @@ function Home() {
 
         .portal-btn:hover {
           background-color: #ffffff;
-          color: #8B1235;
-          border-color: #8B1235;
-          box-shadow: 0 4px 14px rgba(139, 18, 53, 0.25);
+          color: #078052;
+          border-color: #078052;
+          box-shadow: 0 4px 14px rgba(8,128,82, 0.25);
         }
 
         .portal-btn:active {
@@ -773,56 +774,88 @@ function Home() {
           color: #9ca3af;
         }
         /* ── NEW HOME LAYOUT ── */
+        .nt-bar { display: flex; align-items: stretch; margin: 0 clamp(12px, 2.4vw, 44px) 12px; max-width: 1680px; margin-left: auto; margin-right: auto; width: calc(100% - 2 * clamp(12px, 2.4vw, 44px)); background: #E5EEE9; border: 1px solid #cfe6da; border-radius: 10px; overflow: hidden; }
+        .nt-label { flex: 0 0 auto; display: flex; align-items: center; padding: 0 16px; background: #E78619; color: #fff; font-weight: 800; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+        .nt-track { flex: 1; min-width: 0; overflow: hidden; }
+        .nt-run { display: flex; width: max-content; animation: ntscroll linear infinite; }
+        .nt-track:hover .nt-run { animation-play-state: paused; }
+        .nt-set { display: flex; align-items: center; flex-shrink: 0; }
+        .nt-item { display: inline-flex; align-items: center; gap: 12px; padding: 10px 0 10px 22px; white-space: nowrap; font-size: .92rem; color: #153D30; }
+        .nt-item b { font-weight: 800; }
+        .nt-dept { color: #64748B; font-size: .84rem; }
+        .nt-sep { width: 6px; height: 6px; border-radius: 50%; background: #08A064; margin-left: 12px; }
+        .nt-btn { font: inherit; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: #08A064; border: 0; border-radius: 999px; padding: 5px 14px; cursor: pointer; animation: ntflash 1s steps(1) infinite; }
+        .nt-btn:hover { animation: none; background: #078052; }
+        .nt-btn:focus-visible { outline: 3px solid #0593D9; outline-offset: 2px; }
+        @keyframes ntscroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes ntflash { 0%, 100% { background: #08A064; } 50% { background: #E78619; } }
+        .cr-banner { background-size: cover; background-position: center; padding: 34px 0 30px; color: #fff; }
+        .cr-banner h1 { margin: 0 0 14px; font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 800; color: #fff; text-transform: none; letter-spacing: 0; }
+        .cr-crumb { font-size: .95rem; color: rgba(255,255,255,.9); }
+        .cr-table-wrap { overflow-x: auto; border: 1px solid #E2EAE5; border-radius: 8px; background: #fff; box-shadow: 0 4px 18px rgba(21,61,48,.06); }
+        .cr-table { width: 100%; border-collapse: collapse; font-size: .95rem; color: #263238; }
+        .cr-table th { background: #153D30 !important; color: #fff !important; text-align: left; padding: 14px 16px !important; font-weight: 700; white-space: nowrap; border: 0; }
+        .cr-table td { padding: 14px 16px; vertical-align: top; border-bottom: 1px solid #e5e7eb; background: #fff; }
+        .cr-table tbody tr:nth-child(even) td { background: #F5F8F6; }
+        .cr-table tbody tr:hover td { background: #E5EEE9; }
+        .cr-title { font-weight: 700; color: #153D30; font-size: 1rem; }
+        .cr-sub { font-size: .82rem; color: #64748B; margin: 3px 0 4px; }
+        .cr-link { display: block; background: none; border: 0; padding: 2px 0; margin: 0; font: inherit; font-size: .95rem; text-transform: none; letter-spacing: 0; font-weight: 500; color: #057CB8; cursor: pointer; text-align: left; }
+        .cr-link:hover { text-decoration: underline; color: #078052; }
+        .cr-link:focus-visible, .btn-search-submit:focus-visible, .hm-chip:focus-visible { outline: 3px solid #0593D9; outline-offset: 2px; }
+        .cr-link.cr-apply { display: inline-block; white-space: nowrap; background: #08A064; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 700; margin-bottom: 6px; transition: background .15s; }
+        .cr-link.cr-apply:hover { background: #078052; color: #fff; text-decoration: none; }
+        @media (max-width: 700px) { .cr-table { min-width: 680px; } }
         .hm-wrap { max-width: 1680px; margin: 0 auto; padding: 0 clamp(14px, 2.4vw, 44px); }
         .hm-ads { padding-top: 18px; }
         .adc.adc-home { height: clamp(280px, 52vh, 500px); }
         .hm-hero { padding-top: 24px; padding-bottom: 4px; }
-        .hm-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8B1235; background: #fdf2f4; border: 1px solid #f5d0d7; padding: 6px 14px; border-radius: 999px; }
-        .hm-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #F2B01E; box-shadow: 0 0 0 3px rgba(242,176,30,.3); }
-        .hm-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.7rem, 3.5vw, 3.2rem); line-height: 1.12; font-weight: 800; color: #1c1917; margin: 0 0 10px; max-width: none; text-transform: none; letter-spacing: -.01em; }
-        .hm-title span { color: #8B1235; }
+        .hm-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #078052; background: #eef6f1; border: 1px solid #f5d0d7; padding: 6px 14px; border-radius: 999px; }
+        .hm-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #E78619; box-shadow: 0 0 0 3px rgba(231,134,25,.3); }
+        .hm-title { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: clamp(1.7rem, 3.5vw, 3.2rem); line-height: 1.12; font-weight: 800; color: #1c1917; margin: 0 0 10px; max-width: none; text-transform: none; letter-spacing: -.01em; }
+        .hm-title span { color: #078052; }
         .hm-lead { color: #57534e; font-size: 1.05rem; line-height: 1.6; max-width: 900px; margin: 0 0 20px; }
         .hm-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
         .hm-cat { text-align: left; text-transform: none; letter-spacing: normal; font: inherit; cursor: pointer; position: relative; overflow: hidden; border-radius: 20px; padding: 24px 26px 20px; border: 1px solid #ece7e4; background: #fff; box-shadow: 0 6px 24px rgba(28,25,23,.06); transition: transform .2s, box-shadow .2s, border-color .2s; display: flex; flex-direction: column; gap: 6px; }
-        .hm-cat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: #8B1235; }
-        .hm-cat-b::before { background: #F2B01E; }
-        .hm-cat:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(139,18,53,.16); border-color: #e9c2cb; }
-        .hm-cat-tag { text-transform: uppercase; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8B1235; }
-        .hm-cat-b .hm-cat-tag { color: #a16207; }
-        .hm-cat strong { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; color: #1c1917; }
+        .hm-cat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: #078052; }
+        .hm-cat-b::before { background: #E78619; }
+        .hm-cat:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(8,128,82,.16); border-color: #cfe6da; }
+        .hm-cat-tag { text-transform: uppercase; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #078052; }
+        .hm-cat-b .hm-cat-tag { color: #b35f00; }
+        .hm-cat strong { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.5rem; color: #1c1917; }
         .hm-cat p { margin: 0; color: #57534e; font-size: .95rem; line-height: 1.55; }
         .hm-cat-foot { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e7e5e4; display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #57534e; }
-        .hm-cat-foot b { font-size: 1.25rem; color: #8B1235; }
-        .hm-cat-foot em { text-transform: none; margin-left: auto; font-style: normal; font-weight: 800; color: #8B1235; }
+        .hm-cat-foot b { font-size: 1.25rem; color: #078052; }
+        .hm-cat-foot em { text-transform: none; margin-left: auto; font-style: normal; font-weight: 800; color: #078052; }
         .hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; margin-top: 8px; }
         .hm-grid #open-positions { max-width: none !important; margin: 0 !important; padding: 0 !important; }
-        .hm-grid #open-positions h2.section-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.4rem, 3vw, 1.9rem); text-transform: none; }
+        .hm-grid #open-positions h2.section-title { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: clamp(1.4rem, 3vw, 1.9rem); text-transform: none; letter-spacing: 0; }
         .hm-grid .search-bar-container { border-radius: 16px; background: #fff; box-shadow: 0 6px 24px rgba(28,25,23,.06); border: 1px solid #ece7e4; }
         .hm-chip { font: inherit; font-size: .82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid #d6d3d1; background: #fff; color: #44403c; cursor: pointer; transition: all .15s; }
-        .hm-chip:hover { border-color: #8B1235; color: #8B1235; }
-        .hm-chip.on { background: #8B1235; border-color: #8B1235; color: #fff; }
-        .hm-grid .job-card-elongated { border-radius: 16px; border: 1px solid #ece7e4; border-left: 5px solid #8B1235; box-shadow: 0 4px 18px rgba(28,25,23,.05); transition: transform .18s, box-shadow .18s; }
-        .hm-grid .job-card-elongated:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(139,18,53,.12); }
-        .hm-grid .job-title-elongated { font-family: 'Playfair Display', Georgia, serif; }
+        .hm-chip:hover { border-color: #078052; color: #078052; }
+        .hm-chip.on { background: #078052; border-color: #078052; color: #fff; }
+        .hm-grid .job-card-elongated { border-radius: 16px; border: 1px solid #ece7e4; border-left: 5px solid #078052; box-shadow: 0 4px 18px rgba(28,25,23,.05); transition: transform .18s, box-shadow .18s; }
+        .hm-grid .job-card-elongated:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(8,128,82,.12); }
+        .hm-grid .job-title-elongated { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         .hm-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; }
         .hm-card { background: #fff; border: 1px solid #ece7e4; border-radius: 18px; padding: 18px 20px; box-shadow: 0 6px 24px rgba(28,25,23,.05); }
         .hm-card h3 { margin: 0 0 8px; font-size: 1rem; color: #1c1917; }
         .hm-card p { margin: 0 0 10px; color: #57534e; font-size: .88rem; line-height: 1.55; }
-        .hm-card a { color: #8B1235; font-weight: 700; text-decoration: none; font-size: .88rem; }
-        .hm-card a.hm-mail { display: inline-block; background: #fdf2f4; padding: 8px 12px; border-radius: 10px; }
+        .hm-card a { color: #078052; font-weight: 700; text-decoration: none; font-size: .88rem; }
+        .hm-card a.hm-mail { display: inline-block; background: #eef6f1; padding: 8px 12px; border-radius: 10px; }
         .hm-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-        .hm-card li button { font: inherit; background: none; border: 0; padding: 6px 0; color: #8B1235; font-weight: 700; font-size: .88rem; cursor: pointer; text-align: left; }
+        .hm-card li button { font: inherit; background: none; border: 0; padding: 6px 0; color: #078052; font-weight: 700; font-size: .88rem; cursor: pointer; text-align: left; }
         .hm-card li button:hover { text-decoration: underline; }
-        .hm-card-dark { background: linear-gradient(160deg, #8B1235, #5d1220); border: 0; }
+        .hm-card-dark { background: linear-gradient(160deg, #078052, #153D30); border: 0; }
         .hm-card-dark h3 { color: #fff; }
         .hm-card-dark p { color: rgba(255,255,255,.85); }
-        .hm-card-dark a { color: #F2B01E; }
+        .hm-card-dark a { color: #FF8A00; }
         .hm-journey { margin-top: 40px; text-align: center; }
-        .hm-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #8B1235; }
-        .hm-journey h2, .hm-campus h2 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.1rem); color: #1c1917; margin: 0 0 16px; text-transform: none; }
+        .hm-kicker { font-size: .72rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #078052; }
+        .hm-journey h2, .hm-campus h2 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: clamp(1.5rem, 3vw, 2.1rem); color: #1c1917; margin: 0 0 16px; text-transform: none; }
         .hm-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: left; }
         .hm-steps div { background: #faf7f5; border: 1px solid #ece7e4; border-radius: 16px; padding: 18px 20px; }
-        .hm-steps span { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; font-weight: 800; color: #e9c2cb; }
+        .hm-steps span { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 2rem; font-weight: 800; color: #cfe6da; }
         .hm-steps b { display: block; margin: 4px 0 6px; color: #1c1917; }
         .hm-steps p { margin: 0; color: #57534e; font-size: .88rem; line-height: 1.55; }
         .hm-campus { margin-top: 36px; }
@@ -833,6 +866,35 @@ function Home() {
         .hm-photos figure:hover img { transform: scale(1.05); }
         .hm-photos figcaption { position: absolute; inset: auto 0 0 0; padding: 36px 16px 14px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.78)); color: #fff; display: flex; flex-direction: column; }
         .hm-photos figcaption span { font-size: .78rem; opacity: .85; }
+
+        /* ── DYPIU brand layer ── */
+        .hm-grid .search-bar-container { border: 1px solid #E2EAE5; border-radius: 12px; box-shadow: 0 8px 28px rgba(21,61,48,.08); }
+        .hm-grid .search-bar-container input:focus, .hm-grid .search-bar-container select:focus { border-color: #0593D9 !important; box-shadow: 0 0 0 3px rgba(5,147,217,.2) !important; outline: none; }
+        .hm-chip { border: 1px solid #E2EAE5; background: #F5F8F6; color: #263238; }
+        .hm-chip:hover { border-color: #08A064; color: #078052; }
+        .hm-chip.on { background: #08A064; border-color: #08A064; color: #fff; }
+        .btn-search-submit { background: #08A064 !important; border-color: #08A064 !important; color: #fff !important; }
+        .btn-search-submit:hover { background: #078052 !important; border-color: #078052 !important; }
+        .hm-grid #open-positions h2.section-title { color: #153D30 !important; font-weight: 800; }
+        .result-count-text { color: #64748B; }
+        .hm-card { border: 1px solid #E2EAE5; border-radius: 12px; box-shadow: 0 4px 18px rgba(21,61,48,.06); }
+        .hm-card h3 { color: #153D30; }
+        .hm-card p { color: #64748B; }
+        .hm-card a, .hm-card li button { color: #057CB8; }
+        .hm-card a.hm-mail { background: #E5EEE9; color: #078052; }
+        .hm-card-dark { background: #153D30; border-top: 3px solid #E78619; }
+        .hm-card-dark h3 { color: #fff; }
+        .hm-card-dark p { color: rgba(255,255,255,.86); }
+        .hm-card-dark a { color: #FF8A00; font-weight: 800; }
+        .hm-journey h2, .hm-campus h2 { color: #153D30; }
+        .hm-steps div { background: #F5F8F6; border: 1px solid #E2EAE5; border-radius: 12px; border-top: 3px solid #08A064; transition: transform .2s, box-shadow .2s; }
+        .hm-steps div:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(21,61,48,.10); }
+        .hm-steps span { color: #FF8A00; font-weight: 800; }
+        .hm-steps b { color: #153D30; }
+        .hm-steps p { color: #64748B; }
+        .hm-photos figure { border-radius: 12px; background: #153D30; }
+        .hm-photos figcaption { background: linear-gradient(180deg, transparent, rgba(21,61,48,.88)); }
+        @media (max-width: 1200px) { .hm-grid { grid-template-columns: 1fr; } .hm-side { position: static; flex-direction: row; flex-wrap: wrap; } .hm-side > * { flex: 1 1 240px; } }
         @media (min-width: 900px) { .hm-title { white-space: nowrap; } }
         @media (max-width: 980px) {
           .hm-grid { grid-template-columns: 1fr; }
@@ -859,34 +921,46 @@ function Home() {
         }
       `}</style>
 
+      {/* ─── NEW OPENINGS TICKER ─── */}
+      {!loading && vacancies.length > 0 && (
+        <div className="nt-bar" role="region" aria-label="New openings">
+          <span className="nt-label">New Openings</span>
+          <div className="nt-track">
+            <div className="nt-run" style={{ animationDuration: `${Math.max(20, vacancies.length * 9)}s` }}>
+              {[0, 1].map((copy) => (
+                <div className="nt-set" key={copy} aria-hidden={copy === 1 ? 'true' : undefined}>
+                  {[...vacancies]
+                    .sort((a, b) => new Date(b.openingDate || b.createdAt || 0) - new Date(a.openingDate || a.createdAt || 0))
+                    .map((job) => (
+                      <span className="nt-item" key={`${copy}-${job.id}`}>
+                        <b>{job.position || job.title}</b>
+                        <span className="nt-dept">{job.department || (job.school && job.school.name) || ''}</span>
+                        {job.deadline && <span className="nt-dept">Last date: {new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
+                        <button type="button" className="nt-btn" tabIndex={copy === 1 ? -1 : 0} onClick={() => setSelectedJobModal(job)}>Click here</button>
+                        <i className="nt-sep" />
+                      </span>
+                    ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── PAGE BANNER ─── */}
+      <section className="cr-banner" aria-label="Careers" style={{ backgroundImage: `linear-gradient(90deg, rgba(21,61,48,.94), rgba(21,61,48,.62)), url(${import.meta.env.BASE_URL}campus/campus.jpg)` }}>
+        <div className="hm-wrap">
+          <h1>Careers / Recruitments</h1>
+          <nav className="cr-crumb" aria-label="Breadcrumb">Home / Careers/Recruitments</nav>
+        </div>
+      </section>
+
       {/* ─── ADVERTISEMENT CAROUSEL ─── */}
       {slides.length > 0 && (
         <section className="hm-wrap hm-ads" aria-label="Recruitment advertisements">
           <AdCarousel slides={slides} className="adc-home" />
         </section>
       )}
-
-      {/* ─── HERO / CAREERS ─── */}
-      <section className="hm-wrap hm-hero" aria-label="Careers">
-        <h1 className="hm-title">Build Your Academic &amp; Research Legacy at <span>DYPIU</span></h1>
-        <p className="hm-lead">
-          Join a community of scholars, researchers and professionals at D Y Patil International University, Akurdi, Pune.
-          Choose a track below, then apply online in a few minutes.
-        </p>
-
-        <div className="hm-cats">
-          <button type="button" className="hm-cat hm-cat-a" onClick={() => navigate('/teaching')}>
-            <strong>Teaching Appointments</strong>
-            <p>Professors, Associate and Assistant Professors, and research faculty across our schools.</p>
-            <span className="hm-cat-foot"><b>{loading ? '...' : teachingCount}</b> open {teachingCount === 1 ? 'role' : 'roles'} <em>Browse faculty vacancies &rarr;</em></span>
-          </button>
-          <button type="button" className="hm-cat hm-cat-b" onClick={() => navigate('/non-teaching')}>
-            <strong>Non-Teaching Roles</strong>
-            <p>Administration, technical, laboratory, library and support roles that keep the university running.</p>
-            <span className="hm-cat-foot"><b>{loading ? '...' : nonTeachingCount}</b> open {nonTeachingCount === 1 ? 'role' : 'roles'} <em>Explore administrative vacancies &rarr;</em></span>
-          </button>
-        </div>
-      </section>
 
       {/* ─── OPEN POSITIONS SEARCH & ELONGATED VACANCY BOXES SECTION ─── */}
       <div className="hm-wrap hm-grid">
@@ -931,8 +1005,7 @@ function Home() {
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="">All Job Types</option>
-              <option value="TEACHING">Teaching</option>
-              <option value="NON_TEACHING">Non-Teaching</option>
+              {categoryKeys.map((k) => <option key={k} value={k}>{categoryLabel(k)}</option>)}
             </select>
 
             {/* 4. Search Submit Button */}
@@ -947,11 +1020,14 @@ function Home() {
           {/* Classification chips */}
           <div className="filter-checkbox-row">
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e293b' }}>Classification:</span>
-            <button type="button" className={`hm-chip${allCats ? ' on' : ''}`} onClick={() => setCategory('')}>All ({vacancies.length})</button>
-            <button type="button" className={`hm-chip${activeCategoryFilter.TEACHING ? ' on' : ''}`} onClick={() => setCategory('TEACHING')}>Teaching ({teachingCount})</button>
-            <button type="button" className={`hm-chip${activeCategoryFilter.NON_TEACHING ? ' on' : ''}`} onClick={() => setCategory('NON_TEACHING')}>Non-Teaching ({nonTeachingCount})</button>
+            <button type="button" className={`hm-chip${!selectedCategory ? ' on' : ''}`} onClick={() => setCategory('')}>All ({vacancies.length})</button>
+            {categoryKeys.map((k) => (
+              <button key={k} type="button" className={`hm-chip${selectedCategory === k ? ' on' : ''}`} onClick={() => setCategory(k)}>
+                {categoryLabel(k)} ({vacancies.filter((v) => categoryKey(v) === k).length})
+              </button>
+            ))}
 
-            {(searchQuery || selectedDept || selectedCategory || activeCategoryFilter.TEACHING || activeCategoryFilter.NON_TEACHING) && (
+            {(searchQuery || selectedDept || selectedCategory) && (
               <button className="btn-clear-filters" onClick={clearAllFilters}>
                 Clear all filters
               </button>
@@ -969,61 +1045,47 @@ function Home() {
             No current openings available.
           </div>
         ) : (
-          <div className="vacancy-list-container">
-            {filteredVacancies.map((job) => {
-              const jobTitle = job.position || job.title || 'Academic / Staff Role';
-              const jobDept = job.department || (job.school && job.school.name) || 'D Y Patil International University';
-              const locationText = job.location || 'Akurdi, Pune';
-              const jobType = job.type === 'TEACHING' ? 'Teaching' : job.type === 'NON_TEACHING' ? 'Non-Teaching' : job.type || 'Vacancy';
-              const openingsCount = job.openings || job.positionsCount || 1;
-              const posterPath = findPosterForJob(job, schools);
-              const hasPoster = Boolean(posterPath);
-              const posterMediaUrl = hasPoster ? getMediaUrl(posterPath) : null;
-
-              return (
-                <div key={job.id} className="job-card-elongated">
-                  {/* LEFT SIDE: Position Details, Metadata & Badges */}
-                  <div className="job-info-left">
-                    <h3 className="job-title-elongated">{jobTitle}</h3>
-                    <div className="job-meta-line">
-                      <span>{jobDept}</span> &bull; <span>{locationText}</span> &bull; <span>{job.experience || 'Prior experience preferred'}</span> &bull; <strong style={{ color: '#721b28' }}>{openingsCount} {openingsCount === 1 ? 'Opening' : 'Openings'}</strong>
-                    </div>
-                    <div className="job-tags-row">
-                      <span className="job-tag-pill type-pill">{jobType}</span>
-                      <span className="job-tag-pill">{job.employmentType || 'Full Time'}</span>
-                    </div>
-                  </div>
-
-                  {/* RIGHT SIDE: Action Buttons (Advertisement + View Details) */}
-                  <div className="job-actions-right">
-                    {hasPoster && (
-                      <button
-                        className="btn-elongated-advertisement"
-                        onClick={() => setActivePosterUrl(posterMediaUrl)}
-                        title="View Official Recruitment Advertisement Poster"
-                      >
-                        Advertisement
-                      </button>
-                    )}
-
-                    <button
-                      className="btn-elongated-details"
-                      onClick={() => setSelectedJobModal(job)}
-                    >
-                      View Details →
-                    </button>
-
-                    <button
-                      className="btn-elongated-apply"
-                      onClick={() => navigate(`/apply?jobId=${job.id}`)}
-                      title="Apply directly for this position"
-                    >
-                      Apply Now &rarr;
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="cr-table-wrap">
+            <table className="cr-table">
+              <thead>
+                <tr>
+                  <th style={{ width: 56 }}>S. No.</th>
+                  <th style={{ width: 150 }}>Vacancy Number</th>
+                  <th>Title</th>
+                  <th style={{ width: 130 }}>Category</th>
+                  <th style={{ width: 120 }}>Last Date</th>
+                  <th style={{ width: 150 }}>Apply / View</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredVacancies.map((job, idx) => {
+                  const jobTitle = job.position || job.title || 'Academic / Staff Role';
+                  const jobDept = job.department || (job.school && job.school.name) || 'D Y Patil International University';
+                  const openingsCount = job.numPositions || job.openings || job.positionsCount || 1;
+                  const posterPath = findPosterForJob(job, schools);
+                  const posterMediaUrl = posterPath ? getMediaUrl(posterPath) : null;
+                  return (
+                    <tr key={job.id}>
+                      <td>{idx + 1}</td>
+                      <td>{job.vacancyNumber || '—'}</td>
+                      <td>
+                        <div className="cr-title">{jobTitle}</div>
+                        <div className="cr-sub">{jobDept} &bull; {job.location || 'Akurdi, Pune'} &bull; {openingsCount} {openingsCount === 1 ? 'opening' : 'openings'} &bull; {job.employmentType || 'Full Time'}</div>
+                        {posterMediaUrl && (
+                          <button type="button" className="cr-link" onClick={() => setActivePosterUrl(posterMediaUrl)}>&rsaquo; Detailed Advertisement</button>
+                        )}
+                      </td>
+                      <td>{categoryLabel(categoryKey(job))}</td>
+                      <td>{job.deadline ? new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                      <td>
+                        <button type="button" className="cr-link cr-apply" onClick={() => navigate(`/apply?jobId=${job.id}`)}>Apply Online</button>
+                        <button type="button" className="cr-link" onClick={() => setSelectedJobModal(job)}>&rsaquo; View Details</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
@@ -1179,7 +1241,7 @@ function Home() {
           <div className="poster-modal-card" onClick={(e) => e.stopPropagation()}>
             <button className="portal-modal-close-btn" onClick={() => setActivePosterUrl(null)} title="Close">✕</button>
             <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px', padding: '0 52px', boxSizing: 'border-box' }}>
-              <h3 style={{ margin: 0, color: '#8B1235', fontFamily: 'Playfair Display, serif', fontSize: '1.3rem', textAlign: 'center', fontWeight: 700 }}>
+              <h3 style={{ margin: 0, color: '#078052', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.3rem', textAlign: 'center', fontWeight: 700 }}>
                 Official Recruitment Advertisement
               </h3>
             </div>

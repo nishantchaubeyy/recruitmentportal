@@ -49,7 +49,7 @@ function Advertisments() {
           backgroundColor: '#ffffff',
           padding: '14px 24px 12px',
           textAlign: 'center',
-          borderBottom: '2px solid #8B1235'
+          borderBottom: '2px solid #078052'
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -59,7 +59,7 @@ function Advertisments() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#8B1235',
+                color: '#078052',
                 fontSize: '0.95rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -75,10 +75,10 @@ function Advertisments() {
           <h1
             style={{
               margin: 0,
-              color: '#8B1235',
+              color: '#078052',
               fontSize: 'clamp(1.2rem, 2.4vw, 1.7rem)',
               fontWeight: 800,
-              fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               letterSpacing: '0.5px',
               textTransform: 'uppercase',
               lineHeight: 1.2,

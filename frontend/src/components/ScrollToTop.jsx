@@ -38,9 +38,9 @@ export default function ScrollToTop() {
   return (
     <>
       <style>{`
-        .stt { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f2b01e; background: #8B1235; color: #f2b01e; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.3); opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .2s, transform .2s, background .15s; padding: 0; }
+        .stt { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #E78619; background: #078052; color: #FF8A00; font-weight: 800; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.3); opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .2s, transform .2s, background .15s; padding: 0; }
         .stt.on { opacity: 1; transform: none; pointer-events: auto; }
-        .stt:hover { background: #5d1220; }
+        .stt:hover { background: #153D30; }
         @media (max-width: 560px) { .stt { right: 12px; bottom: 12px; width: 42px; height: 42px; } }
       `}</style>
       <button type="button" className={`stt${show ? ' on' : ''}`} aria-label="Scroll to top" title="Back to top" tabIndex={show ? 0 : -1}

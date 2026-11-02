@@ -221,14 +221,14 @@ function ApplicantDashboard() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              backgroundColor: '#8B1235',
-              color: '#FFE600',
+              backgroundColor: '#078052',
+              color: '#FF8A00',
               fontWeight: 800,
               fontSize: '0.86rem',
               padding: '10px 20px',
               borderRadius: '8px',
               textDecoration: 'none',
-              boxShadow: '0 2px 8px rgba(139, 18, 53, 0.3)'
+              boxShadow: '0 2px 8px rgba(8,128,82, 0.3)'
             }}
           >
             Upload documents &rarr;
@@ -492,7 +492,7 @@ const stageNumberStyle = {
   width: '28px',
   height: '28px',
   borderRadius: '50%',
-  backgroundColor: '#721b28',
+  backgroundColor: '#078052',
   color: '#ffffff',
   display: 'flex',
   alignItems: 'center',

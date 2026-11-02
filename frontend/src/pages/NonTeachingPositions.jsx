@@ -15,7 +15,7 @@ function NonTeachingPositions() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#721b28',
+              color: '#078052',
               fontSize: '0.95rem',
               fontWeight: 700,
               cursor: 'pointer',

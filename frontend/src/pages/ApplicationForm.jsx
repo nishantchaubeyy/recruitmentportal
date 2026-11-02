@@ -1076,12 +1076,12 @@ function ApplicationForm() {
         }}>
           <div>
             <h1 style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               fontSize: '28px',
               margin: 0,
               letterSpacing: '1px',
               textTransform: 'uppercase',
-              color: '#721b28',
+              color: '#078052',
               fontWeight: 800
             }}>
               APPLICATION FORM
@@ -1093,13 +1093,13 @@ function ApplicationForm() {
 
           <div className="app-dept" style={{ textAlign: 'right' }}>
             <span style={{ fontSize: '13px', color: '#475569', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>Department:</span>{' '}
-            <strong style={{ display: 'block', color: '#721b28', fontSize: '16px', fontWeight: 800 }}>
+            <strong style={{ display: 'block', color: '#078052', fontSize: '16px', fontWeight: 800 }}>
               {selectedFaculty || loadedVacancy?.department || 'School of Computer Science Engineering & Applications'}
             </strong>
             {(postAppliedFor || loadedVacancy?.position) && (
               <div style={{ marginTop: '4px', fontSize: '13px', color: '#475569' }}>
                 <span style={{ fontSize: '12px', color: '#475569', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>Post:</span>{' '}
-                <strong style={{ display: 'inline', color: '#721b28', fontSize: '14px', fontWeight: 800 }}>{postAppliedFor || loadedVacancy?.position}</strong>
+                <strong style={{ display: 'inline', color: '#078052', fontSize: '14px', fontWeight: 800 }}>{postAppliedFor || loadedVacancy?.position}</strong>
               </div>
             )}
           </div>
@@ -1110,7 +1110,7 @@ function ApplicationForm() {
       <div className="app-step-progress-card" style={{ backgroundColor: '#ffffff', border: '1px solid #111111', borderRadius: '14px', padding: '18px 24px', marginBottom: '24px', boxShadow: 'none' }}>
         <div className="app-step-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
           <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#111111' }}>
-            Step {currentStep} of 7: <span style={{ color: '#721b28' }}>{STEPS[currentStep - 1].title}</span>
+            Step {currentStep} of 7: <span style={{ color: '#078052' }}>{STEPS[currentStep - 1].title}</span>
           </div>
         </div>
 
@@ -1142,19 +1142,19 @@ function ApplicationForm() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  backgroundColor: isDone ? '#d9a43c' : isCurrent ? '#721b28' : '#f1f1f1',
+                  backgroundColor: isDone ? '#E78619' : isCurrent ? '#078052' : '#f1f1f1',
                   color: isDone ? '#111111' : isCurrent ? '#ffffff' : '#6b6b6b',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontWeight: 800,
                   fontSize: '0.84rem',
-                  border: isCurrent ? '3px solid #d9a43c' : isDone ? '1px solid #d9a43c' : '1px solid #cbd5e1',
+                  border: isCurrent ? '3px solid #E78619' : isDone ? '1px solid #E78619' : '1px solid #cbd5e1',
                   transition: 'all 0.2s ease'
                 }}>
                   {isDone ? '✓' : s.id}
                 </div>
-                <div className="app-step-item-label" style={{ fontSize: '0.72rem', fontWeight: isCurrent ? 800 : 600, color: isCurrent ? '#721b28' : '#64748b', marginTop: '6px' }}>
+                <div className="app-step-item-label" style={{ fontSize: '0.72rem', fontWeight: isCurrent ? 800 : 600, color: isCurrent ? '#078052' : '#64748b', marginTop: '6px' }}>
                   {s.shortName}
                 </div>
               </div>
@@ -1175,7 +1175,7 @@ function ApplicationForm() {
         {/* STEP 1: PERSONAL INFORMATION */}
         {currentStep === 1 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 1 — Personal Information & Post Selection
             </h3>
 
@@ -1202,7 +1202,7 @@ function ApplicationForm() {
                     Post Applied For <span className="required">*</span>
                   </label>
                   {availablePosts.some((p) => p.isVacancy) && (
-                    <span style={{ fontSize: '0.72rem', color: '#721b28', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.72rem', color: '#078052', fontWeight: 700 }}>
                       ⚡ Active Vacancies Available
                     </span>
                   )}
@@ -1339,12 +1339,12 @@ function ApplicationForm() {
         {/* STEP 2: CONTACT INFORMATION */}
         {currentStep === 2 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 2 — Contact Information
             </h3>
 
             {user && (
-              <div style={{ padding: '10px 14px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', marginBottom: '16px', fontSize: '0.82rem', color: '#721b28', fontWeight: 600 }}>
+              <div style={{ padding: '10px 14px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', marginBottom: '16px', fontSize: '0.82rem', color: '#078052', fontWeight: 600 }}>
                 ✓ Logged in as <strong>{user.name || user.email}</strong>. Contact details are pre-filled.
               </div>
             )}
@@ -1356,12 +1356,12 @@ function ApplicationForm() {
                     Email Address <span className="required">*</span>
                   </label>
                   {emailVerified ? (
-                    <span style={{ fontSize: '0.78rem', color: '#721b28', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.78rem', color: '#078052', fontWeight: 700 }}>
                       ✓ Verified {!user && (
                         <button
                           type="button"
                           onClick={() => { setEmailVerified(false); setOtpSent(false); setOtpInput(''); setOtpMessage(''); }}
-                          style={{ background: 'none', border: 'none', color: '#721b28', textDecoration: 'underline', cursor: 'pointer', marginLeft: '6px', fontSize: '0.75rem' }}
+                          style={{ background: 'none', border: 'none', color: '#078052', textDecoration: 'underline', cursor: 'pointer', marginLeft: '6px', fontSize: '0.75rem' }}
                         >
                           (Change)
                         </button>
@@ -1373,7 +1373,7 @@ function ApplicationForm() {
                       onClick={handleSendOtp}
                       disabled={sendingOtp || !email}
                       style={{
-                        background: '#721b28', color: '#d9a43c', border: 'none', borderRadius: '4px',
+                        background: '#078052', color: '#FF8A00', border: 'none', borderRadius: '4px',
                         padding: '3px 12px', fontSize: '0.75rem', fontWeight: 700,
                         cursor: sendingOtp || !email ? 'not-allowed' : 'pointer',
                         opacity: sendingOtp || !email ? 0.6 : 1
@@ -1392,12 +1392,12 @@ function ApplicationForm() {
                   required
                   style={{
                     backgroundColor: emailVerified ? '#fef2f2' : '#ffffff',
-                    borderColor: emailVerified ? '#721b28' : undefined,
+                    borderColor: emailVerified ? '#078052' : undefined,
                     cursor: (Boolean(user) || emailVerified) ? 'default' : 'text'
                   }}
                 />
                 {otpMessage && (
-                  <p style={{ margin: '5px 0 0 0', fontSize: '0.8rem', color: emailVerified ? '#721b28' : '#0f172a', fontWeight: 600 }}>
+                  <p style={{ margin: '5px 0 0 0', fontSize: '0.8rem', color: emailVerified ? '#078052' : '#0f172a', fontWeight: 600 }}>
                     {otpMessage}
                   </p>
                 )}
@@ -1420,7 +1420,7 @@ function ApplicationForm() {
                         onClick={handleVerifyOtp}
                         disabled={verifyingOtp || otpInput.length < 4}
                         style={{
-                          backgroundColor: '#721b28', color: '#fff', border: 'none', borderRadius: '4px',
+                          backgroundColor: '#078052', color: '#fff', border: 'none', borderRadius: '4px',
                           padding: '6px 14px', fontSize: '0.82rem', fontWeight: 700,
                           cursor: verifyingOtp || otpInput.length < 4 ? 'not-allowed' : 'pointer',
                           opacity: verifyingOtp || otpInput.length < 4 ? 0.6 : 1
@@ -1450,7 +1450,7 @@ function ApplicationForm() {
                       </span>
                     )}
                   </label>
-                  {user && user.mobile && <span style={{ fontSize: '0.78rem', color: '#721b28', fontWeight: 700 }}>✓ Pre-filled</span>}
+                  {user && user.mobile && <span style={{ fontSize: '0.78rem', color: '#078052', fontWeight: 700 }}>✓ Pre-filled</span>}
                 </div>
                 <input
                   type="tel"
@@ -1538,7 +1538,7 @@ function ApplicationForm() {
         {/* STEP 3: ACADEMIC QUALIFICATIONS */}
         {currentStep === 3 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 3 — Academic Qualifications
             </h3>
 
@@ -1625,11 +1625,11 @@ function ApplicationForm() {
             })}
 
             <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-              <button type="button" className="btn-add btn-gold" onClick={handleAddQualification} style={{ backgroundColor: '#d9a43c', border: '1.5px solid #d9a43c', color: '#111111', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
+              <button type="button" className="btn-add btn-gold" onClick={handleAddQualification} style={{ backgroundColor: '#E78619', border: '1.5px solid #E78619', color: '#111111', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
                 + Add Qualification Row
               </button>
               {qualifications.length > 1 && (
-                <button type="button" className="btn-remove" onClick={() => handleRemoveQualification(qualifications.length - 1)} style={{ backgroundColor: '#ffffff', border: '1.5px solid #721b28', color: '#721b28', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
+                <button type="button" className="btn-remove" onClick={() => handleRemoveQualification(qualifications.length - 1)} style={{ backgroundColor: '#ffffff', border: '1.5px solid #078052', color: '#078052', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
                   Remove Row
                 </button>
               )}
@@ -1645,7 +1645,7 @@ function ApplicationForm() {
         {/* STEP 4: WORK EXPERIENCE */}
         {currentStep === 4 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 4 — Work Experience
             </h3>
 
@@ -1661,9 +1661,9 @@ function ApplicationForm() {
                   style={{
                     flex: 1,
                     height: '42px',
-                    backgroundColor: isFresher ? '#721b28' : '#ffffff',
+                    backgroundColor: isFresher ? '#078052' : '#ffffff',
                     color: isFresher ? '#ffffff' : '#334155',
-                    border: isFresher ? '1.5px solid #721b28' : '1px solid #cbd5e1',
+                    border: isFresher ? '1.5px solid #078052' : '1px solid #cbd5e1',
                     borderRadius: '6px',
                     fontWeight: 700,
                     fontSize: '0.88rem',
@@ -1681,9 +1681,9 @@ function ApplicationForm() {
                   style={{
                     flex: 1,
                     height: '42px',
-                    backgroundColor: !isFresher ? '#721b28' : '#ffffff',
+                    backgroundColor: !isFresher ? '#078052' : '#ffffff',
                     color: !isFresher ? '#ffffff' : '#334155',
-                    border: !isFresher ? '1.5px solid #721b28' : '1px solid #cbd5e1',
+                    border: !isFresher ? '1.5px solid #078052' : '1px solid #cbd5e1',
                     borderRadius: '6px',
                     fontWeight: 700,
                     fontSize: '0.88rem',
@@ -1745,7 +1745,7 @@ function ApplicationForm() {
                 ))}
 
                 <div style={{ display: 'flex', gap: '10px' }}>
-                  <button type="button" onClick={handleAddExperience} style={{ backgroundColor: '#ffffff', border: '1.5px solid #721b28', color: '#721b28', padding: '8px 16px', borderRadius: '6px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
+                  <button type="button" onClick={handleAddExperience} style={{ backgroundColor: '#ffffff', border: '1.5px solid #078052', color: '#078052', padding: '8px 16px', borderRadius: '6px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem' }}>
                     + Add Experience Row
                   </button>
                   {experiences.length > 1 && (
@@ -1762,7 +1762,7 @@ function ApplicationForm() {
         {/* STEP 5: RESEARCH & PROFESSIONAL INFORMATION */}
         {currentStep === 5 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 5 — Research & Professional Information
             </h3>
 
@@ -1788,7 +1788,7 @@ function ApplicationForm() {
                   if (keys.length === 0) return null;
                   return (
                     <div key={group.title} style={{ marginBottom: '14px' }}>
-                      <div style={{ fontWeight: 800, fontSize: '0.8rem', color: '#721b28', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.8rem', color: '#078052', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
                         {group.title}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
@@ -1837,7 +1837,7 @@ function ApplicationForm() {
 
             {showOutputs && (
               <>
-                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#721b28', marginBottom: '8px' }}>📚 Research publications</div>
+                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#078052', marginBottom: '8px' }}>📚 Research publications</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '18px' }}>
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label style={{ fontWeight: 700, fontSize: '0.82rem' }}>Scopus-indexed publications</label>
@@ -1868,7 +1868,7 @@ function ApplicationForm() {
                 <div style={{ marginBottom: '20px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                     <label style={{ fontWeight: 700, fontSize: '0.82rem', color: '#334155' }}>Other publications (books, patents, ...)</label>
-                    <button type="button" onClick={handleAddPubRow} style={{ backgroundColor: '#721b28', color: '#fff', border: 'none', padding: '5px 14px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+                    <button type="button" onClick={handleAddPubRow} style={{ backgroundColor: '#078052', color: '#fff', border: 'none', padding: '5px 14px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
                       + Add Row
                     </button>
                   </div>
@@ -1883,7 +1883,7 @@ function ApplicationForm() {
                   ))}
                 </div>
 
-                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#721b28', marginBottom: '8px' }}>🎓 National eligibility tests</div>
+                <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#078052', marginBottom: '8px' }}>🎓 National eligibility tests</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '14px', marginBottom: '8px' }}>
                   {[['UGC-NET / JRF', net, setNet], ['SET', setExam, setSetExam], ['SLET', slet, setSlet], ['GATE', gate, setGate]].map(([label, value, setter]) => (
                     <div key={label} className="form-group" style={{ marginBottom: 0 }}>
@@ -1908,14 +1908,14 @@ function ApplicationForm() {
         {/* STEP 6: DOCUMENTS UPLOAD */}
         {currentStep === 6 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 6 — Document Uploads (PDF / Word, max 5MB)
             </h3>
 
             <div style={{ maxWidth: '640px', margin: '0 auto' }}>
               {/* Resume Upload */}
               <div style={{
-                border: (resumeFile || uploadedDocsList.some(d => d.documentType === 'resume')) ? '2px solid #16A34A' : '2px dashed #721B28',
+                border: (resumeFile || uploadedDocsList.some(d => d.documentType === 'resume')) ? '2px solid #16A34A' : '2px dashed #078052',
                 borderRadius: '12px',
                 padding: '24px 20px',
                 textAlign: 'center',
@@ -1951,7 +1951,7 @@ function ApplicationForm() {
 
             {uploadedDocsList.length > 0 && (
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
-                <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', color: '#721b28', fontWeight: 800 }}>✓ Uploaded Documents Saved in Dossier:</h4>
+                <h4 style={{ margin: '0 0 10px 0', fontSize: '0.9rem', color: '#078052', fontWeight: 800 }}>✓ Uploaded Documents Saved in Dossier:</h4>
                 <ul style={{ paddingLeft: '20px', margin: 0, fontSize: '0.85rem', color: '#334155' }}>
                   {uploadedDocsList.map((d) => (
                     <li key={d.id || d.originalName}>
@@ -1967,13 +1967,13 @@ function ApplicationForm() {
         {/* STEP 7: READ-ONLY FINAL REVIEW & DECLARATION */}
         {currentStep === 7 && (
           <div>
-            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#721b28', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #d9a43c', paddingBottom: '10px' }}>
+            <h3 className="app-step-title" style={{ margin: '0 0 18px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800, borderBottom: '2px solid #E78619', paddingBottom: '10px' }}>
               STEP 7 — Declaration & Final Review
             </h3>
 
             {/* READ-ONLY SUMMARY BOX */}
             <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '20px', marginBottom: '24px' }}>
-              <h4 style={{ margin: '0 0 12px 0', color: '#721b28', fontSize: '0.96rem', fontWeight: 800 }}>Summary of Application Details:</h4>
+              <h4 style={{ margin: '0 0 12px 0', color: '#078052', fontSize: '0.96rem', fontWeight: 800 }}>Summary of Application Details:</h4>
               
               <div className="app-form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '0.86rem', color: '#334155' }}>
                 <div><strong>Candidate Name:</strong> {title} {firstName} {middleName} {lastName}</div>
@@ -2009,7 +2009,7 @@ function ApplicationForm() {
             {/* CAPTCHA */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
               <span style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0f172a' }}>
-                Security Check: What is <span style={{ color: '#721b28' }}>{captchaNum1} + {captchaNum2}</span>?
+                Security Check: What is <span style={{ color: '#078052' }}>{captchaNum1} + {captchaNum2}</span>?
               </span>
               <input
                 type="text"
@@ -2027,7 +2027,7 @@ function ApplicationForm() {
                 className="app-btn-next btn-submit btn-primary"
                 onClick={handleFinalSubmit}
                 disabled={submitting}
-                style={{ backgroundColor: '#721b28', color: '#ffffff', border: 'none', padding: '12px 32px', borderRadius: '10px', fontWeight: 800, fontSize: '0.98rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(114,27,40,0.25)' }}
+                style={{ backgroundColor: '#078052', color: '#ffffff', border: 'none', padding: '12px 32px', borderRadius: '10px', fontWeight: 800, fontSize: '0.98rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(8,128,82,0.25)' }}
               >
                 {submitting ? 'SUBMITTING APPLICATION...' : 'SUBMIT APPLICATION'}
               </button>
@@ -2044,7 +2044,7 @@ function ApplicationForm() {
             type="button"
             className="app-btn-prev btn-secondary"
             onClick={handlePrevStep}
-            style={{ backgroundColor: '#ffffff', border: '1.5px solid #721b28', color: '#721b28', padding: '10px 22px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}
+            style={{ backgroundColor: '#ffffff', border: '1.5px solid #078052', color: '#078052', padding: '10px 22px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}
           >
             &larr; Previous Step
           </button>
@@ -2055,7 +2055,7 @@ function ApplicationForm() {
             type="button"
             className="app-btn-next btn-primary"
             onClick={handleNextStep}
-            style={{ backgroundColor: '#721b28', color: '#ffffff', border: 'none', padding: '10px 24px', borderRadius: '8px', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}
+            style={{ backgroundColor: '#078052', color: '#ffffff', border: 'none', padding: '10px 24px', borderRadius: '8px', fontWeight: 800, fontSize: '0.88rem', cursor: 'pointer' }}
           >
             Save & Continue &rarr;
           </button>

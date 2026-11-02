@@ -135,7 +135,7 @@ function AdminReviewApplication() {
   if (loading) {
     return (
       <div style={{ backgroundColor: '#f4f4f2', minHeight: '100vh', padding: '60px 20px', textAlign: 'center' }}>
-        <p style={{ color: '#171717', fontWeight: 600, fontFamily: 'Inter, sans-serif' }}>Loading formal candidate dossier...</p>
+        <p style={{ color: '#171717', fontWeight: 600, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Loading formal candidate dossier...</p>
       </div>
     );
   }
@@ -225,7 +225,7 @@ function AdminReviewApplication() {
   return (
     <>
       {/* 🖥️ SCREEN-ONLY ADMIN REVIEW WORKSPACE */}
-      <div className="screen-only" style={{ backgroundColor: '#f4f4f2', minHeight: '100vh', padding: '36px 16px 80px', fontFamily: "'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif", color: '#171717' }}>
+      <div className="screen-only" style={{ backgroundColor: '#f4f4f2', minHeight: '100vh', padding: '36px 16px 80px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: '#171717' }}>
         
         {/* Top Back Action Bar */}
         <div className="action-bar no-print" style={{ maxWidth: '960px', margin: '0 auto 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -283,7 +283,7 @@ function AdminReviewApplication() {
               {/* Primary Candidate Name (Dominant Serif) */}
               <h1 
                 style={{
-                  fontFamily: "'Playfair Display', 'Cormorant Garamond', 'Times New Roman', Georgia, serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: 'clamp(2rem, 4vw, 2.6rem)',
                   fontWeight: 800,
                   color: '#111111',
@@ -538,7 +538,7 @@ function AdminReviewApplication() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>01</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Personal Information
             </h2>
           </div>
@@ -575,7 +575,7 @@ function AdminReviewApplication() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>02</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Location & Contact
             </h2>
           </div>
@@ -604,7 +604,7 @@ function AdminReviewApplication() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>03</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Academic Qualifications
             </h2>
           </div>
@@ -648,7 +648,7 @@ function AdminReviewApplication() {
           <section style={{ marginBottom: '38px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>04</span>
-              <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+              <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
                 Research & Professional Profile
               </h2>
             </div>
@@ -692,7 +692,7 @@ function AdminReviewApplication() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>{jobCategory === 'TEACHING' ? '05' : '04'}</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Work Experience
             </h2>
           </div>
@@ -735,7 +735,7 @@ function AdminReviewApplication() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>{jobCategory === 'TEACHING' ? '06' : '05'}</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Attached Documents
             </h2>
           </div>

@@ -88,7 +88,7 @@ function InterestModal({ isOpen, onClose, defaultCategory = 'TEACHING', defaultS
         </p>
 
         {successMsg && (
-          <div style={{ backgroundColor: '#fef2f2', color: '#721b28', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem', fontWeight: 600 }}>
+          <div style={{ backgroundColor: '#E5EEE9', color: '#078052', border: '1px solid #cfe6da', padding: '12px 16px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.9rem', fontWeight: 600 }}>
             ✓ {successMsg}
           </div>
         )}
@@ -287,7 +287,7 @@ const submitBtnStyle = {
   padding: '10px 22px',
   borderRadius: '8px',
   border: 'none',
-  backgroundColor: '#721b28',
+  backgroundColor: '#078052',
   color: '#ffffff',
   fontWeight: 700,
   fontSize: '0.9rem',

@@ -92,10 +92,10 @@ function VacancySlider() {
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <h2 style={{
             margin: 0,
-            color: '#8B1235',
+            color: '#078052',
             fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)',
             fontWeight: 800,
-            fontFamily: "'Playfair Display', 'Cormorant Garamond', 'Libre Baskerville', Georgia, serif",
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             letterSpacing: '-0.5px',
             lineHeight: 1.15
           }}>
@@ -121,14 +121,14 @@ function VacancySlider() {
                   width: '46px',
                   height: '46px',
                   borderRadius: '50%',
-                  border: '1.5px solid #8B1235',
-                  backgroundColor: '#8B1235',
-                  color: canScrollLeft ? '#FCD34D' : 'rgba(252, 211, 77, 0.4)',
+                  border: '1.5px solid #078052',
+                  backgroundColor: '#078052',
+                  color: canScrollLeft ? '#E78619' : 'rgba(231,134,25, 0.4)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: canScrollLeft ? 'pointer' : 'default',
-                  boxShadow: canScrollLeft ? '0 4px 14px rgba(139,18,53,0.25)' : 'none',
+                  boxShadow: canScrollLeft ? '0 4px 14px rgba(8,128,82,0.25)' : 'none',
                   transition: 'all 0.2s ease',
                   opacity: canScrollLeft ? 1 : 0.4
                 }}
@@ -151,14 +151,14 @@ function VacancySlider() {
                   width: '46px',
                   height: '46px',
                   borderRadius: '50%',
-                  border: '1.5px solid #8B1235',
-                  backgroundColor: '#8B1235',
-                  color: canScrollRight ? '#FCD34D' : 'rgba(252, 211, 77, 0.4)',
+                  border: '1.5px solid #078052',
+                  backgroundColor: '#078052',
+                  color: canScrollRight ? '#E78619' : 'rgba(231,134,25, 0.4)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: canScrollRight ? 'pointer' : 'default',
-                  boxShadow: canScrollRight ? '0 4px 14px rgba(139,18,53,0.25)' : 'none',
+                  boxShadow: canScrollRight ? '0 4px 14px rgba(8,128,82,0.25)' : 'none',
                   transition: 'all 0.2s ease',
                   opacity: canScrollRight ? 1 : 0.4
                 }}
@@ -212,7 +212,7 @@ function VacancySlider() {
                     width: activeIndex === i ? '28px' : '10px',
                     height: '10px',
                     borderRadius: '5px',
-                    backgroundColor: activeIndex === i ? '#8B1235' : '#cbd5e1',
+                    backgroundColor: activeIndex === i ? '#078052' : '#cbd5e1',
                     border: 'none',
                     cursor: 'pointer',
                     transition: 'all 0.3s ease',
@@ -232,15 +232,15 @@ function VacancySlider() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '10px',
-              backgroundColor: '#8B1235',
-              color: '#FCD34D',
+              backgroundColor: '#078052',
+              color: '#FF8A00',
               border: 'none',
               padding: '14px 32px',
               borderRadius: '10px',
               fontWeight: 800,
               fontSize: '0.95rem',
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(139, 18, 53, 0.25)',
+              boxShadow: '0 4px 16px rgba(8,128,82, 0.25)',
               transition: 'all 0.2s ease'
             }}
           >

@@ -2,14 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const STYLE = `
-.df { background: linear-gradient(180deg, #7a1c2b, #5d1220); color: #fff; border-top: 2px solid #d9a43c; font-family: Inter, 'DM Sans', 'Plus Jakarta Sans', system-ui, sans-serif; }
-.df-inner { max-width: 1400px; margin: 0 auto; padding: 10px clamp(14px, 3vw, 44px); display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: .8rem; }
+.df { background: #153D30; color: #fff; border-top: 3px solid #E78619; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.df-inner { max-width: 1680px; margin: 0 auto; padding: 18px clamp(14px, 2.4vw, 44px); display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; font-size: .8rem; }
 .df-copy { color: rgba(255,255,255,.85); }
 .df-copy b { color: #fff; letter-spacing: .04em; }
 .df-links { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; }
 .df-links a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
-.df-links a:hover { color: #f2b01e; opacity: 1; }
-.df-dot { width: 3px; height: 3px; border-radius: 50%; background: #f2b01e; }
+.df-links a:hover { color: #FF8A00; opacity: 1; text-decoration: underline; }
+.df-dot { width: 3px; height: 3px; border-radius: 50%; background: #E78619; }
 @media (max-width: 720px) { .df-inner { justify-content: center; text-align: center; } }
 `;
 

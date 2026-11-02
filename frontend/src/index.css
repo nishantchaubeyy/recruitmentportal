@@ -14,8 +14,8 @@
   --dypiu-teal-dark: #0e7490;
   --dypiu-teal-light: #ecfeff;
   
-  --dypiu-green: #721b28;        /* Brand Red */
-  --dypiu-green-dark: #8B1235;
+  --dypiu-green: #078052;        /* Brand Red */
+  --dypiu-green-dark: #078052;
   --dypiu-green-light: #fef2f2;
   
   --dypiu-orange: #ea580c;       /* Attention / Deadline Orange */
@@ -56,7 +56,7 @@ img {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.6;
   background-color: var(--dypiu-bg);
@@ -204,7 +204,7 @@ body {
    ========================================================================== */
 
 .site-header {
-  background: #721b28;
+  background: #078052;
   width: 100%;
   position: sticky; top: 0; z-index: 50;
   box-shadow: 0 2px 10px rgba(0,0,0,.25);
@@ -248,7 +248,7 @@ body {
   text-decoration: none;
   transition: color .25s;
 }
-.site-header nav a:hover { color: #d9a43c; }
+.site-header nav a:hover { color: #FF8A00; }
 
 /* From Uiverse.io by WhiteNervosa - Login button on navbar */
 .site-header .nav-login-btn {
@@ -310,7 +310,7 @@ body {
 }
 .site-header .nav-logout-btn:hover {
   background: rgba(255,255,255,0.1);
-  color: #d9a43c;
+  color: #FF8A00; font-weight: 800;
 }
 
 /* Mobile hamburger toggle (hidden on desktop; shown together with the collapsed menu at <= 900px) */
@@ -332,7 +332,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .navbar-mobile-toggle:focus-visible {
-  outline: 2px solid #d9a43c;
+  outline: 2px solid #E78619;
   outline-offset: 2px;
 }
 .hamburger-bar {
@@ -340,7 +340,7 @@ body {
   width: 24px;
   height: 2.5px;
   border-radius: 2px;
-  background-color: #d9a43c;
+  background-color: #E78619;
   transition: transform 0.25s ease, opacity 0.2s ease;
 }
 /* Three bars become a cross when the menu is open */
@@ -375,7 +375,7 @@ body {
     align-items: stretch;
     gap: 4px;
     padding: 12px 20px 20px;
-    background: #721b28;
+    background: #078052;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
     max-height: calc(100vh - 70px);
@@ -451,7 +451,7 @@ body {
 
 .logo-main-title {
   color: #FFFFFF;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 1.22rem;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -461,7 +461,7 @@ body {
 
 .logo-sub-title {
   color: #FFFFFF;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 1px;
@@ -471,7 +471,7 @@ body {
 
 .logo-tagline {
   color: rgba(255, 255, 255, 0.85);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 0.60rem;
   font-weight: 600;
   letter-spacing: 1.2px;
@@ -510,7 +510,7 @@ body {
 }
 
 .nav-link:hover {
-  color: #F2B01E !important;
+  color: #FF8A00; font-weight: 800 !important;
 }
 
 .nav-link::after {
@@ -520,7 +520,7 @@ body {
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: #F2B01E;
+  background-color: #E78619;
   transition: width 0.25s ease;
 }
 
@@ -547,8 +547,8 @@ body {
 
 .nav-link-logout-btn:hover {
   background: rgba(255, 255, 255, 0.15);
-  border-color: #F2B01E;
-  color: #F2B01E;
+  border-color: #E78619;
+  color: #FF8A00; font-weight: 800;
 }
 
 /* ==========================================================================
@@ -564,7 +564,7 @@ body {
   align-items: center;
   gap: 8px;
   transition: color 0.2s ease;
-  font-family: "Inter", "DM Sans", "Plus Jakarta Sans", sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .footer-arrow-link .link-arrow {
@@ -575,7 +575,7 @@ body {
 
 .footer-arrow-link:hover,
 .footer-arrow-link:hover .link-arrow {
-  color: #F2B01E !important;
+  color: #FF8A00; font-weight: 800 !important;
 }
 
 .navbar-actions {
@@ -1056,7 +1056,7 @@ body {
 .type-badge-non-teaching {
   background: var(--dypiu-green-light);
   color: var(--dypiu-green-dark);
-  border: 1px solid rgba(114, 27, 40, 0.2);
+  border: 1px solid rgba(8,128,82, 0.2);
 }
 
 .job-card-title {
@@ -1157,7 +1157,7 @@ body {
 .status-shortlisted {
   background: var(--dypiu-green-light);
   color: var(--dypiu-green);
-  border: 1px solid rgba(114, 27, 40, 0.25);
+  border: 1px solid rgba(8,128,82, 0.25);
 }
 
 .status-interview {
@@ -1169,7 +1169,7 @@ body {
 .status-selected {
   background: var(--dypiu-green-light);
   color: var(--dypiu-green-dark);
-  border: 1px solid rgba(114, 27, 40, 0.3);
+  border: 1px solid rgba(8,128,82, 0.3);
 }
 
 .status-waitlisted {
@@ -1454,7 +1454,7 @@ footer.footer-dypiu {
   text-decoration: none;
   font-size: 17px;
   font-weight: 500;
-  font-family: Inter, 'DM Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 
@@ -1469,7 +1469,7 @@ footer.footer-dypiu {
   text-align: center;
   color: rgba(255, 255, 255, 0.9);
   font-size: 15px;
-  font-family: Inter, 'DM Sans', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 @media (max-width: 768px) {
@@ -1541,11 +1541,11 @@ footer.footer-dypiu {
   box-shadow: none;
 }
 
-/* Teaching & Non-Teaching Positions: Consistent Deep Red (#8B1235) Block Background */
+/* Teaching & Non-Teaching Positions: Consistent Deep Red (#078052) Block Background */
 .vertical-block-item.block-teal,
 .vertical-block-item.block-blue {
-  background: #8B1235;
-  border: 1px solid #8B1235;
+  background: #078052;
+  border: 1px solid #078052;
   color: #FFFFFF !important;
   font-weight: 800;
   transition: color 0.2s ease;
@@ -1553,9 +1553,9 @@ footer.footer-dypiu {
 
 .vertical-block-item.block-teal:hover,
 .vertical-block-item.block-blue:hover {
-  background: #8B1235;
-  border-color: #8B1235;
-  color: #F2B01E !important;
+  background: #078052;
+  border-color: #078052;
+  color: #FF8A00; font-weight: 800 !important;
 }
 
 /* ==========================================================================
@@ -1563,7 +1563,7 @@ footer.footer-dypiu {
    ========================================================================== */
 .retro-vacancy-card {
   background: #ffffff;
-  border: 2px solid #8B1235;
+  border: 2px solid #078052;
   border-radius: 4px !important;
   box-shadow: none !important;
   padding: 20px 18px;
@@ -1583,8 +1583,8 @@ footer.footer-dypiu {
 
 .retro-apply-btn,
 .retro-apply-btn.btn-blue {
-  background-color: #8B1235;
-  color: #FCD34D;
+  background-color: #078052;
+  color: #FF8A00;
   border: none !important;
   border-radius: 4px !important;
   padding: 10px 16px;
@@ -1601,8 +1601,8 @@ footer.footer-dypiu {
 
 .retro-apply-btn:hover,
 .retro-apply-btn.btn-blue:hover {
-  background-color: #700e2a;
-  color: #FCD34D;
+  background-color: #153D30;
+  color: #FF8A00; font-weight: 800;
   transform: none !important;
   box-shadow: none !important;
 }
@@ -1610,8 +1610,8 @@ footer.footer-dypiu {
 /* General School Application Clean Button */
 .general-apply-btn,
 .general-apply-btn.btn-blue {
-  background-color: #8B1235;
-  color: #FCD34D;
+  background-color: #078052;
+  color: #FF8A00;
   border: none;
   border-radius: 6px;
   padding: 10px 24px;
@@ -1622,7 +1622,7 @@ footer.footer-dypiu {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 2px 6px rgba(139, 18, 53, 0.2);
+  box-shadow: 0 2px 6px rgba(8,128,82, 0.2);
   transition: all 0.2s ease;
   text-decoration: none;
   white-space: nowrap;
@@ -1630,10 +1630,10 @@ footer.footer-dypiu {
 
 .general-apply-btn:hover,
 .general-apply-btn.btn-blue:hover {
-  background-color: #700e2a;
-  color: #FCD34D;
+  background-color: #153D30;
+  color: #FF8A00; font-weight: 800;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(139, 18, 53, 0.3);
+  box-shadow: 0 4px 12px rgba(8,128,82, 0.3);
 }
 
 
@@ -2003,7 +2003,7 @@ footer.footer-dypiu {
 
 .kpi-card.kpi-blue::before { background: #0f2b5c; }
 .kpi-card.kpi-teal::before { background: #0891b2; }
-.kpi-card.kpi-green::before { background: #721b28; }
+.kpi-card.kpi-green::before { background: #078052; }
 .kpi-card.kpi-orange::before { background: #ea580c; }
 
 .kpi-card-header {
@@ -2228,8 +2228,8 @@ footer.footer-dypiu {
 }
 
 .badge-outline-teal {
-  color: #721b28;
-  border: 1.5px solid #721b28;
+  color: #078052;
+  border: 1.5px solid #078052;
 }
 
 .badge-outline-orange {
@@ -2239,7 +2239,7 @@ footer.footer-dypiu {
 
 /* High-Contrast Playfair Display Serif Heading */
 .centered-card-serif-heading {
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 2.1rem;
   font-weight: 800;
   color: #1e1b4b; /* Deep Rich Indigo */
@@ -2250,7 +2250,7 @@ footer.footer-dypiu {
 
 /* Cool Slate Blue Sans-Serif Subtext */
 .centered-card-slate-subtext {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 0.98rem;
   font-weight: 500;
   color: #334155; /* Cool Slate Blue */
@@ -2730,16 +2730,26 @@ footer.footer-dypiu {
    ========================================================================== */
 
 :root {
-  --maroon: #721b28;
-  --maroon-dark: #54121d;
-  --gold: #d9a43c;
+  --brand-green: #08A064;
+  --brand-green-dark: #078052;
+  --brand-forest: #153D30;
+  --brand-blue: #0593D9;
+  --brand-link: #057CB8;
+  --brand-orange: #E78619;
+  --brand-ink: #263238;
+  --brand-soft: #F5F8F6;
+  --brand-soft-green: #E5EEE9;
+  --brand-line: #E2EAE5;
+  --maroon: #078052;
+  --maroon-dark: #153D30;
+  --gold: #E78619;
   --gold-light: #fdf6e7;
   --black: #111111;
   --grey: #6b6b6b;
   --line: #e5e5e5;
 }
 
-body, .form-page { font-family: 'Inter', system-ui, sans-serif; color: var(--black); background: #f7f7f7; }
+body, .form-page { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--black); background: #f7f7f7; }
 
 /* ---- Header bar (White box, Red letters) ---- */
 .app-header {
@@ -2753,10 +2763,10 @@ body, .form-page { font-family: 'Inter', system-ui, sans-serif; color: var(--bla
   border: 1px solid #111111 !important;
   margin-bottom: 24px !important;
 }
-.app-header h1 { font-family: 'Playfair Display', Georgia, serif !important; font-size: 28px !important; margin: 0 !important; letter-spacing: 1px !important; text-transform: uppercase !important; color: #721b28 !important; font-weight: 800 !important; }
+.app-header h1 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important; font-size: 28px !important; margin: 0 !important; letter-spacing: 1px !important; text-transform: uppercase !important; color: #078052 !important; font-weight: 800 !important; }
 .app-header p  { margin: 4px 0 0 !important; font-size: 14px !important; color: #475569 !important; font-weight: 600 !important; }
 .app-dept span   { font-size: 13px !important; color: #475569 !important; text-transform: uppercase !important; letter-spacing: 1px !important; font-weight: 600 !important; }
-.app-dept strong { display: block !important; color: #721b28 !important; font-size: 16px !important; font-weight: 800 !important; }
+.app-dept strong { display: block !important; color: #078052 !important; font-size: 16px !important; font-weight: 800 !important; }
 
 /* ---- Cards ---- */
 .card, .form-card, .step-card, .stepper-card, fieldset {
@@ -2785,7 +2795,7 @@ body, .form-page { font-family: 'Inter', system-ui, sans-serif; color: var(--bla
 .step-heading,
 .app-step-title {
   color: var(--maroon) !important;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 700;
   border-bottom: 2px solid var(--maroon) !important;
   padding-bottom: 10px;
@@ -2801,8 +2811,8 @@ input[type="date"], input[type="file"], select, textarea {
   font-size: 15px; color: var(--black); background: #fff; outline: none; transition: .2s;
 }
 input:focus, select:focus, textarea:focus {
-  border-color: var(--maroon) !important;
-  box-shadow: 0 0 0 3px rgba(114,27,40,.15) !important;
+  border-color: var(--brand-blue) !important;
+  box-shadow: 0 0 0 3px rgba(5,147,217,.2) !important;
 }
 input::placeholder, textarea::placeholder { color: #9a9a9a; }
 
@@ -2817,10 +2827,10 @@ button, .btn, input[type="submit"], input[type="button"] {
 }
 /* Primary: Next / Submit */
 .btn-primary, .btn-next, .btn-submit, button[type="submit"], input[type="submit"], .app-btn-next {
-  background: var(--maroon) !important; color: #fff !important; border-color: var(--maroon) !important;
+  background: var(--brand-green) !important; color: #fff !important; border-color: var(--brand-green) !important;
 }
 .btn-primary:hover, .btn-next:hover, .btn-submit:hover, button[type="submit"]:hover, .app-btn-next:hover {
-  background: var(--maroon-dark) !important; border-color: var(--maroon-dark) !important;
+  background: var(--brand-green-dark) !important; border-color: var(--brand-green-dark) !important;
 }
 /* Secondary: Back / Previous */
 .btn-secondary, .btn-back, .btn-prev, .app-btn-prev {
@@ -2837,14 +2847,14 @@ button, .btn, input[type="submit"], input[type="button"] {
 
 /* ---- Tables (education / experience rows) ---- */
 table { width: 100%; border-collapse: collapse; }
-th { background: var(--maroon) !important; color: #fff !important; font-weight: 600; padding: 12px; text-align: left; }
+th { background: var(--brand-forest) !important; color: #fff !important; font-weight: 600; padding: 12px; text-align: left; }
 td { padding: 10px; border-bottom: 1px solid var(--line); }
 tr:nth-child(even) td { background: #fbf9f6; }
 
 /* ---- Messages / badges ---- */
 .badge, .tag { background: var(--gold-light); color: #8a6516; border: 1px solid var(--gold); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
-.error, .invalid-feedback, .text-danger { color: var(--maroon) !important; }
-input.error, .is-invalid { border-color: var(--maroon) !important; }
+.error, .invalid-feedback, .text-danger { color: #b42318 !important; }
+input.error, .is-invalid { border-color: #b42318 !important; }
 .success, .text-success { color: #8a6516 !important; }
 .alert, .info-box { background: var(--gold-light); border-left: 4px solid var(--gold); color: var(--black); padding: 12px 16px; border-radius: 6px; }
 
@@ -2853,8 +2863,8 @@ input.error, .is-invalid { border-color: var(--maroon) !important; }
 .progress-bar, .progress > div { background: var(--gold); border-radius: 10px; }
 
 /* ---- Links ---- */
-a { color: var(--maroon); }
-a:hover { color: var(--gold); }
+a { color: var(--brand-link); }
+a:hover { color: var(--brand-green-dark); }
 
 /* ---- Kill any leftover blue / green / teal ---- */
 .text-blue, .text-primary, .text-info, .text-teal, .text-green { color: var(--maroon) !important; }
@@ -2866,7 +2876,7 @@ a:hover { color: var(--gold); }
 .hover\:bg-blue-700:hover, .hover\:bg-blue-600:hover { background-color: var(--maroon-dark) !important; }
 .text-blue-600, .text-blue-700, .text-blue-900, .text-indigo-600, .text-green-600, .text-emerald-600, .text-teal-600 { color: var(--maroon) !important; }
 .border-blue-500, .border-blue-600, .focus\:border-blue-500:focus { border-color: var(--maroon) !important; }
-.ring-blue-500, .focus\:ring-blue-500:focus { --tw-ring-color: rgba(114,27,40,.35) !important; }
+.ring-blue-500, .focus\:ring-blue-500:focus { --tw-ring-color: rgba(8,128,82,.35) !important; }
 
 /* ==========================================================================
    FINAL OVERRIDE — strip underlines from Careers & Open Positions headings
@@ -2910,7 +2920,7 @@ a:hover { color: var(--gold); }
   padding: 14px 16px !important;
   text-align: left !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
 }
 
 .admin-layout-container td {
@@ -2988,3 +2998,6 @@ a:hover { color: var(--gold); }
   border: 1.5px solid #ffffff;
 }
 
+
+/* One typeface everywhere, including form controls. */
+button, input, select, textarea, optgroup { font-family: inherit; }

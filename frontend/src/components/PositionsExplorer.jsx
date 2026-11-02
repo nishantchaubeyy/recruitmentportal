@@ -325,7 +325,7 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
           border-radius: 14px;
           box-shadow: 0 6px 24px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
           padding: 40px 40px 44px;
-          font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           width: 100%;
           box-sizing: border-box;
         }
@@ -336,7 +336,7 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
         }
 
         .pos-title {
-          font-family: 'Playfair Display', Georgia, serif;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
           color: #000000;
           font-size: 44px;
           font-weight: 800;
@@ -371,7 +371,7 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
         .pos-item {
           width: 100%;
           text-align: left;
-          background: #7a1a2f;
+          background: #078052;
           color: #ffffff;
           border: none;
           border-radius: 6px;
@@ -390,11 +390,11 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
 
         .pos-item:hover {
           color: #ffffff;
-          background: #54121d;
+          background: #153D30;
         }
 
         .pos-item.active {
-          background: #54121d;
+          background: #153D30;
           color: #ffffff;
           box-shadow: none;
         }
@@ -439,8 +439,8 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
         }
 
         .pos-panel h3 {
-          font-family: 'Playfair Display', Georgia, serif;
-          color: #721b28;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          color: #078052;
           font-size: 28px;
           font-weight: 800;
           margin: 0 0 12px 0;
@@ -484,9 +484,9 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
 
         .pos-panel .badge {
           display: inline-block;
-          background: #fef2f2;
-          color: #721b28;
-          border: 1px solid #fca5a5;
+          background: #E5EEE9;
+          color: #078052;
+          border: 1px solid #cfe6da;
           font-size: 12px;
           font-weight: 700;
           padding: 5px 12px;
@@ -496,9 +496,9 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
         .pos-apply {
           display: inline-block;
           margin-top: 28px;
-          background: #721b28;
+          background: #078052;
           color: #ffffff;
-          border: 2px solid #721b28;
+          border: 2px solid #078052;
           padding: 14px 32px;
           border-radius: 4px;
           font-weight: 700;
@@ -512,13 +512,13 @@ function PositionsExplorer({ category = 'teaching', title, subtitle }) {
         }
 
         .pos-apply:hover {
-          background: #54121d;
+          background: #153D30;
           color: #ffffff;
-          border-color: #54121d;
+          border-color: #153D30;
         }
 
-        .pos-item { box-shadow: 0 2px 6px rgba(84, 18, 29, 0.18); }
-        .pos-item:hover { box-shadow: 0 4px 12px rgba(84, 18, 29, 0.28); }
+        .pos-item { box-shadow: 0 2px 6px rgba(21,61,48, 0.18); }
+        .pos-item:hover { box-shadow: 0 4px 12px rgba(21,61,48, 0.28); }
 
         @media (max-width: 900px) {
           .pos-section { padding: 28px 24px 32px; }

@@ -98,7 +98,7 @@ function ApplicantDocuments() {
     <div className="container" style={{ maxWidth: '980px', padding: '30px 24px' }}>
       {/* Page Title */}
       <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ color: '#8B1235', margin: 0, fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.3px', fontFamily: "'Playfair Display', Georgia, serif" }}>
+        <h2 style={{ color: '#078052', margin: 0, fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.3px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
           My Documents
         </h2>
         <p style={{ color: '#64748b', margin: '4px 0 0 0', fontSize: '0.92rem' }}>
@@ -125,10 +125,10 @@ function ApplicantDocuments() {
         </div>
       ) : requests.length === 0 ? (
         <div style={{ border: '1.5px dashed #cbd5e1', borderRadius: '14px', padding: '50px 24px', textAlign: 'center', backgroundColor: '#f8fafc' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#FDF2F8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto', color: '#8B1235' }}>
+          <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#FDF2F8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px auto', color: '#078052' }}>
             <IconFolder size={28} />
           </div>
-          <h3 style={{ margin: '0 0 6px 0', color: '#8B1235', fontSize: '1.15rem', fontWeight: 800 }}>No Documents Requested</h3>
+          <h3 style={{ margin: '0 0 6px 0', color: '#078052', fontSize: '1.15rem', fontWeight: 800 }}>No Documents Requested</h3>
           <p style={{ color: '#64748b', fontSize: '0.9rem', maxWidth: '460px', margin: '0 auto 20px auto', lineHeight: 1.5 }}>
             HR has not requested any additional original documents for your application at this stage. You will receive an email notification if documents are required.
           </p>
@@ -136,7 +136,7 @@ function ApplicantDocuments() {
             to="/applicant/dashboard"
             style={{
               display: 'inline-block',
-              backgroundColor: '#8B1235',
+              backgroundColor: '#078052',
               color: '#ffffff',
               padding: '9px 20px',
               borderRadius: '8px',
@@ -213,7 +213,7 @@ function ApplicantDocuments() {
 
                   {/* Deadline Box */}
                   <div style={{ backgroundColor: '#FDF2F8', border: '1px solid #FECDD3', padding: '10px 16px', borderRadius: '10px', textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.76rem', color: '#8B1235', fontWeight: 800, textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.76rem', color: '#078052', fontWeight: 800, textTransform: 'uppercase' }}>
                       Submission Deadline
                     </div>
                     <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#DC2626', marginTop: '2px' }}>
@@ -235,7 +235,7 @@ function ApplicantDocuments() {
                     <span>{items.length ? Math.round((uploadedCount / items.length) * 100) : 0}% complete</span>
                   </div>
                   <div style={{ height: '8px', backgroundColor: '#F1F5F9', borderRadius: '4px', overflow: 'hidden' }}>
-                    <div style={{ width: `${items.length ? (uploadedCount / items.length) * 100 : 0}%`, height: '100%', backgroundColor: isVerified ? '#059669' : '#8B1235', transition: 'width 0.3s ease' }} />
+                    <div style={{ width: `${items.length ? (uploadedCount / items.length) * 100 : 0}%`, height: '100%', backgroundColor: isVerified ? '#059669' : '#078052', transition: 'width 0.3s ease' }} />
                   </div>
                 </div>
 
@@ -324,8 +324,8 @@ function ApplicantDocuments() {
                           {canUpload && (
                             <label
                               style={{
-                                backgroundColor: isItemRejected ? '#DC2626' : '#8B1235',
-                                color: '#FFE600',
+                                backgroundColor: isItemRejected ? '#DC2626' : '#078052',
+                                color: '#FF8A00',
                                 border: 'none',
                                 padding: '9px 18px',
                                 borderRadius: '8px',
@@ -335,11 +335,11 @@ function ApplicantDocuments() {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                boxShadow: '0 2px 6px rgba(139, 18, 53, 0.3)',
+                                boxShadow: '0 2px 6px rgba(8,128,82, 0.3)',
                                 transition: 'all 0.2s'
                               }}
                             >
-                              <span style={{ color: '#FFE600', fontWeight: 800, letterSpacing: '0.02em' }}>
+                              <span style={{ color: '#FF8A00', fontWeight: 800, letterSpacing: '0.02em' }}>
                                 {isItemUploading ? 'Uploading...' : isItemRejected ? 'Re-upload ⟳' : 'Upload File ↑'}
                               </span>
                               <input
@@ -381,7 +381,7 @@ function ApplicantDocuments() {
                       onClick={() => handleSubmitAll(req.id)}
                       disabled={!allMandatoryUploaded || isSubmitted}
                       style={{
-                        backgroundColor: allMandatoryUploaded && !isSubmitted ? '#8B1235' : '#CBD5E1',
+                        backgroundColor: allMandatoryUploaded && !isSubmitted ? '#078052' : '#CBD5E1',
                         color: '#ffffff',
                         border: 'none',
                         padding: '12px 28px',
@@ -389,7 +389,7 @@ function ApplicantDocuments() {
                         fontWeight: 800,
                         fontSize: '0.88rem',
                         cursor: allMandatoryUploaded && !isSubmitted ? 'pointer' : 'not-allowed',
-                        boxShadow: allMandatoryUploaded && !isSubmitted ? '0 4px 12px rgba(139, 18, 53, 0.25)' : 'none'
+                        boxShadow: allMandatoryUploaded && !isSubmitted ? '0 4px 12px rgba(8,128,82, 0.25)' : 'none'
                       }}
                     >
                       {isSubmitted ? 'Submitted for HR Verification ✓' : 'Submit All Documents for Verification →'}

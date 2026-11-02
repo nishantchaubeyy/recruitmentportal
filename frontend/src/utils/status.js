@@ -155,7 +155,7 @@ export function statusBadgeStyle(status) {
   switch (status) {
     case APPLICATION_STATUS.SELECTED:
     case 'Selected':
-      return { bg: '#FDF2F4', text: '#721B28', border: '#F8D7DA' };
+      return { bg: '#eef6f1', text: '#078052', border: '#cfe6da' };
     case APPLICATION_STATUS.SHORTLISTED:
     case 'Shortlisted':
       return { bg: '#FAF5FF', text: '#581C87', border: '#E9D5FF' };

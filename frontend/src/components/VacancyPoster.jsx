@@ -93,15 +93,15 @@ const VacancyPoster = ({ job, school, showApplyButton = false, style = {} }) => 
               navigate('/apply');
             }}
             style={{
-              backgroundColor: '#8B1235',
-              color: '#FCD34D',
+              backgroundColor: '#078052',
+              color: '#FF8A00',
               border: 'none',
               padding: '12px 32px',
               borderRadius: '8px',
               fontWeight: 800,
               fontSize: '0.95rem',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(139, 18, 53, 0.25)',
+              boxShadow: '0 4px 14px rgba(8,128,82, 0.25)',
               transition: 'all 0.2s ease'
             }}
           >
@@ -138,7 +138,7 @@ const VacancyPoster = ({ job, school, showApplyButton = false, style = {} }) => 
               flexDirection: 'column',
               alignItems: 'center',
               background: '#ffffff',
-              border: '2px solid #8B1235',
+              border: '2px solid #078052',
               borderRadius: '12px',
               overflow: 'hidden',
               boxShadow: '0 25px 60px rgba(0,0,0,0.4)',
@@ -156,7 +156,7 @@ const VacancyPoster = ({ job, school, showApplyButton = false, style = {} }) => 
               boxSizing: 'border-box',
               gap: '16px'
             }}>
-              <span style={{ fontWeight: 700, fontSize: '1rem', color: '#8B1235', fontFamily: 'Playfair Display, serif' }}>
+              <span style={{ fontWeight: 700, fontSize: '1rem', color: '#078052', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 Official Recruitment Advertisement
               </span>
               <button

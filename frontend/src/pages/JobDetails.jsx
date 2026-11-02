@@ -29,7 +29,7 @@ function JobDetails() {
   if (loading) {
     return (
       <div style={{ backgroundColor: '#f4f4f2', minHeight: '80vh', padding: '60px 20px', textAlign: 'center' }}>
-        <p style={{ fontWeight: 600, color: '#171717', fontFamily: 'Inter, sans-serif' }}>Loading vacancy specification...</p>
+        <p style={{ fontWeight: 600, color: '#171717', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Loading vacancy specification...</p>
       </div>
     );
   }
@@ -51,23 +51,23 @@ function JobDetails() {
   const isClosed = !job.isApplicationOpen;
 
   return (
-    <div className="page-watermark-wrapper" style={{ backgroundColor: '#f4f4f2', minHeight: '100vh', padding: '36px 16px 80px', fontFamily: "'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif", color: '#171717' }}>
+    <div className="page-watermark-wrapper" style={{ backgroundColor: '#f4f4f2', minHeight: '100vh', padding: '36px 16px 80px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: '#171717' }}>
       <div style={{ position: 'relative', zIndex: 1 }}>
       
       {/* Top Back Action Bar */}
       <div style={{ maxWidth: '960px', margin: '0 auto 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <button
           onClick={() => navigate(-1)}
-          style={{ background: 'none', border: 'none', color: '#8B1235', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          style={{ background: 'none', border: 'none', color: '#078052', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
           &larr; Back
         </button>
         <button
           onClick={() => window.print()}
           style={{
-            backgroundColor: '#8B1235',
-            border: '1.5px solid #8B1235',
-            color: '#FCD34D',
+            backgroundColor: '#078052',
+            border: '1.5px solid #078052',
+            color: '#FF8A00',
             padding: '6px 14px',
             borderRadius: '4px',
             fontSize: '0.82rem',
@@ -85,33 +85,33 @@ function JobDetails() {
           maxWidth: '960px',
           margin: '0 auto',
           backgroundColor: '#ffffff',
-          border: '2px solid #8B1235',
+          border: '2px solid #078052',
           borderRadius: '4px',
-          boxShadow: '0 4px 24px rgba(139, 18, 53, 0.08)',
+          boxShadow: '0 4px 24px rgba(8,128,82, 0.08)',
           padding: 'clamp(28px, 5vw, 56px)',
           boxSizing: 'border-box'
         }}
       >
 
         {/* ─── DOCUMENT INSTITUTIONAL HEADER ─── */}
-        <header style={{ borderBottom: '2px solid #8B1235', paddingBottom: '24px', marginBottom: '32px' }}>
+        <header style={{ borderBottom: '2px solid #078052', paddingBottom: '24px', marginBottom: '32px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
             
             <div>
-              <div style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '1.8px', textTransform: 'uppercase', color: '#8B1235', marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '1.8px', textTransform: 'uppercase', color: '#078052', marginBottom: '6px' }}>
                 D Y PATIL INTERNATIONAL UNIVERSITY &bull; PUNE
               </div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', color: '#8B1235', marginBottom: '14px' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '1px', textTransform: 'uppercase', color: '#078052', marginBottom: '14px' }}>
                 OFFICIAL RECRUITMENT SPECIFICATION DOSSIER
               </div>
 
               {/* Dominant Serif Position Heading */}
               <h1 
                 style={{
-                  fontFamily: "'Playfair Display', 'Cormorant Garamond', 'Times New Roman', Georgia, serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: 'clamp(2rem, 4vw, 2.6rem)',
                   fontWeight: 800,
-                  color: '#8B1235',
+                  color: '#078052',
                   margin: '0 0 6px 0',
                   lineHeight: 1.15,
                   letterSpacing: '-0.3px'
@@ -167,7 +167,7 @@ function JobDetails() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>01</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Job Description & Scope
             </h2>
           </div>
@@ -181,7 +181,7 @@ function JobDetails() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>02</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Qualifications & Experience
             </h2>
           </div>
@@ -206,7 +206,7 @@ function JobDetails() {
         <section style={{ marginBottom: '38px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>03</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Skills & Compensation
             </h2>
           </div>
@@ -231,7 +231,7 @@ function JobDetails() {
         <section style={{ marginBottom: '42px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', borderBottom: '1px solid #171717', paddingBottom: '6px', marginBottom: '18px' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#475569' }}>04</span>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+            <h2 style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#171717', letterSpacing: '0.3px', textTransform: 'uppercase' }}>
               Eligibility Criteria & Required Documents
             </h2>
           </div>
@@ -253,7 +253,7 @@ function JobDetails() {
         </section>
 
         {/* ─── 05 FORMAL SUBMISSION ACTION ─── */}
-        <section style={{ border: '2px solid #8B1235', backgroundColor: '#fffdfa', padding: '24px', borderRadius: '4px' }}>
+        <section style={{ border: '2px solid #078052', backgroundColor: '#fffdfa', padding: '24px', borderRadius: '4px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
             <div>
               <div style={{ fontWeight: 800, color: '#B45309', fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -270,8 +270,8 @@ function JobDetails() {
               <button
                 onClick={() => navigate(`/apply?jobId=${job.id}`)}
                 style={{
-                  backgroundColor: isClosed ? '#334155' : '#8B1235',
-                  color: '#FCD34D',
+                  backgroundColor: isClosed ? '#334155' : '#078052',
+                  color: '#FF8A00',
                   border: 'none',
                   padding: '12px 28px',
                   borderRadius: '4px',

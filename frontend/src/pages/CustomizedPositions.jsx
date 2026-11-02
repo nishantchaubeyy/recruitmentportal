@@ -48,7 +48,7 @@ function CustomizedPositions() {
   });
 
   return (
-    <div className="page-watermark-wrapper" style={{ minHeight: '85vh', backgroundColor: '#F8FAFC', padding: '36px 20px 80px', fontFamily: "'Plus Jakarta Sans', Inter, -apple-system, sans-serif" }}>
+    <div className="page-watermark-wrapper" style={{ minHeight: '85vh', backgroundColor: '#F8FAFC', padding: '36px 20px 80px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <div className="container" style={{ maxWidth: '1180px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
         
         {/* TOP BACK BUTTON */}
@@ -58,7 +58,7 @@ function CustomizedPositions() {
             style={{
               background: 'none',
               border: 'none',
-              color: '#721B28',
+              color: '#078052',
               fontSize: '0.92rem',
               fontWeight: 700,
               cursor: 'pointer',
@@ -74,19 +74,19 @@ function CustomizedPositions() {
 
         {/* HERO BANNER */}
         <div style={{
-          background: 'linear-gradient(135deg, #721B28 0%, #4A1019 100%)',
+          background: 'linear-gradient(135deg, #078052 0%, #4A1019 100%)',
           borderRadius: '14px',
           padding: 'clamp(28px, 4vw, 44px)',
           color: '#FFFFFF',
           marginBottom: '32px',
-          boxShadow: '0 8px 24px rgba(114, 27, 40, 0.15)',
-          borderBottom: '4px solid #D4AF37'
+          boxShadow: '0 8px 24px rgba(8,128,82, 0.15)',
+          borderBottom: '4px solid #E78619'
         }}>
-          <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#FCD34D', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '8px' }}>
+          <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#FF8A00', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '8px' }}>
             D Y PATIL INTERNATIONAL UNIVERSITY &bull; AKURDI, PUNE
           </div>
           <h1 style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             fontSize: 'clamp(1.8rem, 3.5vw, 2.5rem)',
             fontWeight: 800,
             margin: '0 0 10px 0',
@@ -164,7 +164,7 @@ function CustomizedPositions() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#721B28',
+                color: '#078052',
                 fontSize: '0.84rem',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -198,7 +198,7 @@ function CustomizedPositions() {
               <Link
                 to="/teaching"
                 style={{
-                  backgroundColor: '#721B28',
+                  backgroundColor: '#078052',
                   color: '#FFFFFF',
                   padding: '9px 18px',
                   borderRadius: '6px',
@@ -252,7 +252,7 @@ function CustomizedPositions() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <span style={{
                         backgroundColor: '#FEF2F2',
-                        color: '#721B28',
+                        color: '#078052',
                         padding: '4px 12px',
                         borderRadius: '12px',
                         fontSize: '0.74rem',
@@ -317,7 +317,7 @@ function CustomizedPositions() {
                   {/* BOTTOM FOOTER WITH DEADLINE & ACTIONS */}
                   <div style={{ borderTop: '1px solid #F1F5F9', paddingTop: '14px', marginTop: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#64748B', marginBottom: '14px' }}>
-                      <IconCalendar size={13} color="#721B28" />
+                      <IconCalendar size={13} color="#078052" />
                       <span>
                         Deadline: <strong style={{ color: '#0F172A' }}>{deadlineDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
                       </span>
@@ -328,7 +328,7 @@ function CustomizedPositions() {
                         to={`/apply/${job.id}`}
                         style={{
                           flex: 1,
-                          backgroundColor: '#721B28',
+                          backgroundColor: '#078052',
                           color: '#FFFFFF',
                           padding: '9px 14px',
                           borderRadius: '6px',

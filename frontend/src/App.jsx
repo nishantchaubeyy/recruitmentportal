@@ -72,7 +72,7 @@ class ErrorBoundary extends React.Component {
           </p>
           <button
             onClick={() => { this.setState({ hasError: false }); window.location.reload(); }}
-            style={{ backgroundColor: '#721b28', color: '#ffffff', border: 'none', padding: '10px 22px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}
+            style={{ backgroundColor: '#078052', color: '#ffffff', border: 'none', padding: '10px 22px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem' }}
           >
             Reload Dashboard
           </button>

@@ -51,12 +51,12 @@ function Login() {
 
   return (
     <div className="container">
-      <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '2px solid #8B1235', borderRadius: '8px', backgroundColor: '#ffffff', boxShadow: '0 4px 20px rgba(139, 18, 53, 0.08)' }}>
-        <h2 style={{ border: 'none', margin: '0 0 20px 0', padding: 0, textAlign: 'center', color: '#8B1235', fontWeight: 800 }}>Applicant Login</h2>
+      <div style={{ maxWidth: '400px', margin: '60px auto', padding: '30px', border: '2px solid #078052', borderRadius: '8px', backgroundColor: '#ffffff', boxShadow: '0 4px 20px rgba(8,128,82, 0.08)' }}>
+        <h2 style={{ border: 'none', margin: '0 0 20px 0', padding: 0, textAlign: 'center', color: '#078052', fontWeight: 800 }}>Applicant Login</h2>
         
         {/* Show message when redirected from a protected route */}
         {location.state?.message && (
-          <div style={{ padding: '10px', backgroundColor: '#fef3c7', border: '1px solid #fcd34d', color: '#92400e', marginBottom: '15px', fontSize: '0.85rem', borderRadius: '4px', fontWeight: 600 }}>
+          <div style={{ padding: '10px', backgroundColor: '#fef3c7', border: '1px solid #E78619', color: '#92400e', marginBottom: '15px', fontSize: '0.85rem', borderRadius: '4px', fontWeight: 600 }}>
             ℹ {location.state.message}
           </div>
         )}
@@ -70,7 +70,7 @@ function Login() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="email" style={{ color: '#8B1235', fontWeight: 700 }}>Email Address <span className="required">*</span></label>
+            <label htmlFor="email" style={{ color: '#078052', fontWeight: 700 }}>Email Address <span className="required">*</span></label>
             <input 
               type="email" 
               id="email" 
@@ -82,7 +82,7 @@ function Login() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password" style={{ color: '#8B1235', fontWeight: 700 }}>Password <span className="required">*</span></label>
+            <label htmlFor="password" style={{ color: '#078052', fontWeight: 700 }}>Password <span className="required">*</span></label>
             <input 
               type="password" 
               id="password" 
@@ -95,7 +95,7 @@ function Login() {
 
           <button 
             type="submit" 
-            style={{ width: '100%', padding: '12px', fontSize: '0.92rem', marginTop: '10px', backgroundColor: '#8B1235', color: '#FCD34D', border: 'none', borderRadius: '6px', fontWeight: 800, cursor: 'pointer' }}
+            style={{ width: '100%', padding: '12px', fontSize: '0.92rem', marginTop: '10px', backgroundColor: '#078052', color: '#FF8A00', border: 'none', borderRadius: '6px', fontWeight: 800, cursor: 'pointer' }}
             disabled={loading}
           >
             {loading ? 'Logging in...' : 'Login'}
@@ -103,7 +103,7 @@ function Login() {
         </form>
 
         <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.85rem' }}>
-          <Link to="/forgot-password" style={{ color: '#8B1235', fontWeight: 600 }}>Forgot your password?</Link>
+          <Link to="/forgot-password" style={{ color: '#078052', fontWeight: 600 }}>Forgot your password?</Link>
         </div>
 
         <div style={{
@@ -124,7 +124,7 @@ function Login() {
             Login credentials are automatically generated and sent to your email after submitting an application form.
           </div>
           <div style={{ marginTop: '8px' }}>
-            <Link to="/" style={{ fontWeight: 700, color: '#8B1235', textDecoration: 'none' }}>
+            <Link to="/" style={{ fontWeight: 700, color: '#078052', textDecoration: 'none' }}>
               Explore Vacancies & Apply Online →
             </Link>
           </div>
