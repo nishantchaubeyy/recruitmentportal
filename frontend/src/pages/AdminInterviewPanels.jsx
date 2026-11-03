@@ -383,7 +383,7 @@ function AdminInterviewPanels() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveMember} style={{ padding: '24px' }}>
+            <form onSubmit={handleSaveMember} style={{ padding: '24px', overflowY: 'auto', minHeight: 0 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label style={labelStyle}>Full Name *</label>
@@ -473,7 +473,7 @@ function AdminInterviewPanels() {
               </button>
             </div>
 
-            <form onSubmit={handleCreatePanel} style={{ padding: '24px' }}>
+            <form onSubmit={handleCreatePanel} style={{ padding: '24px', overflowY: 'auto', minHeight: 0 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label style={labelStyle}>Panel Name *</label>
@@ -593,7 +593,10 @@ const modalContainerStyle = {
   maxWidth: '560px',
   width: '100%',
   boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
-  overflow: 'hidden'
+  overflow: 'hidden',
+  maxHeight: 'calc(100vh - 40px)',
+  display: 'flex',
+  flexDirection: 'column'
 };
 
 const closeBtnStyle = {
