@@ -1732,10 +1732,9 @@ function ApplicationForm() {
 
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label style={{ fontWeight: 700, fontSize: '0.82rem' }}>Domain</label>
-                        <select value={exp.type} onChange={(e) => handleExpChange(idx, 'type', e.target.value)}>
+                        <select value={exp.type === 'Industry' ? 'Industry' : 'Teaching'} onChange={(e) => handleExpChange(idx, 'type', e.target.value)}>
                           <option value="Teaching">Teaching</option>
                           <option value="Industry">Industry</option>
-                          <option value="Research">Research</option>
                         </select>
                       </div>
 

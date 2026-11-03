@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 
@@ -72,12 +73,12 @@ function ForgotPassword() {
             </div>
             <div className="form-group">
               <label htmlFor="fp-new">New password</label>
-              <input id="fp-new" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+              <PasswordInput id="fp-new" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
               <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 4 }}>At least 10 characters with upper and lower case, a number and a symbol.</div>
             </div>
             <div className="form-group">
               <label htmlFor="fp-confirm">Confirm new password</label>
-              <input id="fp-confirm" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+              <PasswordInput id="fp-confirm" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
             </div>
             <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
           </form>

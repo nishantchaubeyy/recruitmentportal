@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
@@ -106,17 +107,17 @@ function AdminProfile() {
           {!user.mustChangePassword && (
             <div className="ap-field">
             <label htmlFor="pf-cur">Current password</label>
-            <input id="pf-cur" type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required />
+            <PasswordInput id="pf-cur" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required />
             </div>
           )}
           <div className="ap-field">
             <label htmlFor="pf-new">New password</label>
-            <input id="pf-new" type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required />
+            <PasswordInput id="pf-new" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required />
             <div className="ap-hint">At least 10 characters with upper and lower case, a number and a symbol.</div>
           </div>
           <div className="ap-field">
             <label htmlFor="pf-conf">Confirm new password</label>
-            <input id="pf-conf" type="password" autoComplete="new-password" value={pw.confirmPassword} onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} required />
+            <PasswordInput id="pf-conf" autoComplete="new-password" value={pw.confirmPassword} onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} required />
           </div>
           <button className="ap-btn solid" disabled={busy === 'pw'}>Change password</button>
         </form>
@@ -164,7 +165,7 @@ function AdminProfile() {
             <p className="ap-hint">To turn it off, confirm your password and a current code.</p>
             <div className="ap-field" style={{ maxWidth: 320 }}>
               <label htmlFor="off-pw">Password</label>
-              <input id="off-pw" type="password" value={off.password} onChange={(e) => setOff({ ...off, password: e.target.value })} required />
+              <PasswordInput id="off-pw" value={off.password} onChange={(e) => setOff({ ...off, password: e.target.value })} required />
             </div>
             <div className="ap-field" style={{ maxWidth: 320 }}>
               <label htmlFor="off-code">Authenticator code</label>

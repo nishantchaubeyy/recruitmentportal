@@ -63,7 +63,7 @@ function AdminSidebar({ open, onClose }) {
 
   return (
     <aside className={`admin-sidebar ap-sidebar no-print${open ? ' ap-open' : ''}`}>
-      <Link to={user?.role === 'COMMITTEE_MEMBER' ? '/committee/dashboard' : '/admin/dashboard'} className="ap-brand" onClick={onClose}>
+      <Link to="/" className="ap-brand" title="Go to the home page" onClick={onClose}>
         <img src={`${import.meta.env.BASE_URL}logo.dypiu.png`} alt="DYPIU" className="ap-brand-logo" />
         <div>
           <div className="ap-brand-name">Recruitment</div>

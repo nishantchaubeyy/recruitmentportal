@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
@@ -88,9 +89,7 @@ function Login() {
 
           <div className="form-group">
             <label htmlFor="password" style={{ color: '#078052', fontWeight: 700 }}>Password <span className="required">*</span></label>
-            <input 
-              type="password" 
-              id="password" 
+            <PasswordInput id="password" 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"

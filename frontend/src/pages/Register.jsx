@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
@@ -226,13 +227,13 @@ function Register() {
           {/* Password */}
           <div className="form-group">
             <label htmlFor="password" style={{ color: '#078052', fontWeight: 700 }}>Password <span className="required">*</span></label>
-            <input type="password" id="password" value={formData.password} onChange={handleChange} placeholder="Min 6 characters" required />
+            <PasswordInput id="password" value={formData.password} onChange={handleChange} placeholder="Min 6 characters" required />
           </div>
 
           {/* Confirm Password */}
           <div className="form-group">
             <label htmlFor="confirmPassword" style={{ color: '#078052', fontWeight: 700 }}>Confirm Password <span className="required">*</span></label>
-            <input type="password" id="confirmPassword" value={formData.confirmPassword} onChange={handleChange} placeholder="Re-enter password" required />
+            <PasswordInput id="confirmPassword" value={formData.confirmPassword} onChange={handleChange} placeholder="Re-enter password" required />
           </div>
 
           {!emailVerified && (

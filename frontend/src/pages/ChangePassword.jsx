@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import PasswordInput from '../components/PasswordInput';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
@@ -56,11 +57,11 @@ function ChangePassword() {
         <form onSubmit={submit}>
           <div className="form-group">
             <label htmlFor="newPassword" style={{ color: '#078052', fontWeight: 700 }}>New password</label>
-            <input type="password" id="newPassword" value={form.newPassword} onChange={set('newPassword')} autoComplete="new-password" required />
+            <PasswordInput id="newPassword" value={form.newPassword} onChange={set('newPassword')} autoComplete="new-password" required />
           </div>
           <div className="form-group">
             <label htmlFor="confirmPassword" style={{ color: '#078052', fontWeight: 700 }}>Confirm new password</label>
-            <input type="password" id="confirmPassword" value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" required />
+            <PasswordInput id="confirmPassword" value={form.confirmPassword} onChange={set('confirmPassword')} autoComplete="new-password" required />
           </div>
           <button
             type="submit"
