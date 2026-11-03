@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../utils/api';
+import PanelScopeFields from '../components/PanelScopeFields';
+import { emptyScope, parseScope, describeScope } from '../utils/panelScope';
 import {
   IconUsers,
   IconPlus,
@@ -24,8 +26,10 @@ function AdminInterviewPanels() {
     name: '',
     email: '',
     phone: '',
-    designation: ''
+    designation: '',
+    scope: emptyScope()
   });
+  const [vacancies, setVacancies] = useState([]);
 
   const [panelForm, setPanelForm] = useState({
     name: '',
@@ -35,6 +39,7 @@ function AdminInterviewPanels() {
 
   useEffect(() => {
     fetchPanels();
+    apiRequest('/admin/vacancies').then((v) => setVacancies(Array.isArray(v) ? v : (v?.data || []))).catch(() => {});
   }, []);
 
   async function fetchPanels(selectId = null) {
@@ -83,7 +88,7 @@ function AdminInterviewPanels() {
 
   const handleOpenAddMember = () => {
     setEditingMember(null);
-    setMemberForm({ name: '', email: '', phone: '', designation: '' });
+    setMemberForm({ name: '', email: '', phone: '', designation: '', scope: emptyScope() });
     setShowAddMemberModal(true);
   };
 
@@ -93,7 +98,8 @@ function AdminInterviewPanels() {
       name: member.name || '',
       email: member.email || '',
       phone: member.phone || '',
-      designation: member.designation || ''
+      designation: member.designation || '',
+      scope: parseScope(member.scope)
     });
     setShowAddMemberModal(true);
   };
@@ -122,7 +128,7 @@ function AdminInterviewPanels() {
       }
       setShowAddMemberModal(false);
       setEditingMember(null);
-      setMemberForm({ name: '', email: '', phone: '', designation: '' });
+      setMemberForm({ name: '', email: '', phone: '', designation: '', scope: emptyScope() });
       fetchPanels(selectedPanel.id);
       setTimeout(() => setSuccess(''), 4000);
     } catch (err) {
@@ -281,6 +287,7 @@ function AdminInterviewPanels() {
                   <tr style={{ backgroundColor: '#0f172a', color: '#FFFFFF', textAlign: 'left' }}>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Panelist Name</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Designation / Department</th>
+                    <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Can Panel</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Email</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Phone</th>
                     <th style={{ padding: '12px 14px', fontWeight: 700, fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Status</th>
@@ -295,6 +302,13 @@ function AdminInterviewPanels() {
                       </td>
                       <td style={{ padding: '12px 14px', color: '#475569' }}>
                         {member.designation || 'Faculty / Panelist'}
+                      </td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: '240px' }}>
+                          {describeScope(member.scope, vacancies).map((label) => (
+                            <span key={label} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '10px', background: '#EEF2FF', color: '#3730A3', fontWeight: 600 }}>{label}</span>
+                          ))}
+                        </div>
                       </td>
                       <td style={{ padding: '12px 14px', color: '#0F172A', fontFamily: 'monospace', fontSize: '0.84rem' }}>
                         {member.email}
@@ -417,6 +431,10 @@ function AdminInterviewPanels() {
                     />
                   </div>
                 </div>
+              </div>
+
+              <div style={{ marginTop: '18px' }}>
+                <PanelScopeFields scope={memberForm.scope} vacancies={vacancies} onChange={(scope) => setMemberForm({ ...memberForm, scope })} />
               </div>
 
               <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

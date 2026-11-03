@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { memberEligibleForJob } from '../utils/panelScope';
 import { apiRequest } from '../utils/api';
 import { fetchApplicationsByStatus } from '../utils/applicationsApi';
 
@@ -75,7 +76,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
     setSelectedPanelId(panelId);
     const chosen = panels.find(p => p.id === panelId);
     if (chosen) {
-      const activeMembers = (chosen.members || []).filter(m => m.isActive);
+      const activeMembers = (chosen.members || []).filter(m => m.isActive && memberEligibleForJob(m, currentApp?.job));
       setSelectedPanelistIds(activeMembers.map(m => m.id));
     } else {
       setSelectedPanelistIds([]);
@@ -84,6 +85,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
 
   const currentPanel = panels.find(p => p.id === selectedPanelId);
   const panelMembers = currentPanel?.members || [];
+  const eligibleFor = (m) => memberEligibleForJob(m, currentApp?.job);
 
   const handlePanelistToggle = (memberId) => {
     setSelectedPanelistIds(prev =>
@@ -95,7 +97,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
 
   const handleSelectAll = (select) => {
     if (select) {
-      const activeIds = panelMembers.filter(m => m.isActive).map(m => m.id);
+      const activeIds = panelMembers.filter(m => m.isActive && eligibleFor(m)).map(m => m.id);
       setSelectedPanelistIds(activeIds);
     } else {
       setSelectedPanelistIds([]);
@@ -860,14 +862,16 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
                   ) : (
                     panelMembers.map((member) => {
                       const isSelected = selectedPanelistIds.includes(member.id);
+                      const allowed = member.isActive && eligibleFor(member);
                       return (
                         <div
                           key={member.id}
                           className={`sim-panelist-card ${isSelected ? 'selected' : ''}`}
                           onClick={() => {
-                            if (member.isActive) handlePanelistToggle(member.id);
+                            if (allowed) handlePanelistToggle(member.id);
                           }}
-                          style={{ opacity: member.isActive ? 1 : 0.6, cursor: member.isActive ? 'pointer' : 'not-allowed' }}
+                          style={{ opacity: allowed ? 1 : 0.5, cursor: allowed ? 'pointer' : 'not-allowed' }}
+                          title={member.isActive && !allowed ? 'Not assigned to this vacancy' : undefined}
                         >
                           <div className="sim-checkbox">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -876,7 +880,7 @@ function ScheduleInterviewModal({ application, isOpen, onClose, onSuccess }) {
                           </div>
                           <div className="sim-panelist-info">
                             <div className="sim-panelist-name">{member.name}</div>
-                            <div className="sim-panelist-email">{member.email}</div>
+                            <div className="sim-panelist-email">{member.email}{member.isActive && !allowed ? ' · not assigned to this vacancy' : ''}</div>
                           </div>
                           {member.designation && (
                             <span className="sim-role-badge">{member.designation}</span>

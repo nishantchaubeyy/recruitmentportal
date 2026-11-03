@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const prisma = require('../services/prisma');
+const { ineligibleMembers, ineligibleMessage } = require('../utils/panelScope');
 const storageService = require('../services/storageService');
 const { logAuditAction } = require('../services/auditService');
 const { createZoomMeeting } = require('../services/zoomService');
@@ -271,6 +272,11 @@ async function createInterview(req, res) {
     const blocked = candidateApplications.filter((a) => !SCHEDULABLE_STATUSES.includes(a.status));
     if (blocked.length > 0) {
       return res.status(400).json({ error: schedulingBlockedMessage(blocked) });
+    }
+
+    if (Array.isArray(panelistMemberIds) && panelistMemberIds.length > 0) {
+      const barred = await ineligibleMembers(prisma, panelistMemberIds, job);
+      if (barred.length) return res.status(400).json({ error: ineligibleMessage(barred, job) });
     }
 
     // Double-booking check (panelists and candidates). HR can knowingly override with force = true.
@@ -1069,6 +1075,10 @@ async function assignPanelMembers(req, res) {
     const members = await prisma.panelMember.findMany({ where: { id: { in: memberIds }, isActive: true }, select: { id: true } });
     if (members.length === 0) return res.status(400).json({ error: 'None of the selected panel members is active.' });
 
+    const ivJob = await prisma.job.findUnique({ where: { id: (await prisma.interview.findUnique({ where: { id }, select: { jobId: true } })).jobId } });
+    const barred = await ineligibleMembers(prisma, members.map((m) => m.id), ivJob);
+    if (barred.length) return res.status(400).json({ error: ineligibleMessage(barred, ivJob) });
+
     if (!req.body.force) {
       const { startOfInterview } = require('../services/interviewScheduling');
       const conflicts = await findConflicts({ start: startOfInterview(interview), durationMinutes: interview.durationMinutes, memberIds: members.map((m) => m.id), candidateIds: [], excludeInterviewId: id });
@@ -1161,6 +1171,9 @@ async function scheduleInterviewWithPanel(req, res) {
     if (selectedMembers.length === 0) {
       return res.status(400).json({ error: 'Selected panelists are invalid or inactive in this panel.' });
     }
+
+    const barred = await ineligibleMembers(prisma, selectedMembers.map((m) => m.id), application.job);
+    if (barred.length) return res.status(400).json({ error: ineligibleMessage(barred, application.job) });
 
     // Double-booking check. HR can knowingly override with force = true.
     if (!req.body.force) {

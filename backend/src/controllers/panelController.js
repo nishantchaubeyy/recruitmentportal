@@ -1,5 +1,6 @@
 const prisma = require('../services/prisma');
 const { logAuditAction } = require('../services/auditService');
+const { sanitizeScope } = require('../utils/panelScope');
 
 async function ensureDefaultPanels() {
   try {
@@ -190,7 +191,7 @@ async function updatePanel(req, res) {
  */
 async function addPanelMember(req, res) {
   const { id: panelId } = req.params;
-  const { name, email, phone, designation } = req.body;
+  const { name, email, phone, designation, scope } = req.body;
 
   if (!name || !email) {
     return res.status(400).json({ error: 'Panelist name and email are required.' });
@@ -224,6 +225,7 @@ async function addPanelMember(req, res) {
         email: cleanEmail,
         phone: phone?.trim() || null,
         designation: designation?.trim() || null,
+        scope: JSON.stringify(sanitizeScope(scope)),
         isActive: true
       }
     });
@@ -241,7 +243,7 @@ async function addPanelMember(req, res) {
  */
 async function updatePanelMember(req, res) {
   const { memberId } = req.params;
-  const { name, email, phone, designation, isActive } = req.body;
+  const { name, email, phone, designation, isActive, scope } = req.body;
 
   try {
     const data = {};
@@ -249,6 +251,7 @@ async function updatePanelMember(req, res) {
     if (email) data.email = email.trim().toLowerCase();
     if (phone !== undefined) data.phone = phone ? phone.trim() : null;
     if (designation !== undefined) data.designation = designation ? designation.trim() : null;
+    if (scope !== undefined) data.scope = JSON.stringify(sanitizeScope(scope));
     if (typeof isActive === 'boolean') data.isActive = isActive;
 
     const member = await prisma.panelMember.update({

@@ -1,0 +1,1 @@
+ALTER TABLE "PanelMember" ADD COLUMN IF NOT EXISTS "scope" TEXT;

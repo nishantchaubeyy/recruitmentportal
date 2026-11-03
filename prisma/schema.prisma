@@ -353,6 +353,7 @@ model PanelMember {
   email                String
   phone                String?
   designation          String?
+  scope                String?             // JSON {types:[], departments:[], jobIds:[]}; empty = may panel any vacancy
   isActive             Boolean             @default(true)
   panel                InterviewPanel      @relation(fields: [panelId], references: [id], onDelete: Cascade)
   createdAt            DateTime            @default(now())
