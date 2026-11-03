@@ -59,11 +59,10 @@ test('clock strings and date + time combine into the right moment', () => {
   assert.deepEqual(sched.parseClock('09:05'), { h: 9, m: 5 });
   assert.equal(sched.parseClock('noon'), null);
   const d = sched.combineDateAndTime('2026-12-05', '10:30 AM');
-  assert.equal(d.getFullYear(), 2026);
-  assert.equal(d.getMonth(), 11);
-  assert.equal(d.getDate(), 5);
-  assert.equal(d.getHours(), 10);
-  assert.equal(d.getMinutes(), 30);
+  // The clock is read as IST (+05:30) whatever zone the server runs in.
+  assert.equal(d.toISOString(), '2026-12-05T05:00:00.000Z');
+  assert.equal(sched.formatIstTime(d), '10:30 AM');
+  assert.equal(sched.combineDateAndTime('2026-12-05', '4:30 PM').toISOString(), '2026-12-05T11:00:00.000Z');
 });
 
 test('calendar invitations are valid iCalendar and escape user text', () => {
