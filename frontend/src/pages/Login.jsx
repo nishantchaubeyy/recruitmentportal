@@ -34,6 +34,11 @@ function Login() {
 
       // Return to the page the user was trying to reach (e.g. /apply or /apply?jobId=...),
       // checking URL query params (?redirect= or ?returnTo=) as well as router state.
+      if (data.user.mustChangePassword && !isStaffRole(data.user.role)) {
+        navigate('/change-password', { replace: true });
+        return;
+      }
+
       const searchParams = new URLSearchParams(location.search);
       const redirectTarget = searchParams.get('redirect') || searchParams.get('returnTo') || location.state?.from;
 

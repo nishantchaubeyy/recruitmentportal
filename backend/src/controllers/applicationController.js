@@ -471,6 +471,7 @@ async function submitApplication(req, res) {
                 password: hashedPassword,
                 role: 'APPLICANT',
                 status: 'ACTIVE',
+                mustChangePassword: true, // the emailed password is temporary
                 applicant: { create: { name: candidateName, mobile: candidateMobile || '0000000000' } }
               },
               include: { applicant: true }

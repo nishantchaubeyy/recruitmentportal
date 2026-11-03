@@ -1,4 +1,5 @@
 const prisma = require('./prisma');
+const { branded } = require('./emailLayout');
 
 /**
  * Editable e-mail wording. Templates use {{placeholders}}. The built-in text below is what is sent until HR saves
@@ -62,14 +63,10 @@ function bodyToHtml(text) {
 }
 
 /** Links become clickable after escaping. */
-const linkify = (html) => html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#721b28">$1</a>');
+const linkify = (html) => html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#078052">$1</a>');
 
 function wrap(subject, innerHtml) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#1e293b;max-width:640px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">
-  <div style="background:#721b28;color:#fff;padding:16px 22px;font-weight:bold;font-size:15px">D Y Patil International University</div>
-  <div style="padding:24px 22px;font-size:14px">${innerHtml}</div>
-  <div style="background:#f8fafc;padding:12px 22px;font-size:12px;color:#64748b">Recruitment Cell, DYPIU, Akurdi, Pune &middot; <a href="https://www.dypiu.ac.in" style="color:#721b28">www.dypiu.ac.in</a></div>
-</div>`;
+  return branded('Recruitment Cell', innerHtml);
 }
 
 async function loadOverride(key) {

@@ -43,6 +43,7 @@ import AdminProfile from './pages/AdminProfile';
 import AdminOffers from './pages/AdminOffers';
 import AdminTalentPool from './pages/AdminTalentPool';
 import AdminRubrics from './pages/AdminRubrics';
+import ChangePassword from './pages/ChangePassword';
 import AdminEmailTemplates from './pages/AdminEmailTemplates';
 import ForgotPassword from './pages/ForgotPassword';
 
@@ -90,6 +91,7 @@ function ApplicantRoute({ children }) {
   if (!user || user.role !== 'APPLICANT') {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
   return (
     <>
       <Header />
@@ -139,6 +141,12 @@ function AdminRoute({ children, allowedRoles, permission }) {
  * Public Layout Wrapper with Top Header and Footer
  */
 function PublicLayout({ children }) {
+  const { user } = useContext(AuthContext);
+  const location = useLocation();
+  // A signed-in applicant on a temporary password can only change it.
+  if (user?.role === 'APPLICANT' && user.mustChangePassword && location.pathname !== '/change-password') {
+    return <Navigate to="/change-password" replace />;
+  }
   return (
     <>
       <Header />
@@ -165,6 +173,7 @@ function App() {
           <Route path="/advertisements" element={<Navigate to="/advertisments" replace />} />
           <Route path="/jobs/:id" element={<PublicLayout><JobDetails /></PublicLayout>} />
           <Route path="/login" element={<PublicLayout><Login /></PublicLayout>} />
+          <Route path="/change-password" element={<PublicLayout><ChangePassword /></PublicLayout>} />
           <Route path="/register" element={<Navigate to="/login" state={{ message: 'Account creation occurs automatically when you submit a job application. Please log in with the credentials sent to your email.' }} replace />} />
           <Route path="/track" element={<Navigate to="/" replace />} />
           <Route path="/track-application" element={<Navigate to="/" replace />} />

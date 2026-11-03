@@ -13,7 +13,7 @@ async function buildReportEmail(name) {
   const td = 'padding:6px 10px;border-bottom:1px solid #e2e8f0;font-size:13px';
   const open = Object.entries(s.jobs).filter(([k]) => k === 'PUBLISHED').reduce((n, [, v]) => n + v, 0);
   const html = wrap(name, `
-    <h2 style="margin:0 0 4px;color:#721b28">${escapeHtml(name)}</h2>
+    <h2 style="margin:0 0 4px;color:#078052">${escapeHtml(name)}</h2>
     <p style="color:#64748b;margin:0 0 16px">${new Date().toLocaleDateString('en-IN', { dateStyle: 'full' })}</p>
     <p><b>${open}</b> vacancies open &middot; <b>${s.pendingApproval}</b> awaiting approval &middot; <b>${a.totals.applications}</b> applications &middot; <b>${a.totals.active}</b> in progress &middot; <b>${a.totals.selected}</b> selected &middot; <b>${s.upcomingInterviews}</b> interviews coming up</p>
     <h3 style="margin:18px 0 6px">Recruitment funnel</h3>

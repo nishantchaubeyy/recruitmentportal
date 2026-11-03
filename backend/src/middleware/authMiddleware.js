@@ -84,10 +84,11 @@ async function authenticate(req, res, next) {
 
     req.user = toRequestUser(user);
 
-    // Staff who must change a temporary password, or enrol in two-factor, can only use the auth endpoints until they do.
+    // Anyone who must change a temporary password (applicants included), or staff who must enrol in two-factor,
+    // can only use the auth endpoints until they do.
     const inAuthArea = (req.baseUrl || '').endsWith('/auth');
-    if (!inAuthArea && user.role !== 'APPLICANT') {
-      const mustEnrol = require('../controllers/authController').twoFactorMandatory(user);
+    if (!inAuthArea) {
+      const mustEnrol = user.role !== 'APPLICANT' && require('../controllers/authController').twoFactorMandatory(user);
       if (user.mustChangePassword || mustEnrol) {
         return res.status(403).json({
           error: user.mustChangePassword ? 'You must change your temporary password before continuing.' : 'You must set up two-factor authentication before continuing.',

@@ -4,6 +4,7 @@ const nodemailer = require('nodemailer');
 const prisma = require('./prisma');
 const { generateApplicationPdf } = require('./pdfService');
 const { recordEmail } = require('./emailLogService');
+const { EMAIL_OPEN, emailHeader, emailFooter, ensureBranded } = require('./emailLayout');
 const { escapeHtml } = require('../utils/validate');
 
 /**
@@ -190,7 +191,8 @@ async function deliverEmail({ to, subject, html, text, attachments }) {
  * `meta` = { kind, entityType, entityId } ties the attempt to what triggered it.
  */
 async function sendEmail({ to, subject, html, text, attachments, meta = {} }) {
-  const result = await deliverEmail({ to, subject, html, text, attachments });
+  // Safety net: anything not already in the shared layout gets the university header and footer.
+  const result = await deliverEmail({ to, subject, html: ensureBranded(html), text, attachments });
   await recordEmail({
     to,
     subject,
@@ -292,8 +294,9 @@ function buildPlainLetterApplicationHtml(app, options = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Application Received</title>
 </head>
-<body style="margin:0;padding:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#000000;">
-  <div style="max-width:600px;margin:0 auto;padding:24px 20px;font-size:14px;line-height:1.6;">
+<body style="margin:0;padding:16px;background:#F5F8F6;">
+  ${EMAIL_OPEN}${emailHeader('Application Received')}
+  <div style="padding:28px;font-size:14.5px;line-height:1.65;color:#263238;">
 
     <p style="margin:0 0 16px 0;">Dear ${applicantName},</p>
 
@@ -321,23 +324,23 @@ function buildPlainLetterApplicationHtml(app, options = {}) {
     <p style="margin:0 0 8px 0;">Your login details for the recruitment portal are as follows:</p>
 
     <p style="margin:0 0 4px 0;">Login email: ${recipientEmail}</p>
-    <p style="margin:0 0 16px 0;">Password: ${options.generatedPassword}</p>
+    <p style="margin:0 0 16px 0;">Temporary password: <strong style="font-family:monospace;font-size:15px;background:#E5EEE9;padding:2px 8px;border-radius:4px;">${options.generatedPassword}</strong></p>
 
     <p style="margin:0 0 16px 0;">
       You can log in here:<br />
-      <a href="${loginUrl}" style="color:#0000ee;text-decoration:underline;">${loginUrl}</a>
+      <a href="${loginUrl}" style="color:#078052;text-decoration:underline;">${loginUrl}</a>
     </p>
 
-    <p style="margin:0 0 16px 0;">Please change your password after the first login.</p>
+    <p style="margin:0 0 16px 0;">This is a <strong>temporary password</strong>. You will be asked to choose a new one the first time you sign in.</p>
     ` : `
     <p style="margin:0 0 16px 0;">
       You can log in here:<br />
-      <a href="${loginUrl}" style="color:#0000ee;text-decoration:underline;">${loginUrl}</a>
+      <a href="${loginUrl}" style="color:#078052;text-decoration:underline;">${loginUrl}</a>
     </p>
     `}
 
     <p style="margin:0 0 16px 0;">
-      For any queries, write to us at <a href="mailto:recruitment@dypiu.ac.in" style="color:#0000ee;text-decoration:underline;">recruitment@dypiu.ac.in</a>.
+      For any queries, write to us at <a href="mailto:recruitment@dypiu.ac.in" style="color:#078052;text-decoration:underline;">recruitment@dypiu.ac.in</a>.
     </p>
 
     <p style="margin:0 0 4px 0;">With regards,</p>
@@ -346,6 +349,7 @@ function buildPlainLetterApplicationHtml(app, options = {}) {
     <p style="margin:0;">Akurdi, Pune</p>
 
   </div>
+  ${emailFooter()}
 </body>
 </html>`;
 }
@@ -430,7 +434,7 @@ Password:    ${options.generatedPassword}
 You can log in here:
 ${loginUrl}
 
-Please change your password after the first login.
+This is a temporary password. You will be asked to choose a new one the first time you sign in.
 `;
     } else {
       textBody += `
@@ -505,20 +509,15 @@ async function sendApplicationStatusEmail({ to, candidateName, applicationNumber
   }
   const subject = `Application Status Update: ${label} - ${applicationNumber} | DYPIU`;
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-      <div style="background-color: #0f2b5c; padding: 15px 20px; border-radius: 6px 6px 0 0; color: #ffffff;">
-        <h2 style="margin: 0; font-size: 1.2rem;">D Y Patil International University, Pune</h2>
-        <p style="margin: 4px 0 0 0; font-size: 0.85rem; opacity: 0.9;">Recruitment Portal - Application Status</p>
-      </div>
-
+    ${EMAIL_OPEN}${emailHeader('Application Status Update')}
       <div style="padding: 20px; color: #334155; line-height: 1.6;">
         <p>Dear <strong>${escapeHtml(candidateName)}</strong>,</p>
 
         <p>Your application <strong>(${escapeHtml(applicationNumber)})</strong> for the position of <strong>${escapeHtml(position)}</strong> has been updated.</p>
 
-        <div style="background-color: #f8fafc; border-left: 4px solid #0891b2; padding: 12px 16px; margin: 20px 0; border-radius: 4px;">
+        <div style="background-color: #f8fafc; border-left: 4px solid #08A064; padding: 12px 16px; margin: 20px 0; border-radius: 4px;">
           <p style="margin: 0; font-size: 0.8rem; color: #64748b; font-weight: bold; text-transform: uppercase;">New status</p>
-          <p style="margin: 4px 0 0 0; font-size: 1.15rem; color: #0f2b5c; font-weight: bold;">${escapeHtml(label)}</p>
+          <p style="margin: 4px 0 0 0; font-size: 1.15rem; color: #153D30; font-weight: bold;">${escapeHtml(label)}</p>
           ${comment ? `<p style="margin: 10px 0 0 0; font-size: 0.9rem; color: #475569;"><strong>Remarks from the recruitment cell:</strong> ${escapeHtml(comment)}</p>` : ''}
         </div>
 
@@ -528,7 +527,7 @@ async function sendApplicationStatusEmail({ to, candidateName, applicationNumber
 
         <p style="margin-top: 30px;">Best Regards,<br /><strong>Human Resources &amp; Recruitment Cell</strong><br />D Y Patil International University, Akurdi, Pune</p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   const plain = [
@@ -550,16 +549,12 @@ async function sendApplicationStatusEmail({ to, candidateName, applicationNumber
 async function sendOTPEmail({ to, otpCode }) {
   const subject = `Your Verification Code: ${otpCode} - DYPIU Recruitment Portal`;
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
-      <div style="background-color: #721b28; padding: 18px 24px; color: #ffffff;">
-        <h2 style="margin: 0; font-size: 1.15rem; font-family: Georgia, serif;">D Y Patil International University</h2>
-        <p style="margin: 4px 0 0 0; font-size: 0.8rem; opacity: 0.9;">Staff & Faculty Recruitment Portal</p>
-      </div>
+    ${EMAIL_OPEN}${emailHeader('Email Verification')}
       <div style="padding: 24px; color: #334155; line-height: 1.6;">
         <p>Dear Applicant,</p>
         <p>Your one-time email verification code is:</p>
         <div style="text-align: center; margin: 24px 0;">
-          <span style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #721b28; background: #fff5f5; border: 1.5px dashed #721b28; padding: 12px 28px; border-radius: 8px;">
+          <span style="display: inline-block; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #078052; background: #E5EEE9; border: 1.5px dashed #078052; padding: 12px 28px; border-radius: 8px;">
             ${otpCode}
           </span>
         </div>
@@ -567,7 +562,7 @@ async function sendOTPEmail({ to, otpCode }) {
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
         <p style="margin: 0; font-size: 0.85rem; color: #64748b;">D Y Patil International University · Sector 29, Nigdi Pradhikaran, Akurdi, Pune</p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -585,11 +580,7 @@ async function sendStaffCredentialsEmail({ to, name, password, roleLabel, tag, l
   const portalUrl = loginUrl || process.env.LOGIN_URL || 'https://intranet.dypiu.ac.in/recruitment/login';
   const subject = 'Your DYPIU Recruitment Portal account';
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
-      <div style="background-color: #721b28; padding: 18px 24px; color: #ffffff;">
-        <h2 style="margin: 0; font-size: 1.15rem; font-family: Georgia, serif;">D Y Patil International University</h2>
-        <p style="margin: 4px 0 0 0; font-size: 0.8rem; opacity: 0.9;">Staff & Faculty Recruitment Portal</p>
-      </div>
+    ${EMAIL_OPEN}${emailHeader('Account Credentials')}
       <div style="padding: 24px; color: #334155; line-height: 1.6;">
         <p>Dear <strong>${escapeHtml(name)}</strong>,</p>
         <p>An account has been created for you as <strong>${escapeHtml(roleLabel)}</strong>${tag ? ` (${escapeHtml(tag)})` : ''}. Sign in with:</p>
@@ -597,10 +588,10 @@ async function sendStaffCredentialsEmail({ to, name, password, roleLabel, tag, l
           <tr><td style="padding: 4px 16px 4px 0; color: #64748b;">Email</td><td><strong>${escapeHtml(to)}</strong></td></tr>
           <tr><td style="padding: 4px 16px 4px 0; color: #64748b;">Temporary password</td><td><strong style="font-family: monospace; font-size: 1.05rem;">${escapeHtml(password)}</strong></td></tr>
         </table>
-        <p><a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#721b28;color:#fff;padding:10px 22px;border-radius:6px;text-decoration:none;font-weight:700;">Sign in</a></p>
+        <p><a href="${escapeHtml(portalUrl)}" style="display:inline-block;background:#078052;color:#fff;padding:10px 22px;border-radius:6px;text-decoration:none;font-weight:700;">Sign in</a></p>
         <p style="font-size: 0.9rem; color: #64748b;">You will be asked to choose a new password the first time you sign in. Do not share this email.</p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
   return sendEmail({
     to,
@@ -642,20 +633,7 @@ async function sendInterviewScheduledEmail({
   const timeDisplay = startTime && endTime ? `${startTime} to ${endTime} (IST)` : (startTime || 'As communicated');
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-      <!-- Header -->
-      <div style="background: linear-gradient(135deg, #721b28 0%, #4a1019 100%); padding: 26px 30px; color: #ffffff; border-bottom: 3px solid #D4AF37;">
-        <table width="100%" cellpadding="0" cellspacing="0" border="0">
-          <tr>
-            <td>
-              <h1 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; font-family: Georgia, serif;">D Y PATIL INTERNATIONAL UNIVERSITY</h1>
-              <p style="margin: 4px 0 0 0; font-size: 13px; color: #FCD34D; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Akurdi, Pune · Recruitment Cell</p>
-            </td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Main Body -->
+    ${EMAIL_OPEN}${emailHeader('Interview Invitation')}
       <div style="padding: 30px; color: #1e293b; line-height: 1.65; font-size: 15px;">
         <p style="margin-top: 0;">Dear <strong>${candidateName || 'Candidate'}</strong>,</p>
 
@@ -666,7 +644,7 @@ async function sendInterviewScheduledEmail({
         </p>
 
         <!-- Meeting Card -->
-        <div style="background: #fdfaf7; border: 1.5px solid #fed7aa; border-radius: 10px; padding: 20px; margin: 24px 0;">
+        <div style="background: #F5F8F6; border: 1.5px solid #E2EAE5; border-radius: 10px; padding: 20px; margin: 24px 0;">
           <div style="font-size: 12px; font-weight: 800; color: #9a3412; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">
             ${interviewTitle || 'Interview Session Details'}
           </div>
@@ -678,7 +656,7 @@ async function sendInterviewScheduledEmail({
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Time:</td>
-              <td style="color: #721b28; font-weight: 800;">${timeDisplay}</td>
+              <td style="color: #078052; font-weight: 800;">${timeDisplay}</td>
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Platform:</td>
@@ -720,7 +698,7 @@ async function sendInterviewScheduledEmail({
         </div>
 
         ${notes ? `
-        <div style="background-color: #f1f5f9; border-left: 4px solid #721b28; padding: 14px 18px; margin: 20px 0; border-radius: 4px;">
+        <div style="background-color: #f1f5f9; border-left: 4px solid #078052; padding: 14px 18px; margin: 20px 0; border-radius: 4px;">
           <strong style="color: #0f172a; font-size: 13px; text-transform: uppercase;">Instructions from Interview Panel:</strong>
           <p style="margin: 6px 0 0 0; color: #334155; font-size: 14px;">${notes}</p>
         </div>` : ''}
@@ -744,10 +722,10 @@ async function sendInterviewScheduledEmail({
           Warm regards,<br />
           <strong>Selection & Recruitment Board</strong><br />
           D Y Patil International University, Akurdi, Pune<br />
-          <span style="font-size: 12px; color: #64748b;">Website: <a href="https://www.dypiu.ac.in" style="color: #721b28;">www.dypiu.ac.in</a></span>
+          <span style="font-size: 12px; color: #64748b;">Website: <a href="https://www.dypiu.ac.in" style="color: #078052;">www.dypiu.ac.in</a></span>
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -780,12 +758,7 @@ async function sendInterviewCancelledEmail({
   const subject = `Interview Cancelled - D Y Patil International University | ${jobTitle || 'Faculty Position'}`;
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
-      <div style="background-color: #991b1b; padding: 22px 28px; color: #ffffff;">
-        <h2 style="margin: 0; font-size: 18px; font-weight: 800;">D Y PATIL INTERNATIONAL UNIVERSITY</h2>
-        <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.9;">Recruitment Cell · Interview Status Update</p>
-      </div>
-
+    ${EMAIL_OPEN}${emailHeader('Interview Status Update')}
       <div style="padding: 28px; color: #1e293b; line-height: 1.6; font-size: 14.5px;">
         <p>Dear <strong>${candidateName || 'Candidate'}</strong>,</p>
 
@@ -805,7 +778,7 @@ async function sendInterviewCancelledEmail({
           D Y Patil International University, Pune
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -853,20 +826,7 @@ async function sendDocumentRequestEmail({
   `).join('');
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-      <!-- Header -->
-      <div style="background: linear-gradient(135deg, #721b28 0%, #4a1019 100%); padding: 26px 30px; color: #ffffff; border-bottom: 3px solid #D4AF37;">
-        <table width="100%" cellpadding="0" cellspacing="0" border="0">
-          <tr>
-            <td>
-              <h1 style="margin: 0; font-size: 20px; font-weight: 800; font-family: Georgia, serif;">D Y PATIL INTERNATIONAL UNIVERSITY</h1>
-              <p style="margin: 4px 0 0 0; font-size: 13px; color: #FCD34D; font-weight: 600; text-transform: uppercase;">Akurdi, Pune · Human Resources Verification Desk</p>
-            </td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Content -->
+    ${EMAIL_OPEN}${emailHeader('Document Verification Desk')}
       <div style="padding: 30px; color: #1e293b; line-height: 1.65; font-size: 15px;">
         <p style="margin-top: 0;">Dear <strong>${escapeHtml(candidateName || 'Candidate')}</strong>,</p>
 
@@ -885,7 +845,7 @@ async function sendDocumentRequestEmail({
 
         <!-- Required Documents Card -->
         <div style="background-color: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 20px; margin: 20px 0;">
-          <div style="font-size: 13px; font-weight: 800; color: #721b28; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
+          <div style="font-size: 13px; font-weight: 800; color: #078052; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
             Checklist of Documents to Upload:
           </div>
           <ol style="margin: 0; padding-left: 20px; list-style-type: none; line-height: 1.7;">
@@ -908,11 +868,11 @@ async function sendDocumentRequestEmail({
 
         <!-- Login Call to Action -->
         <div style="text-align: center; margin: 26px 0;">
-          <a href="${portalUrl}" target="_blank" style="display: inline-block; background-color: #721b28; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(114, 27, 40, 0.35);">
+          <a href="${portalUrl}" target="_blank" style="display: inline-block; background-color: #078052; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(114, 27, 40, 0.35);">
             🔐 Login to Portal & Upload Documents
           </a>
           <div style="font-size: 12px; color: #64748b; margin-top: 8px;">
-            Portal link: <a href="${portalUrl}" style="color: #721b28;">${portalUrl}</a>
+            Portal link: <a href="${portalUrl}" style="color: #078052;">${portalUrl}</a>
           </div>
         </div>
 
@@ -938,7 +898,7 @@ async function sendDocumentRequestEmail({
           D Y Patil International University, Akurdi, Pune
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -968,12 +928,7 @@ async function sendDocumentVerificationUpdateEmail({
   const subject = `Document Verification ${isApproved ? 'Approved' : 'Action Required'} - D Y Patil International University | ${applicationNumber || 'Application'}`;
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
-      <div style="background-color: ${isApproved ? '#047857' : '#b91c1c'}; padding: 22px 28px; color: #ffffff;">
-        <h2 style="margin: 0; font-size: 18px; font-weight: 800;">D Y PATIL INTERNATIONAL UNIVERSITY</h2>
-        <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.9;">Document Verification Status Update</p>
-      </div>
-
+    ${EMAIL_OPEN}${emailHeader('Document Verification Update')}
       <div style="padding: 26px; color: #1e293b; line-height: 1.6; font-size: 14.5px;">
         <p>Dear <strong>${candidateName || 'Candidate'}</strong>,</p>
 
@@ -1011,7 +966,7 @@ async function sendDocumentVerificationUpdateEmail({
           D Y Patil International University, Pune
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -1052,18 +1007,13 @@ async function sendCandidateInterviewInvite({
   const subject = `Interview scheduled — ${position}`;
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-      <div style="background: linear-gradient(135deg, #721b28 0%, #4a1019 100%); padding: 26px 30px; color: #ffffff; border-bottom: 3px solid #D4AF37;">
-        <h1 style="margin: 0; font-size: 20px; font-weight: 800; font-family: Georgia, serif;">D Y PATIL INTERNATIONAL UNIVERSITY</h1>
-        <p style="margin: 4px 0 0 0; font-size: 13px; color: #FCD34D; font-weight: 600; text-transform: uppercase;">Akurdi, Pune · Recruitment Cell</p>
-      </div>
-
+    ${EMAIL_OPEN}${emailHeader('Interview Invitation')}
       <div style="padding: 30px; color: #1e293b; line-height: 1.65; font-size: 15px;">
         <p style="margin-top: 0;">Dear <strong>${candidateName || 'Candidate'}</strong>,</p>
         <p>You have been shortlisted and scheduled for an interview for the position of <strong>${position}</strong> at D Y Patil International University, Pune.</p>
 
-        <div style="background: #fdfaf7; border: 1.5px solid #fed7aa; border-radius: 10px; padding: 20px; margin: 24px 0;">
-          <div style="font-size: 12px; font-weight: 800; color: #721b28; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">
+        <div style="background: #F5F8F6; border: 1.5px solid #E2EAE5; border-radius: 10px; padding: 20px; margin: 24px 0;">
+          <div style="font-size: 12px; font-weight: 800; color: #078052; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">
             Interview Session Details
           </div>
 
@@ -1074,7 +1024,7 @@ async function sendCandidateInterviewInvite({
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Interview Panel:</td>
-              <td style="color: #721b28; font-weight: 700;">${panelName || 'Interview Panel'}</td>
+              <td style="color: #078052; font-weight: 700;">${panelName || 'Interview Panel'}</td>
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Date & Time:</td>
@@ -1107,7 +1057,7 @@ async function sendCandidateInterviewInvite({
 
           ${zoomJoinUrl ? `
           <div style="text-align: center; margin-top: 20px;">
-            <a href="${zoomJoinUrl}" target="_blank" style="display: inline-block; background-color: #721b28; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px;">
+            <a href="${zoomJoinUrl}" target="_blank" style="display: inline-block; background-color: #078052; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px;">
               Join Meeting &rarr;
             </a>
           </div>
@@ -1115,7 +1065,7 @@ async function sendCandidateInterviewInvite({
         </div>
 
         ${notes ? `
-        <div style="background: #f8fafc; border-left: 4px solid #721b28; padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
+        <div style="background: #f8fafc; border-left: 4px solid #078052; padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
           <strong>Instructions / Notes:</strong><br />
           ${notes}
         </div>
@@ -1129,7 +1079,7 @@ async function sendCandidateInterviewInvite({
           D Y Patil International University, Pune
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
@@ -1176,18 +1126,13 @@ async function sendPanelistInterviewInvite({
   const meetingUrl = zoomStartUrl || zoomJoinUrl;
 
   const html = `
-    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.06);">
-      <div style="background: linear-gradient(135deg, #721b28 0%, #4a1019 100%); padding: 26px 30px; color: #ffffff; border-bottom: 3px solid #D4AF37;">
-        <h1 style="margin: 0; font-size: 20px; font-weight: 800; font-family: Georgia, serif;">D Y PATIL INTERNATIONAL UNIVERSITY</h1>
-        <p style="margin: 4px 0 0 0; font-size: 13px; color: #FCD34D; font-weight: 600; text-transform: uppercase;">Akurdi, Pune · Recruitment Cell</p>
-      </div>
-
+    ${EMAIL_OPEN}${emailHeader('Panel Assignment')}
       <div style="padding: 30px; color: #1e293b; line-height: 1.65; font-size: 15px;">
         <p style="margin-top: 0;">Dear <strong>${panelistName || 'Panelist'}</strong>,</p>
         <p>You have been assigned as an interview panelist for candidate <strong>${candidateName}</strong> applying for the position of <strong>${position}</strong> (${panelName || 'Interview Panel'}).</p>
 
-        <div style="background: #fdfaf7; border: 1.5px solid #fed7aa; border-radius: 10px; padding: 20px; margin: 24px 0;">
-          <div style="font-size: 12px; font-weight: 800; color: #721b28; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">
+        <div style="background: #F5F8F6; border: 1.5px solid #E2EAE5; border-radius: 10px; padding: 20px; margin: 24px 0;">
+          <div style="font-size: 12px; font-weight: 800; color: #078052; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;">
             Interview Session Details
           </div>
 
@@ -1202,7 +1147,7 @@ async function sendPanelistInterviewInvite({
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Panel:</td>
-              <td style="color: #721b28; font-weight: 700;">${panelName || 'Interview Panel'}</td>
+              <td style="color: #078052; font-weight: 700;">${panelName || 'Interview Panel'}</td>
             </tr>
             <tr style="border-bottom: 1px solid #fee2e2;">
               <td style="color: #64748b; font-weight: 600;">Date & Time:</td>
@@ -1236,7 +1181,7 @@ async function sendPanelistInterviewInvite({
 
           ${meetingUrl ? `
           <div style="text-align: center; margin-top: 20px;">
-            <a href="${meetingUrl}" target="_blank" style="display: inline-block; background-color: #721b28; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px;">
+            <a href="${meetingUrl}" target="_blank" style="display: inline-block; background-color: #078052; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px;">
               Start / Join Meeting &rarr;
             </a>
           </div>
@@ -1244,7 +1189,7 @@ async function sendPanelistInterviewInvite({
         </div>
 
         ${notes ? `
-        <div style="background: #f8fafc; border-left: 4px solid #721b28; padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
+        <div style="background: #f8fafc; border-left: 4px solid #078052; padding: 12px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
           <strong>Administrative Notes:</strong><br />
           ${notes}
         </div>
@@ -1256,7 +1201,7 @@ async function sendPanelistInterviewInvite({
           D Y Patil International University, Pune
         </p>
       </div>
-    </div>
+    ${emailFooter()}
   `;
 
   return sendEmail({
