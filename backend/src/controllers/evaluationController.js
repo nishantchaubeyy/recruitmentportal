@@ -55,9 +55,10 @@ async function submitEvaluation(req, res) {
 
   try {
     const interview = await loadInterview(interviewId);
-    // Only members of the interview panel may score it - hide existence from everyone else.
-    if (!interview || !(await isPanelistOf(req.user, interviewId))) {
-      return res.status(404).json({ error: 'Interview not found.' });
+    if (!interview) return res.status(404).json({ error: 'Interview not found.' });
+    // Only members of the interview panel may score it. Say why, so a wrong sign-in is easy to spot.
+    if (!(await isPanelistOf(req.user, interviewId))) {
+      return res.status(403).json({ error: `You are not on the panel for this interview. You are signed in as ${req.user.email}; the panel lists the e-mail HR registered for each panelist, and a deactivated or recused panelist cannot score.` });
     }
     if (interview.status === 'CANCELLED') {
       return res.status(409).json({ error: 'This interview was cancelled and cannot be evaluated.' });

@@ -21,7 +21,8 @@ const applicationForPanel = {
  */
 async function getCommitteeAssignments(req, res) {
   try {
-    const where = isAdminRole(req.user.role) ? { status: { not: 'CANCELLED' } } : interviewsOfMember(req.user.email);
+    // "My evaluations" is only the interviews this person sits on, admins included: they cannot score the others.
+    const where = interviewsOfMember(req.user.email);
 
     const interviews = await prisma.interview.findMany({
       where,
