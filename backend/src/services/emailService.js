@@ -623,6 +623,7 @@ async function sendInterviewScheduledEmail({
   attachments
 }) {
   const formattedDate = new Date(interviewDate).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -749,6 +750,7 @@ async function sendInterviewCancelledEmail({
   reason
 }) {
   const formattedDate = new Date(interviewDate).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -994,12 +996,14 @@ async function sendCandidateInterviewInvite({
   attachments
 }) {
   const formattedDate = new Date(scheduledAt).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric'
   });
   const formattedTime = new Date(scheduledAt).toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit'
   });
@@ -1112,12 +1116,14 @@ async function sendPanelistInterviewInvite({
   attachments = []
 }) {
   const formattedDate = new Date(scheduledAt).toLocaleDateString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric'
   });
   const formattedTime = new Date(scheduledAt).toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit'
   });

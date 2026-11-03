@@ -16,20 +16,27 @@ function parseClock(text) {
   return h < 24 && min < 60 ? { h, m: min } : null;
 }
 
-/** A calendar date (Date / "YYYY-MM-DD") plus a clock string -> Date. */
+const IST = 'Asia/Kolkata';
+
+/** A calendar date (Date / "YYYY-MM-DD") plus a clock string -> the instant, reading the clock as IST whatever the server's zone. */
 function combineDateAndTime(dateInput, timeText) {
   const base = new Date(dateInput);
   if (Number.isNaN(base.getTime())) return null;
   const clock = parseClock(timeText);
   if (!clock) return base;
-  const d = new Date(base);
-  // Date-only input is UTC midnight; apply the clock in the same frame the rest of the app displays it in (server local).
-  if (/^\d{4}-\d{2}-\d{2}$/.test(String(dateInput))) {
-    const [y, mo, da] = String(dateInput).split('-').map(Number);
-    return new Date(y, mo - 1, da, clock.h, clock.m, 0, 0);
-  }
-  d.setHours(clock.h, clock.m, 0, 0);
-  return d;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(String(dateInput))
+    ? String(dateInput)
+    : base.toLocaleDateString('en-CA', { timeZone: IST });
+  const hh = String(clock.h).padStart(2, '0');
+  const mm = String(clock.m).padStart(2, '0');
+  return new Date(`${day}T${hh}:${mm}:00+05:30`);
+}
+
+/** "4:30 PM" for an instant, in IST. */
+function formatIstTime(date) {
+  const parts = new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(new Date(date));
+  const get = (type) => parts.find((p) => p.type === type)?.value || '';
+  return `${get('hour')}:${get('minute')} ${get('dayPeriod').toUpperCase()}`;
 }
 
 function startOfInterview(iv) {
@@ -133,4 +140,4 @@ function icsAttachment(ics, name = 'interview.ics') {
   return { filename: name, content: Buffer.from(ics, 'utf8'), contentType: 'text/calendar; method=REQUEST; charset=utf-8' };
 }
 
-module.exports = { parseClock, combineDateAndTime, startOfInterview, endOfInterview, findConflicts, conflictMessage, buildIcs, icsAttachment };
+module.exports = { parseClock, combineDateAndTime, formatIstTime, startOfInterview, endOfInterview, findConflicts, conflictMessage, buildIcs, icsAttachment };

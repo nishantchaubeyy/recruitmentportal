@@ -472,6 +472,21 @@ function ApplicationForm() {
     return postOptions;
   }, [academicStructure, selectedFaculty, urlType, nonTeachingDivisions]);
 
+  // A vacancy stores its department as free text ("Systems & IT Infrastructure - ERP"); show the school/division it
+  // belongs to in the dropdown rather than letting an unmatched value fall back to the first option.
+  const facultyChoice = useMemo(() => {
+    const current = (selectedFaculty || '').trim();
+    const names = [...teachingSchools, ...nonTeachingDivisions];
+    const lower = current.toLowerCase();
+    const exact = names.find((n) => n.trim().toLowerCase() === lower);
+    if (exact) return { value: exact, extra: null };
+    const byPrefix = names
+      .filter((n) => lower.startsWith(n.trim().toLowerCase()))
+      .sort((a, b) => b.length - a.length)[0];
+    if (byPrefix) return { value: byPrefix, extra: null };
+    return { value: current, extra: current || null };
+  }, [selectedFaculty, teachingSchools, nonTeachingDivisions]);
+
   const handleFacultyChange = (newFaculty) => {
     setSelectedFaculty(newFaculty);
     // Dynamically reset post selection when switching faculties
@@ -1183,7 +1198,8 @@ function ApplicationForm() {
             <div className="app-form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Selected Faculty / Department</label>
-                <select value={selectedFaculty} onChange={(e) => handleFacultyChange(e.target.value)}>
+                <select value={facultyChoice.value} onChange={(e) => handleFacultyChange(e.target.value)}>
+                  {facultyChoice.extra && <option value={facultyChoice.extra}>{facultyChoice.extra}</option>}
                   <optgroup label="Academic Schools & Faculties (Teaching)">
                     {teachingSchools.map((f) => (
                       <option key={f} value={f}>{f}</option>

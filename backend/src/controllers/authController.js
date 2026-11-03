@@ -506,20 +506,28 @@ async function getMe(req, res) {
 async function changePassword(req, res) {
   const { currentPassword, newPassword } = req.body || {};
 
-  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
-    return res.status(400).json({ error: 'Current and new password are required.' });
+  if (typeof newPassword !== 'string') {
+    return res.status(400).json({ error: 'A new password is required.' });
   }
 
   const policy = passwordPolicyError(newPassword, req.user.email);
   if (policy) return res.status(400).json({ error: policy });
-  if (newPassword === currentPassword) {
-    return res.status(400).json({ error: 'New password must differ from the current password.' });
-  }
 
   try {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
-      return res.status(400).json({ error: 'Current password is incorrect.' });
+    if (!user) return res.status(404).json({ error: 'User not found.' });
+
+    if (user.mustChangePassword) {
+      // They have just signed in with the emailed temporary password, so it is not asked for a second time.
+      if (await bcrypt.compare(newPassword, user.password)) {
+        return res.status(400).json({ error: 'Choose a password different from the temporary one.' });
+      }
+    } else {
+      if (typeof currentPassword !== 'string') return res.status(400).json({ error: 'Current and new password are required.' });
+      if (newPassword === currentPassword) return res.status(400).json({ error: 'New password must differ from the current password.' });
+      if (!(await bcrypt.compare(currentPassword, user.password))) {
+        return res.status(400).json({ error: 'Current password is incorrect.' });
+      }
     }
 
     const updatedUser = await prisma.user.update({

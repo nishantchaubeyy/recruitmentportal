@@ -1,7 +1,7 @@
 import React from 'react';
 
 const labelStyle = { display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#334155', marginBottom: '4px' };
-const listStyle = { maxHeight: '120px', overflowY: 'auto', background: '#fff', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '6px 10px' };
+const listStyle = { maxHeight: '260px', overflowY: 'auto', background: '#fff', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '6px 10px' };
 const rowStyle = { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', padding: '3px 0', cursor: 'pointer', margin: 0, fontWeight: 500, color: '#0F172A' };
 const boxStyle = { width: '16px', height: '16px', margin: 0, padding: 0, flexShrink: 0, accentColor: '#7A1F2B' };
 
@@ -35,7 +35,7 @@ function PanelScopeFields({ scope, onChange, vacancies }) {
       </div>
 
       <div style={labelStyle}>Specific vacancies (optional)</div>
-      <div style={{ ...listStyle, maxHeight: '150px' }}>
+      <div style={{ ...listStyle, maxHeight: '260px' }}>
         {scoped.length === 0 ? <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>No vacancies found.</span> : scoped.map((v) => (
           <label key={v.id} style={rowStyle}>
             <input type="checkbox" style={boxStyle} checked={scope.jobIds.includes(v.id)} onChange={() => toggle('jobIds', v.id)} />

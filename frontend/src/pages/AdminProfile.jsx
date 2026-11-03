@@ -103,10 +103,12 @@ function AdminProfile() {
       <div className="ap-card" style={{ marginBottom: 16 }}>
         <h3 style={{ margin: '0 0 12px' }}>Change password</h3>
         <form onSubmit={changePassword}>
-          <div className="ap-field">
+          {!user.mustChangePassword && (
+            <div className="ap-field">
             <label htmlFor="pf-cur">Current password</label>
             <input id="pf-cur" type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required />
-          </div>
+            </div>
+          )}
           <div className="ap-field">
             <label htmlFor="pf-new">New password</label>
             <input id="pf-new" type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required />

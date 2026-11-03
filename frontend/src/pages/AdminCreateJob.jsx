@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate, useParams, Link, useSearchParams } from 'react-router-dom';
 import { apiRequest, getMediaUrl } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
@@ -124,6 +124,23 @@ function AdminCreateJob() {
       fetchExistingJob(id);
     }
   }, [id]);
+
+  // A saved custom vacancy keeps only text ("School - Department"), so rebuild the dropdown choices from it.
+  const rebuiltCustom = useRef(false);
+  useEffect(() => {
+    if (!isEditMode || formData.type !== 'CUSTOM' || rebuiltCustom.current || schools.length === 0 || !formData.department) return;
+    const text = formData.department.trim();
+    const lower = text.toLowerCase();
+    const school = schools
+      .filter((s) => lower === s.name.trim().toLowerCase() || lower.startsWith(`${s.name.trim().toLowerCase()} - `))
+      .sort((a, b) => b.name.length - a.name.length)[0];
+    // No match yet may just mean the full school list has not arrived; the effect runs again when it does.
+    if (!school) return;
+    rebuiltCustom.current = true;
+    const rest = text.slice(school.name.trim().length).replace(/^\s*-\s*/, '');
+    setFormData((prev) => ({ ...prev, schoolId: school.id, schoolName: school.name, department: rest }));
+    if (rest) setCustomDeptOther(true);
+  }, [isEditMode, formData.type, formData.department, schools]);
 
   const fetchSchools = async (type) => {
     try {

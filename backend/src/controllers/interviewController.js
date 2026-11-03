@@ -14,7 +14,7 @@ const {
 } = require('../services/emailService');
 const { isAdminRole, isPanelistOf } = require('../utils/access');
 const { notifyStaff } = require('../services/staffNotify');
-const { findConflicts, conflictMessage, combineDateAndTime, buildIcs, icsAttachment } = require('../services/interviewScheduling');
+const { findConflicts, conflictMessage, combineDateAndTime, formatIstTime, buildIcs, icsAttachment } = require('../services/interviewScheduling');
 
 /**
  * Helper to resolve candidate recipient email & display name.
@@ -815,10 +815,14 @@ async function rescheduleInterview(req, res) {
     const updatedEndTime = endTime || existing.endTime;
     const updatedZoomLink = zoomLink || existing.zoomLink;
 
+    // Keep the stored instant in step with the new clock time (read as IST), so every screen shows the same time.
+    const newInstant = combineDateAndTime(date || existing.scheduledAt || existing.date, updatedStartTime);
+
     const updated = await prisma.interview.update({
       where: { id },
       data: {
         date: updatedDate,
+        ...(newInstant ? { scheduledAt: newInstant } : {}),
         time: updatedStartTime,
         startTime: updatedStartTime,
         endTime: updatedEndTime,
@@ -1205,7 +1209,7 @@ async function scheduleInterviewWithPanel(req, res) {
 
     const effectiveJoinUrl = zoomResult.joinUrl || zoomJoinUrl || null;
     const scheduledDateObj = new Date(scheduledAt);
-    const timeStr = scheduledDateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = formatIstTime(scheduledDateObj);
 
     // 2. Persist Interview and InterviewPanelist records
     // Check if an active interview already exists for this application to avoid duplicates

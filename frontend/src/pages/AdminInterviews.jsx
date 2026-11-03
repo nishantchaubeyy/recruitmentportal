@@ -11,6 +11,23 @@ import {
   IconCheckCircle
 } from '../components/icons/AdminIcons';
 
+// The API stores times as "10:30 AM"; <input type="time"> speaks "10:30" / "14:30".
+function to24Hour(value) {
+  const m = /^(\d{1,2}):(\d{2})\s*([AP]M)?$/i.exec(String(value || '').trim());
+  if (!m) return '';
+  let h = parseInt(m[1], 10) % 12;
+  if (!m[3] && parseInt(m[1], 10) >= 12) h = parseInt(m[1], 10);
+  else if (m[3] && m[3].toUpperCase() === 'PM') h += 12;
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+}
+
+function to12Hour(value) {
+  const m = /^(\d{2}):(\d{2})$/.exec(String(value || ''));
+  if (!m) return '';
+  const h = parseInt(m[1], 10);
+  return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
 function AdminInterviews() {
   const [interviews, setInterviews] = useState([]);
   const [applications, setApplications] = useState([]);
@@ -490,6 +507,7 @@ function AdminInterviews() {
             // Prefer scheduledAt over date (date defaults to now() on creation)
             const displayDate = inv.scheduledAt ? new Date(inv.scheduledAt) : new Date(inv.date);
             const formattedDate = displayDate.toLocaleDateString('en-IN', {
+              timeZone: 'Asia/Kolkata',
               weekday: 'short',
               day: 'numeric',
               month: 'short',
@@ -838,20 +856,20 @@ function AdminInterviews() {
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>Start Time *</label>
                   <input
-                    type="text"
+                    type="time"
                     required
-                    value={rescheduleData.startTime}
-                    onChange={(e) => setRescheduleData(prev => ({ ...prev, startTime: e.target.value }))}
+                    value={to24Hour(rescheduleData.startTime)}
+                    onChange={(e) => setRescheduleData(prev => ({ ...prev, startTime: to12Hour(e.target.value) }))}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
                   />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>End Time *</label>
                   <input
-                    type="text"
+                    type="time"
                     required
-                    value={rescheduleData.endTime}
-                    onChange={(e) => setRescheduleData(prev => ({ ...prev, endTime: e.target.value }))}
+                    value={to24Hour(rescheduleData.endTime)}
+                    onChange={(e) => setRescheduleData(prev => ({ ...prev, endTime: to12Hour(e.target.value) }))}
                     style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '0.84rem' }}
                   />
                 </div>

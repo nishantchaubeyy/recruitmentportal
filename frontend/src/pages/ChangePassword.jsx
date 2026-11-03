@@ -8,7 +8,7 @@ import { homePathForRole, isStaffRole } from '../utils/status';
 function ChangePassword() {
   const { user, loading, login, logout } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [form, setForm] = useState({ newPassword: '', confirmPassword: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -30,7 +30,7 @@ function ChangePassword() {
     try {
       const res = await apiRequest('/auth/change-password', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword: form.currentPassword, newPassword: form.newPassword })
+        body: JSON.stringify({ newPassword: form.newPassword })
       });
       login(res.token, res.user);
       navigate(homePathForRole(res.user.role), { replace: true });
@@ -46,7 +46,7 @@ function ChangePassword() {
       <div style={{ maxWidth: '420px', margin: '60px auto', padding: '30px', border: '2px solid #078052', borderRadius: '8px', backgroundColor: '#ffffff', boxShadow: '0 4px 20px rgba(8,128,82, 0.08)' }}>
         <h2 style={{ border: 'none', margin: '0 0 8px 0', padding: 0, textAlign: 'center', color: '#078052', fontWeight: 800 }}>Choose a new password</h2>
         <p style={{ textAlign: 'center', fontSize: '0.88rem', color: '#64748b', margin: '0 0 20px' }}>
-          You signed in with a temporary password. Set your own password to continue.
+          You signed in with a temporary password. Choose your own password to continue.
         </p>
 
         {error && (
@@ -54,10 +54,6 @@ function ChangePassword() {
         )}
 
         <form onSubmit={submit}>
-          <div className="form-group">
-            <label htmlFor="currentPassword" style={{ color: '#078052', fontWeight: 700 }}>Temporary password</label>
-            <input type="password" id="currentPassword" value={form.currentPassword} onChange={set('currentPassword')} autoComplete="current-password" required />
-          </div>
           <div className="form-group">
             <label htmlFor="newPassword" style={{ color: '#078052', fontWeight: 700 }}>New password</label>
             <input type="password" id="newPassword" value={form.newPassword} onChange={set('newPassword')} autoComplete="new-password" required />
