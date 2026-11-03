@@ -26,18 +26,8 @@ const EMAIL_OPEN = `<div ${MARKER} style="font-family:${FONT};max-width:650px;ma
 function emailHeader(subtitle = 'Recruitment Cell') {
   return `
       <div style="height:5px;background-color:${BRAND.green};line-height:5px;font-size:0;">&nbsp;</div>
-      <div style="background-color:#ffffff;padding:16px 28px;border-bottom:1px solid ${BRAND.line};">
-        <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">
-          <tr>
-            <td width="1" style="padding-right:14px;vertical-align:middle;">
-              <img src="${logoUrl()}" alt="D Y Patil International University" height="56" style="display:block;height:56px;width:auto;border:0;" />
-            </td>
-            <td style="vertical-align:middle;">
-              <div style="font-size:16px;font-weight:800;color:${BRAND.forest};letter-spacing:0.2px;">D Y PATIL INTERNATIONAL UNIVERSITY</div>
-              <div style="font-size:12px;color:${BRAND.muted};margin-top:2px;">Akurdi, Pune &middot; Think | Thrive | Transform</div>
-            </td>
-          </tr>
-        </table>
+      <div style="background-color:#ffffff;padding:18px 28px;border-bottom:1px solid ${BRAND.line};text-align:center;">
+        <img src="${logoUrl()}" alt="D Y Patil International University" height="64" style="display:inline-block;height:64px;width:auto;border:0;margin:0 auto;" />
       </div>
       <div style="background-color:${BRAND.forest};color:#ffffff;padding:10px 28px;font-size:13px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;">${subtitle}</div>`;
 }

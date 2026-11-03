@@ -14,18 +14,22 @@ function generateOfferLetterPdf({ offer, candidateName, applicationNumber, posit
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
+    // The logo (382x149) already carries the crest and wordmark, so the text sits to its right, clear of it.
+    const logoHeight = 54;
+    const logoWidth = Math.round(logoHeight * (382 / 149));
     if (fs.existsSync(LOGO_PATH)) {
-      try { doc.image(LOGO_PATH, 60, 40, { height: 48 }); } catch { /* logo is optional */ }
+      try { doc.image(LOGO_PATH, 60, 36, { height: logoHeight }); } catch { /* logo is optional */ }
     }
-    doc.fillColor('#721b28').font('Helvetica-Bold').fontSize(15).text('D Y Patil International University', 130, 48);
-    doc.fillColor('#64748b').font('Helvetica').fontSize(9).text('Akurdi, Pune, Maharashtra  |  www.dypiu.ac.in', 130, 68);
-    doc.moveTo(60, 100).lineTo(535, 100).strokeColor('#721b28').lineWidth(1.5).stroke();
+    const textX = 60 + logoWidth + 18;
+    doc.fillColor('#153D30').font('Helvetica-Bold').fontSize(15).text('D Y Patil International University', textX, 50, { width: 535 - textX });
+    doc.fillColor('#64748b').font('Helvetica').fontSize(9).text('Akurdi, Pune, Maharashtra  |  www.dypiu.ac.in', textX, 72, { width: 535 - textX });
+    doc.moveTo(60, 104).lineTo(535, 104).strokeColor('#078052').lineWidth(1.5).stroke();
 
     doc.fillColor('#1e293b').font('Helvetica').fontSize(10);
-    doc.text(`Ref: ${applicationNumber}/OFFER`, 60, 118);
-    doc.text(`Date: ${fmt(offer.issuedAt || new Date())}`, 60, 118, { align: 'right', width: 475 });
+    doc.text(`Ref: ${applicationNumber}/OFFER`, 60, 122);
+    doc.text(`Date: ${fmt(offer.issuedAt || new Date())}`, 60, 122, { align: 'right', width: 475 });
 
-    doc.font('Helvetica-Bold').fontSize(12).text('OFFER OF APPOINTMENT', 60, 150, { align: 'center', width: 475 });
+    doc.font('Helvetica-Bold').fontSize(12).text('OFFER OF APPOINTMENT', 60, 154, { align: 'center', width: 475 });
 
     doc.font('Helvetica').fontSize(11).moveDown(1.5);
     doc.text(`Dear ${candidateName},`);
