@@ -305,10 +305,11 @@ export function ageOn(dob, today = new Date()) {
   return age;
 }
 
-export function validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, category, pwd, maritalStatus }) {
+export function validatePersonal({ postAppliedFor, title, firstName, middleName, lastName, dob, gender, category, pwd, maritalStatus }) {
   if (!postAppliedFor) return 'Please select the post you are applying for.';
   if (!title) return 'Please select your title.';
   if (!String(firstName || '').trim() || !String(lastName || '').trim()) return 'First name and last name are required.';
+  if ([firstName, middleName, lastName].some((n) => /\d/.test(String(n || '')))) return 'Names cannot contain numbers.';
   if (!dob) return 'Please enter a complete date of birth.';
   const age = ageOn(dob);
   if (age === null) return 'The date of birth is not a valid date.';
@@ -325,6 +326,7 @@ export function validateContact({ mobile, alternateMobile, pinCode, city, state 
   if (!/^[6-9]\d{9}$/.test(String(mobile || ''))) return 'Enter a valid 10-digit Indian mobile number (it starts with 6, 7, 8 or 9).';
   if (alternateMobile && !/^[6-9]\d{9}$/.test(String(alternateMobile))) return 'The alternate mobile number must be a valid 10-digit number.';
   if (!String(city || '').trim()) return 'Please enter your city.';
+  if (/\d/.test(String(city))) return 'The city cannot contain numbers.';
   if (!state) return 'Please select your state.';
   if (pinCode && !/^\d{6}$/.test(String(pinCode))) return 'The PIN code must be exactly 6 digits.';
   return null;

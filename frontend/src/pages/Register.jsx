@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import { textOnly, digitsOnly } from '../utils/inputFilters';
 import PasswordInput from '../components/PasswordInput';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -31,7 +32,8 @@ function Register() {
   const location = useLocation();
 
   const handleChange = (e) => {
-    const { id, value } = e.target;
+    const { id } = e.target;
+    const value = id === 'name' ? textOnly(e.target.value) : id === 'mobile' ? digitsOnly(e.target.value, 10) : e.target.value;
     setFormData({ ...formData, [id]: value });
     // Reset OTP verification if email changes
     if (id === 'email' && emailVerified) {

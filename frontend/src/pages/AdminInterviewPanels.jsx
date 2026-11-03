@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { textOnly, digitsOnly } from '../utils/inputFilters';
 import { apiRequest } from '../utils/api';
 import PanelScopeFields from '../components/PanelScopeFields';
 import { emptyScope, parseScope, describeScope } from '../utils/panelScope';
@@ -393,7 +394,7 @@ function AdminInterviewPanels() {
                     placeholder="e.g. Dr. Rajesh Kulkarni"
                     style={inputStyle}
                     value={memberForm.name}
-                    onChange={e => setMemberForm({ ...memberForm, name: e.target.value })}
+                    onChange={e => setMemberForm({ ...memberForm, name: textOnly(e.target.value) })}
                   />
                 </div>
 
@@ -417,7 +418,7 @@ function AdminInterviewPanels() {
                       placeholder="e.g. Professor & Dean"
                       style={inputStyle}
                       value={memberForm.designation}
-                      onChange={e => setMemberForm({ ...memberForm, designation: e.target.value })}
+                      onChange={e => setMemberForm({ ...memberForm, designation: textOnly(e.target.value) })}
                     />
                   </div>
                   <div>
@@ -427,7 +428,7 @@ function AdminInterviewPanels() {
                       placeholder="e.g. 9822011223"
                       style={inputStyle}
                       value={memberForm.phone}
-                      onChange={e => setMemberForm({ ...memberForm, phone: e.target.value })}
+                      onChange={e => setMemberForm({ ...memberForm, phone: digitsOnly(e.target.value, 10) })}
                     />
                   </div>
                 </div>

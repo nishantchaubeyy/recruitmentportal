@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PasswordInput from './PasswordInput';
 import { apiRequest } from '../utils/api';
 
 const COUNT_LABELS = [
@@ -95,7 +96,7 @@ function DeleteCandidateModal({ applicantId, onClose, onDeleted }) {
             </div>
             <div style={{ marginBottom: '16px' }}>
               <label htmlFor="del-password" style={label}>Your password *</label>
-              <input id="del-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
+              <PasswordInput id="del-password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
             </div>
 
             {error && <div role="alert" style={{ padding: '10px 14px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: '8px', fontSize: '0.86rem', fontWeight: 600, marginBottom: '14px' }}>{error}</div>}

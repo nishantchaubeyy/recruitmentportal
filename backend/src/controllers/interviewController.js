@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const prisma = require('../services/prisma');
 const { ineligibleMembers, ineligibleMessage } = require('../utils/panelScope');
+const { ensurePanelistAccounts } = require('../services/panelistAccounts');
 const storageService = require('../services/storageService');
 const { logAuditAction } = require('../services/auditService');
 const { createZoomMeeting } = require('../services/zoomService');
@@ -12,7 +13,7 @@ const {
   sendCandidateInterviewInvite,
   sendPanelistInterviewInvite
 } = require('../services/emailService');
-const { isAdminRole, isPanelistOf } = require('../utils/access');
+const { isAdminRole, isPanelistOf, isCommittee, interviewsOfMember } = require('../utils/access');
 const { notifyStaff } = require('../services/staffNotify');
 const { findConflicts, conflictMessage, combineDateAndTime, formatIstTime, buildIcs, icsAttachment } = require('../services/interviewScheduling');
 
@@ -418,6 +419,8 @@ async function createInterview(req, res) {
           where: { id: { in: panelistMemberIds } },
           include: { panel: true }
         });
+        // Panelists need a login to score: create one (and e-mail it) for anyone who has none.
+        await ensurePanelistAccounts(panelists, req.user);
 
         // Resolve candidate names for panelist email
         const candidateNames = candidateApplications.map(a => {
@@ -705,7 +708,10 @@ async function getMyInterviews(req, res) {
  */
 async function getInterviewCalendar(req, res) {
   try {
+    // HR sees every interview; a panelist only the ones they sit on; nobody else has a use for it.
+    if (!isAdminRole(req.user.role) && !isCommittee(req.user.role)) return res.status(403).json({ error: 'You do not have access to the interview calendar.' });
     const interviews = await prisma.interview.findMany({
+      where: isAdminRole(req.user.role) ? undefined : interviewsOfMember(req.user.email),
       select: {
         id: true,
         title: true,
@@ -1093,6 +1099,7 @@ async function assignPanelMembers(req, res) {
       await tx.interviewPanelist.deleteMany({ where: { interviewId: id } });
       await tx.interviewPanelist.createMany({ data: members.map((m) => ({ interviewId: id, memberId: m.id })) });
     });
+    await ensurePanelistAccounts(await prisma.panelMember.findMany({ where: { id: { in: members.map((m) => m.id) } } }), req.user);
 
     return res.json({ message: 'Interview panel updated successfully.' });
   } catch (error) {
@@ -1332,6 +1339,9 @@ async function scheduleInterviewWithPanel(req, res) {
       id: interview.id, title: `Panel: ${candidateName} - ${positionName}`, start: scheduledDateObj, durationMinutes: Number(durationMinutes) || 30,
       location: effectiveJoinUrl || 'Online', description: `${panel.name}${notes ? `\n${notes}` : ''}`, url: effectiveJoinUrl || undefined
     })));
+
+    // Panelists need a login to score: create one (and e-mail it) for anyone who has none.
+    await ensurePanelistAccounts(selectedMembers, req.user);
 
     for (const member of selectedMembers) {
       if (member.email) {

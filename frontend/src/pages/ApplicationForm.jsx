@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useRef, useMemo } from 'react';
+import { textOnly, digitsOnly, decimalOnly } from '../utils/inputFilters';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { apiRequest } from '../utils/api';
@@ -720,7 +721,7 @@ function ApplicationForm() {
   /** First problem on a step, or null. The same rules run on "Next" and again on the final submit. */
   const stepError = (step) => {
     if (step === 1) {
-      return validatePersonal({ postAppliedFor, title, firstName, lastName, dob, gender, category, pwd, maritalStatus });
+      return validatePersonal({ postAppliedFor, title, firstName, middleName, lastName, dob, gender, category, pwd, maritalStatus });
     }
     if (step === 2) {
       if (!email || !email.includes('@')) return 'A valid e-mail address is required.';
@@ -1253,17 +1254,17 @@ function ApplicationForm() {
 
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>First Name <span className="required">*</span></label>
-                <input type="text" placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                <input type="text" placeholder="First Name" value={firstName} onChange={(e) => setFirstName(textOnly(e.target.value))} required />
               </div>
 
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Middle Name</label>
-                <input type="text" placeholder="Middle Name" value={middleName} onChange={(e) => setMiddleName(e.target.value)} />
+                <input type="text" placeholder="Middle Name" value={middleName} onChange={(e) => setMiddleName(textOnly(e.target.value))} />
               </div>
 
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Last Name <span className="required">*</span></label>
-                <input type="text" placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                <input type="text" placeholder="Last Name" value={lastName} onChange={(e) => setLastName(textOnly(e.target.value))} required />
               </div>
             </div>
 
@@ -1516,7 +1517,7 @@ function ApplicationForm() {
             <div className="app-form-grid-4col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 140px', gap: '15px' }}>
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>City <span className="required">*</span></label>
-                <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} required />
+                <input type="text" placeholder="City" value={city} onChange={(e) => setCity(textOnly(e.target.value))} required />
               </div>
 
               <div className="form-group">
@@ -1529,7 +1530,7 @@ function ApplicationForm() {
 
               <div className="form-group">
                 <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Country</label>
-                <input type="text" value={country} onChange={(e) => setCountry(e.target.value)} />
+                <input type="text" value={country} onChange={(e) => setCountry(textOnly(e.target.value))} />
               </div>
 
               <div className="form-group">
@@ -1589,14 +1590,14 @@ function ApplicationForm() {
                     {chosen && !rule.nameFixed && (
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label style={{ fontSize: '11px', fontWeight: 700 }}>{rule.nameLabel}{star}</label>
-                        <input type="text" placeholder={rule.namePlaceholder} value={q.degreeName} onChange={(e) => handleQualChange(idx, 'degreeName', e.target.value)} />
+                        <input type="text" placeholder={rule.namePlaceholder} value={q.degreeName} onChange={(e) => handleQualChange(idx, 'degreeName', textOnly(e.target.value))} />
                       </div>
                     )}
 
                     {chosen && (
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label style={{ fontSize: '11px', fontWeight: 700 }}>{rule.instituteLabel}{star}</label>
-                        <input type="text" placeholder={rule.institutePlaceholder} value={q.instituteName} onChange={(e) => handleQualChange(idx, 'instituteName', e.target.value)} />
+                        <input type="text" placeholder={rule.institutePlaceholder} value={q.instituteName} onChange={(e) => handleQualChange(idx, 'instituteName', textOnly(e.target.value))} />
                       </div>
                     )}
 
@@ -1618,12 +1619,12 @@ function ApplicationForm() {
                       <>
                         <div className="form-group" style={{ marginBottom: 0 }}>
                           <label style={{ fontSize: '11px', fontWeight: 700 }}>Year of passing{star}</label>
-                          <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder="e.g. 2018" value={q.passingYear} onChange={(e) => handleQualChange(idx, 'passingYear', e.target.value)} />
+                          <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} placeholder="e.g. 2018" value={q.passingYear} onChange={(e) => handleQualChange(idx, 'passingYear', digitsOnly(e.target.value, 4))} />
                         </div>
 
                         <div className="form-group" style={{ marginBottom: 0 }}>
                           <label style={{ fontSize: '11px', fontWeight: 700 }}>{rule.resultLabel}{star}</label>
-                          <input type="text" inputMode="decimal" placeholder="e.g. 85.50" value={q.cgpa} onChange={(e) => handleQualChange(idx, 'cgpa', e.target.value)} />
+                          <input type="text" inputMode="decimal" placeholder="e.g. 85.50" value={q.cgpa} onChange={(e) => handleQualChange(idx, 'cgpa', decimalOnly(e.target.value))} />
                         </div>
                       </>
                     )}
@@ -1656,7 +1657,7 @@ function ApplicationForm() {
 
             <div className="form-group">
               <label style={{ fontWeight: 700, fontSize: '0.85rem' }}>Subject / Domain Specialization</label>
-              <input type="text" placeholder="e.g. Artificial Intelligence, Data Science, Finance, Marketing" value={subjectAppliedFor} onChange={(e) => setSubjectAppliedFor(e.target.value)} />
+              <input type="text" placeholder="e.g. Artificial Intelligence, Data Science, Finance, Marketing" value={subjectAppliedFor} onChange={(e) => setSubjectAppliedFor(textOnly(e.target.value))} />
             </div>
           </div>
         )}
@@ -1727,7 +1728,7 @@ function ApplicationForm() {
                     <div className="app-exp-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px', marginBottom: '12px' }}>
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label style={{ fontWeight: 700, fontSize: '0.82rem' }}>Organization / University</label>
-                        <input type="text" placeholder="Organization" value={exp.organization} onChange={(e) => handleExpChange(idx, 'organization', e.target.value)} />
+                        <input type="text" placeholder="Organization" value={exp.organization} onChange={(e) => handleExpChange(idx, 'organization', textOnly(e.target.value))} />
                       </div>
 
                       <div className="form-group" style={{ marginBottom: 0 }}>
@@ -1740,7 +1741,7 @@ function ApplicationForm() {
 
                       <div className="form-group" style={{ marginBottom: 0 }}>
                         <label style={{ fontWeight: 700, fontSize: '0.82rem' }}>Designation / Post</label>
-                        <input type="text" placeholder="Designation" value={exp.designation} onChange={(e) => handleExpChange(idx, 'designation', e.target.value)} />
+                        <input type="text" placeholder="Designation" value={exp.designation} onChange={(e) => handleExpChange(idx, 'designation', textOnly(e.target.value))} />
                       </div>
                     </div>
 

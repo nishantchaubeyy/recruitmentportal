@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import PasswordInput from '../components/PasswordInput';
+import { textOnly } from '../utils/inputFilters';
 import { apiRequest } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { NAV_GROUPS } from '../components/AdminSidebar';
@@ -384,7 +386,7 @@ function CreateModal({ roles, permissionCatalog, onClose, onCreate }) {
     <div className="ap-modal-bg" onClick={onClose}>
       <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onCreate(form); setBusy(false); }}>
         <h3>Add staff account</h3>
-        <div className="ap-field"><label>Full name</label><input type="text" value={form.name} onChange={set('name')} required placeholder="Dr. Rajesh Sharma" /></div>
+        <div className="ap-field"><label>Full name</label><input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: textOnly(e.target.value) })} required placeholder="Dr. Rajesh Sharma" /></div>
         <div className="ap-field"><label>Email</label><input type="email" value={form.email} onChange={set('email')} required placeholder="name@dypiu.ac.in" /></div>
         <div className="ap-field">
           <label>Role</label>
@@ -395,7 +397,7 @@ function CreateModal({ roles, permissionCatalog, onClose, onCreate }) {
         <div className="ap-field">
           <label>Temporary password</label>
           <div style={{ display: 'flex', gap: 8 }}>
-            <input type="text" value={form.password} onChange={set('password')} required placeholder="Min 10 chars, upper, lower, number, symbol" />
+            <PasswordInput value={form.password} onChange={set('password')} required placeholder="Min 10 chars, upper, lower, number, symbol" />
             <button type="button" className="ap-btn ghost" onClick={generate}>Generate</button>
           </div>
           <div className="ap-hint">Note it down before saving &mdash; it is not shown again.</div>
@@ -415,7 +417,7 @@ function EditModal({ user, onClose, onSave }) {
     <div className="ap-modal-bg" onClick={onClose}>
       <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
         <h3>Edit account</h3>
-        <div className="ap-field"><label>Full name</label><input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+        <div className="ap-field"><label>Full name</label><input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: textOnly(e.target.value) })} required /></div>
         <div className="ap-field"><label>Email</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           <button type="button" className="ap-btn ghost" onClick={onClose}>Cancel</button>

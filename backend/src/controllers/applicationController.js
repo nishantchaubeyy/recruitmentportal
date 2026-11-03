@@ -385,6 +385,9 @@ async function submitApplication(req, res) {
     if (!personal.firstName && !personal.fullName) {
       return res.status(400).json({ error: 'Personal information is incomplete.' });
     }
+    if ([personal.firstName, personal.middleName, personal.lastName].some((n) => /\d/.test(String(n || '')))) {
+      return res.status(400).json({ error: 'Names cannot contain numbers.' });
+    }
     if (payload.declaration !== true && payload.declaration !== 'true') {
       return res.status(400).json({ error: 'You must accept the declaration before submitting.' });
     }

@@ -151,3 +151,12 @@ test('CSV export quotes values and defuses spreadsheet formulas', async () => {
   assert.equal(csvDate('2026-10-30T08:00:00Z'), '2026-10-30');
   assert.equal(csvDate(null), '');
 });
+
+test('names and city cannot contain digits', () => {
+  const ok = { postAppliedFor: 'Professor', title: 'Dr.', firstName: 'Asha', middleName: '', lastName: 'Rao', dob: '1985-04-10', gender: 'Female', category: 'UR', pwd: 'No', maritalStatus: 'Married' };
+  assert.equal(rules.validatePersonal(ok), null);
+  assert.match(rules.validatePersonal({ ...ok, firstName: 'As4a' }), /numbers/);
+  assert.match(rules.validatePersonal({ ...ok, middleName: '2' }), /numbers/);
+  assert.match(rules.validatePersonal({ ...ok, lastName: 'Rao7' }), /numbers/);
+  assert.match(rules.validateContact({ mobile: '9876543210', pinCode: '411044', city: 'Pune9', state: 'Maharashtra' }), /city/);
+});
