@@ -190,6 +190,12 @@ function ApplicantDashboard() {
     <div className="ad-page" style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px 16px' }}>
       {/* HEADER */}
       <div className="ad-header" style={{ marginBottom: '20px' }}>
+        <Link
+          to="/"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '12px', padding: '7px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#ffffff', color: '#078052', fontSize: '0.86rem', fontWeight: 700, textDecoration: 'none' }}
+        >
+          <span aria-hidden="true">&larr;</span> Back to Home
+        </Link>
         <h1 className="ad-title" style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0f172a', margin: '0 0 6px 0' }}>
           Applicant Portal Dashboard
         </h1>
