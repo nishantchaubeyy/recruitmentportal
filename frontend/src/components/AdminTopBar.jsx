@@ -19,6 +19,7 @@ const TITLES = [
   ['/admin/offers', 'Offers & Onboarding'],
   ['/admin/talent-pool', 'Talent Pool'],
   ['/admin/rubrics', 'Scoring Rubrics'],
+  ['/admin/evaluations', 'All Evaluations'],
   ['/admin/email-templates', 'E-mail Templates'],
   ['/admin/profile', 'My Account'],
   ['/admin/users', 'Users & Roles'],

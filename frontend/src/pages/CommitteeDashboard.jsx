@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { apiRequest } from '../utils/api';
 
 const RECOMMENDATIONS = [
@@ -13,6 +13,12 @@ const candidateNames = (iv) => {
   return list.length ? list : [iv.candidate?.name || 'Candidate'];
 };
 
+/** Seconds left to change a submitted sheet, judged on the server's clock (offset = server - browser at load time). */
+const secondsLeft = (evaluation, offset, now) => (evaluation?.editableUntil
+  ? Math.max(0, Math.ceil((new Date(evaluation.editableUntil).getTime() - (now + offset)) / 1000))
+  : 0);
+const clock = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+
 function CommitteeDashboard() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,11 +31,16 @@ function CommitteeDashboard() {
   const [busy, setBusy] = useState(false);
   const [recuse, setRecuse] = useState(null); // interview being declined
   const [reason, setReason] = useState('');
+  const [now, setNow] = useState(Date.now());
+  const offset = useRef(0); // server clock minus browser clock
 
   async function load() {
     try {
       setLoading(true);
-      setAssignments((await apiRequest('/committee/assignments')) || []);
+      const list = (await apiRequest('/committee/assignments')) || [];
+      const stamp = list.flatMap((iv) => iv.evaluations || []).find((e) => e.serverNow)?.serverNow;
+      if (stamp) offset.current = new Date(stamp).getTime() - Date.now();
+      setAssignments(list);
     } catch (err) {
       setError(err.message || 'Failed to load your assignments.');
     } finally {
@@ -37,6 +48,23 @@ function CommitteeDashboard() {
     }
   }
   useEffect(() => { load(); }, []);
+
+  // One ticking clock drives every countdown on the page.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // An open edit form closes itself when its window ends.
+  const editingLeft = selected ? secondsLeft(selected.evaluations?.[0], offset.current, now) : 0;
+  useEffect(() => {
+    if (selected?.evaluations?.[0] && editingLeft === 0) {
+      setSelected(null);
+      setError('');
+      setSuccess('');
+      load();
+    }
+  }, [editingLeft, selected]);
 
   const open = (iv) => {
     const mine = iv.evaluations?.[0];
@@ -57,7 +85,7 @@ function CommitteeDashboard() {
     try {
       const numeric = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Number(v)]));
       await apiRequest(`/interviews/${selected.id}/evaluation`, { method: 'POST', body: JSON.stringify({ scores: numeric, recommendation, remarks }) });
-      setSuccess('Your score sheet has been recorded confidentially.');
+      setSuccess(selected.evaluations?.[0] ? 'Your scores were updated.' : 'Your score sheet has been recorded. You can change it for 2 minutes.');
       setSelected(null);
       load();
     } catch (err) {
@@ -110,6 +138,7 @@ function CommitteeDashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
           {assignments.map((iv) => {
             const done = iv.evaluations?.[0];
+            const left = secondsLeft(done, offset.current, now);
             const when = new Date(iv.scheduledAt || iv.date);
             return (
               <div key={iv.id} className="ap-card">
@@ -123,7 +152,9 @@ function CommitteeDashboard() {
                   {iv.rubric && <div style={{ color: '#64748b', marginTop: 4 }}>Sheet: {iv.rubric.name}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="ap-btn solid sm" onClick={() => open(iv)} disabled={!iv.rubric}>{done ? 'Edit my scores' : 'Score candidate'}</button>
+                  {!done && <button className="ap-btn solid sm" onClick={() => open(iv)} disabled={!iv.rubric}>Score candidate</button>}
+                  {done && left > 0 && <button className="ap-btn solid sm" onClick={() => open(iv)}>Edit my scores &middot; {clock(left)}</button>}
+                  {done && left === 0 && <span style={{ fontSize: '.84rem', color: '#64748b', alignSelf: 'center' }}>Scores are final</span>}
                   {!done && <button className="ap-btn danger sm" onClick={() => { setRecuse(iv); setReason(''); setError(''); }}>I have a conflict</button>}
                 </div>
               </div>
@@ -138,6 +169,11 @@ function CommitteeDashboard() {
             <h3>{candidateNames(selected).join(', ')}</h3>
             <p className="ap-hint" style={{ marginTop: 0 }}>{selected.job?.position} &middot; {selected.rubric?.name}</p>
             {error && <div className="ap-alert err">{error}</div>}
+            {selected.evaluations?.[0] && (
+              <div className="ap-alert" style={{ background: editingLeft <= 30 ? '#fee2e2' : '#fef3c7', color: editingLeft <= 30 ? '#991b1b' : '#92400e', fontWeight: 700 }}>
+                Time left to change your scores: {clock(editingLeft)}. After this your scores are final.
+              </div>
+            )}
             {criteria.map((c) => (
               <div key={c.key} style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 10, alignItems: 'center', marginBottom: 10 }}>
                 <label htmlFor={`cr-${c.key}`} style={{ fontSize: '.88rem', fontWeight: 600 }}>{c.label}<span className="ap-hint" style={{ display: 'block', margin: 0 }}>weight {c.weight}</span></label>

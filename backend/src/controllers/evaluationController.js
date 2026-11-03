@@ -21,6 +21,11 @@ function parseScores(criteria, input) {
   return { scores };
 }
 
+// A panelist may correct a submitted score sheet for this long after first submitting it, then it is final.
+const EDIT_WINDOW_MS = 2 * 60 * 1000;
+const editClosedMessage = 'The 2-minute window for changing this score sheet has closed. Scores are now final.';
+const editableUntil = (evaluation) => new Date(new Date(evaluation.createdAt).getTime() + EDIT_WINDOW_MS);
+
 async function loadInterview(id) {
   return prisma.interview.findUnique({
     where: { id },
@@ -77,6 +82,9 @@ async function submitEvaluation(req, res) {
       recommendation: body.recommendation,
       remarks: cleanString(body.remarks, 3000)
     };
+
+    const earlier = await prisma.evaluation.findUnique({ where: { interviewId_evaluatorId: { interviewId, evaluatorId: req.user.id } } });
+    if (earlier && Date.now() > editableUntil(earlier).getTime()) return res.status(403).json({ error: editClosedMessage });
 
     const evaluation = await prisma.evaluation.upsert({
       where: { interviewId_evaluatorId: { interviewId, evaluatorId: req.user.id } },
@@ -141,6 +149,7 @@ async function updateEvaluation(req, res) {
     if (evaluation.interview.status === 'CANCELLED') {
       return res.status(409).json({ error: 'This interview was cancelled.' });
     }
+    if (Date.now() > editableUntil(evaluation).getTime()) return res.status(403).json({ error: editClosedMessage });
 
     const data = {};
     if (body.scores !== undefined) {
@@ -249,11 +258,119 @@ async function getPanelResults(req, res) {
   }
 }
 
+/**
+ * GET /interviews/evaluations-overview - HR's view of every interview: the panel, each panelist's status, and
+ * every score sheet in full (per criterion, total, recommendation, remarks). Optional ?panelId= & ?jobId= & ?status=
+ * (complete | pending) filters.
+ */
+async function getEvaluationsOverview(req, res) {
+  try {
+    const where = { status: { not: 'CANCELLED' } };
+    if (req.query.panelId) where.panelId = String(req.query.panelId);
+    if (req.query.jobId) where.jobId = String(req.query.jobId);
+
+    const interviews = await prisma.interview.findMany({
+      where,
+      orderBy: [{ scheduledAt: 'desc' }, { date: 'desc' }],
+      take: 300,
+      include: {
+        job: { select: { id: true, vacancyNumber: true, position: true, department: true, type: true } },
+        panel: { select: { id: true, name: true, code: true } },
+        candidate: { select: { id: true, name: true } },
+        candidates: { include: { candidate: { select: { id: true, name: true } }, application: { select: { applicationNumber: true } } } },
+        selectedMembers: { include: { member: { select: { id: true, name: true, email: true, designation: true } } } },
+        recusals: true,
+        evaluations: { include: { evaluator: { select: { id: true, email: true, admin: { select: { name: true } } } } } }
+      }
+    });
+
+    const rubricCache = new Map();
+    const rubricById = async (id) => {
+      if (!rubricCache.has(id)) {
+        const r = await prisma.evaluationRubric.findUnique({ where: { id } });
+        rubricCache.set(id, r ? { id: r.id, name: r.name, criteria: parseCriteria(r.criteria) } : null);
+      }
+      return rubricCache.get(id);
+    };
+
+    const out = [];
+    for (const iv of interviews) {
+      const sheetRubricId = iv.evaluations.find((e) => e.rubricId)?.rubricId;
+      const rubric = sheetRubricId ? await rubricById(sheetRubricId) : await rubricForInterview(iv);
+      const recused = new Map(iv.recusals.map((r) => [r.email.toLowerCase(), r]));
+      const byEmail = new Map(iv.evaluations.map((e) => [(e.evaluator?.email || '').toLowerCase(), e]));
+      const sheetOf = (e) => ({
+        id: e.id,
+        scores: e.scores ? JSON.parse(e.scores) : null,
+        total: e.totalScore,
+        recommendation: e.recommendation,
+        remarks: e.remarks,
+        submittedAt: e.createdAt,
+        updatedAt: e.updatedAt
+      });
+
+      const panelists = iv.selectedMembers.map(({ member }) => {
+        const key = member.email.toLowerCase();
+        const sheet = byEmail.get(key);
+        const recusal = recused.get(key);
+        return {
+          name: member.name,
+          email: member.email,
+          designation: member.designation,
+          status: recusal ? 'RECUSED' : sheet ? 'SCORED' : 'PENDING',
+          recusalReason: recusal?.reason || null,
+          sheet: sheet ? sheetOf(sheet) : null
+        };
+      });
+      // Scores from someone no longer listed on the panel are still shown.
+      const listed = new Set(iv.selectedMembers.map(({ member }) => member.email.toLowerCase()));
+      for (const e of iv.evaluations) {
+        const email = (e.evaluator?.email || '').toLowerCase();
+        if (!listed.has(email)) {
+          panelists.push({ name: e.evaluator?.admin?.name || e.evaluator?.email, email: e.evaluator?.email, designation: null, status: 'SCORED', recusalReason: null, sheet: sheetOf(e) });
+        }
+      }
+
+      const scored = panelists.filter((p) => p.status === 'SCORED');
+      const average = scored.length ? Math.round((scored.reduce((s, p) => s + p.sheet.total, 0) / scored.length) * 100) / 100 : null;
+      const counting = panelists.filter((p) => p.status !== 'RECUSED').length;
+      const complete = counting > 0 && scored.length >= counting;
+      if (req.query.status === 'complete' && !complete) continue;
+      if (req.query.status === 'pending' && complete) continue;
+
+      const names = (iv.candidates || []).map((c) => ({ name: c.candidate?.name, applicationNumber: c.application?.applicationNumber })).filter((c) => c.name);
+      out.push({
+        id: iv.id,
+        title: iv.title,
+        status: iv.status,
+        scheduledAt: iv.scheduledAt || iv.date,
+        time: iv.startTime || iv.time,
+        job: iv.job,
+        panel: iv.panel,
+        candidates: names.length ? names : [{ name: iv.candidate?.name || 'Candidate' }],
+        rubric,
+        panelists,
+        average,
+        scoredCount: scored.length,
+        panelistCount: counting,
+        complete
+      });
+    }
+    return res.json(out);
+  } catch (error) {
+    console.error('Evaluations overview error:', error);
+    return res.status(500).json({ error: 'Failed to load the evaluations overview.' });
+  }
+}
+
 module.exports = {
+  getEvaluationsOverview,
   getRubric,
   submitEvaluation,
   getEvaluationsByInterview,
   updateEvaluation,
   recuseFromInterview,
-  getPanelResults
+  getPanelResults,
+  EDIT_WINDOW_MS,
+  editableUntil
 };

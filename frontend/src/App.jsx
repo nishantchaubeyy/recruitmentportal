@@ -44,6 +44,7 @@ import AdminOffers from './pages/AdminOffers';
 import AdminTalentPool from './pages/AdminTalentPool';
 import AdminRubrics from './pages/AdminRubrics';
 import ChangePassword from './pages/ChangePassword';
+import AdminEvaluations from './pages/AdminEvaluations';
 import AdminEmailTemplates from './pages/AdminEmailTemplates';
 import ForgotPassword from './pages/ForgotPassword';
 
@@ -369,6 +370,7 @@ function App() {
           <Route path="/admin/profile" element={<AdminRoute><AdminProfile /></AdminRoute>} />
           <Route path="/admin/offers" element={<AdminRoute permission="offers.manage"><AdminOffers /></AdminRoute>} />
           <Route path="/admin/talent-pool" element={<AdminRoute permission="talent.manage"><AdminTalentPool /></AdminRoute>} />
+          <Route path="/admin/evaluations" element={<AdminRoute permission="interviews.manage"><AdminEvaluations /></AdminRoute>} />
           <Route path="/admin/rubrics" element={<AdminRoute permission="rubrics.manage"><AdminRubrics /></AdminRoute>} />
           <Route path="/admin/email-templates" element={<AdminRoute permission="templates.manage"><AdminEmailTemplates /></AdminRoute>} />
           <Route 

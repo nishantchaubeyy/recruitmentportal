@@ -12,7 +12,9 @@ router.get('/:id/ics', authenticate, extras.downloadIcs);
 router.post('/:id/rsvp', authenticate, requireApplicant, extras.rsvp);
 router.post('/:id/recuse', authenticate, requireCommitteeMember, evaluationController.recuseFromInterview);
 router.get('/:id/rubric', authenticate, requireCommitteeMember, evaluationController.getRubric);
-router.get('/:id/results', authenticate, requirePermission('interviews.view'), evaluationController.getPanelResults);
+// Every panelist's scores: HR only, so panel members cannot see each other's sheets.
+router.get('/evaluations-overview', authenticate, requirePermission('interviews.manage'), evaluationController.getEvaluationsOverview);
+router.get('/:id/results', authenticate, requirePermission('interviews.manage'), evaluationController.getPanelResults);
 
 // Interview Management Endpoints
 router.get('/calendar', authenticate, interviewController.getInterviewCalendar);

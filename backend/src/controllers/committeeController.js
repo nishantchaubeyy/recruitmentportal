@@ -1,6 +1,7 @@
 const prisma = require('../services/prisma');
 const { isAdminRole, interviewsOfMember } = require('../utils/access');
 const { rubricForInterview } = require('./rubricController');
+const { editableUntil } = require('./evaluationController');
 
 /**
  * Applications are shown to the panel on merit alone: contact details and
@@ -40,7 +41,10 @@ async function getCommitteeAssignments(req, res) {
 
     const withRubric = [];
     for (const iv of interviews) {
-      withRubric.push({ ...iv, rubric: await rubricForInterview(iv) });
+      // serverNow lets the browser run the edit countdown against the server's clock, not its own.
+      const serverNow = new Date().toISOString();
+      const evaluations = iv.evaluations.map((e) => ({ ...e, editableUntil: editableUntil(e).toISOString(), serverNow }));
+      withRubric.push({ ...iv, evaluations, rubric: await rubricForInterview(iv) });
     }
     return res.json(withRubric);
   } catch (error) {
