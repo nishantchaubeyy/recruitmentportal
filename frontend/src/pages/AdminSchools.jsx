@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ErrorPopup from '../components/ErrorPopup';
 import { apiRequest, getMediaUrl } from '../utils/api';
 import {
   IconBriefcase,
@@ -215,11 +216,7 @@ function AdminSchools() {
         </div>
       )}
 
-      {error && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600 }}>
-          {error}
-        </div>
-      )}
+      <ErrorPopup message={error} onClose={() => setError('')} />
 
       {/* Filter Control Bar */}
       <div style={{

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ErrorPopup from '../components/ErrorPopup';
 import { apiRequest, downloadFile } from '../utils/api';
 import ScheduleInterviewModal from '../components/ScheduleInterviewModal';
 import { fetchAllApplications } from '../utils/applicationsApi';
@@ -400,11 +401,7 @@ function AdminInterviews() {
       </div>
 
       {/* Notifications */}
-      {error && (
-        <div style={{ padding: '12px 18px', backgroundColor: '#FEE2E2', border: '1px solid #FCA5A5', color: '#991B1B', borderRadius: '8px', marginBottom: '20px', fontSize: '0.88rem' }}>
-          {error}
-        </div>
-      )}
+      <ErrorPopup message={error} onClose={() => setError('')} />
       {success && (
         <div style={{ padding: '12px 18px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', borderRadius: '8px', marginBottom: '20px', fontSize: '0.88rem' }}>
           {success}

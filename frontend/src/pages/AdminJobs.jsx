@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import ErrorPopup from '../components/ErrorPopup';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
@@ -377,6 +378,8 @@ function AdminJobs() {
           </div>
         )}
       </div>
+
+      <ErrorPopup message={dialogError} onClose={() => setDialogError('')} />
 
       {dialog && (
         <div className="ap-modal-bg" onClick={() => setDialog(null)}>
