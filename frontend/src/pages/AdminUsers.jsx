@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext, useMemo, useCallback } from 'react';
 import PasswordInput from '../components/PasswordInput';
+import ErrorPopup from '../components/ErrorPopup';
 import { textOnly } from '../utils/inputFilters';
 import { apiRequest } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
@@ -135,7 +136,7 @@ function AdminUsers() {
         )}
       </div>
 
-      {error && <div className="ap-alert err">{error}</div>}
+      <ErrorPopup message={error} onClose={() => setError('')} />
       {success && <div className="ap-alert ok">{success}</div>}
       {!canManage && <div className="ap-alert" style={{ background: '#f1f5f9', color: '#475569' }}>You can view staff accounts, but only a Super Administrator can change them.</div>}
       {canManage && legacyCount > 0 && (
@@ -228,7 +229,6 @@ function AdminUsers() {
 
       {createOpen && (
         <CreateModal
-          error={error}
           roles={assignable}
           permissionCatalog={catalog.permissions}
           onClose={() => setCreateOpen(false)}
@@ -367,7 +367,7 @@ function AccessPreview({ role, permissionCatalog }) {
   );
 }
 
-function CreateModal({ roles, permissionCatalog, onClose, onCreate, error }) {
+function CreateModal({ roles, permissionCatalog, onClose, onCreate }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'HR_USER' });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -387,7 +387,6 @@ function CreateModal({ roles, permissionCatalog, onClose, onCreate, error }) {
     <div className="ap-modal-bg" onClick={onClose}>
       <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onCreate(form); setBusy(false); }}>
         <h3>Add staff account</h3>
-        {error && <div className="ap-alert err">{error}</div>}
         <div className="ap-field"><label>Full name</label><input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: textOnly(e.target.value) })} required placeholder="Dr. Rajesh Sharma" /></div>
         <div className="ap-field"><label>Email</label><input type="email" value={form.email} onChange={set('email')} required placeholder="name@dypiu.ac.in" /></div>
         <div className="ap-field">

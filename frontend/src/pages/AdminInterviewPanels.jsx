@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { textOnly, digitsOnly } from '../utils/inputFilters';
 import { apiRequest } from '../utils/api';
+import ErrorPopup from '../components/ErrorPopup';
 import PanelScopeFields from '../components/PanelScopeFields';
 import { emptyScope, parseScope, describeScope } from '../utils/panelScope';
 import {
@@ -199,11 +200,7 @@ function AdminInterviewPanels() {
         </button>
       </div>
 
-      {error && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: '8px', fontSize: '0.88rem' }}>
-          {error}
-        </div>
-      )}
+      <ErrorPopup message={error} onClose={() => setError('')} />
 
       {success && (
         <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#0f172a', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
@@ -402,7 +399,6 @@ function AdminInterviewPanels() {
                 &times;
               </button>
             </div>
-            {error && <div style={{ margin: '12px 24px 0', padding: '10px 14px', background: '#FEF2F2', color: '#B91C1C', borderRadius: 6, fontSize: '0.9rem' }}>{error}</div>}
 
             <form onSubmit={handleSaveMember} style={{ padding: '24px', overflowY: 'auto', minHeight: 0 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
