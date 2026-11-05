@@ -66,6 +66,10 @@ const META = {
   USER_STATUS_UPDATED: ['USER', 'WARNING', 'User account enabled / disabled'],
   USER_ROLE_UPDATED: ['USER', 'CRITICAL', 'User role changed'],
   USER_PASSWORD_RESET_BY_ADMIN: ['USER', 'CRITICAL', 'Password reset by an administrator'],
+  USER_DELETED_BY_ADMIN: ['USER', 'CRITICAL', 'User account permanently deleted'],
+  USER_2FA_RESET_BY_ADMIN: ['USER', 'WARNING', 'Two-factor authentication reset'],
+  PANELIST_ACCOUNT_CREATED: ['USER', 'INFO', 'Panelist login created'],
+  PANELIST_LOGIN_RESENT: ['USER', 'WARNING', 'Panelist login re-sent'],
   // APPLICATIONS
   APPLICATION_SUBMITTED: ['APPLICATION', 'INFO', 'Application submitted'],
   APPLICATION_WITHDRAWN: ['APPLICATION', 'INFO', 'Application withdrawn'],

@@ -36,7 +36,7 @@ async function ensurePanelistAccounts(members, actor, { resend = false } = {}) {
         const fresh = temporaryPassword();
         await prisma.user.update({ where: { id: existing.id }, data: { password: await bcrypt.hash(fresh, BCRYPT_COST), mustChangePassword: true, tokenVersion: { increment: 1 } } });
         const sent = await sendStaffCredentialsEmail({ to: email, name: member.name || email, password: fresh, roleLabel: 'Interview Panelist (Selection Committee)', loginUrl: `${siteBase()}/recruitment/admin/login` });
-        if (actor?.id) await logAuditAction({ action: 'PANELIST_LOGIN_RESENT', userId: actor.id, targetType: 'User', targetId: existing.id, details: { email } });
+        if (actor?.id) await logAuditAction({ action: 'PANELIST_LOGIN_RESENT', summary: `New temporary password emailed to panelist ${email}`, userId: actor.id, targetType: 'User', targetId: existing.id, details: { email } });
         results.push({ email, status: sent?.success ? 'RESENT' : 'EMAIL_FAILED' });
         continue;
       }
@@ -64,7 +64,7 @@ async function ensurePanelistAccounts(members, actor, { resend = false } = {}) {
         loginUrl: `${siteBase()}/recruitment/admin/login`
       });
       if (actor?.id) {
-        await logAuditAction({ action: 'PANELIST_ACCOUNT_CREATED', userId: actor.id, targetType: 'User', targetId: user.id, details: { email, name: member.name } });
+        await logAuditAction({ action: 'PANELIST_ACCOUNT_CREATED', summary: `Created panelist login for ${email}`, userId: actor.id, targetType: 'User', targetId: user.id, details: { email, name: member.name } });
       }
       results.push({ email, status: sent?.success ? 'CREATED' : 'EMAIL_FAILED' });
     } catch (err) {

@@ -110,6 +110,7 @@ async function createUser(req, res) {
 
     await logAuditAction({
       action: 'USER_CREATED_BY_ADMIN',
+      summary: `Created staff account ${email} (${ROLES[role]?.label || role})`,
       userId: req.user.id,
       targetType: 'User',
       targetId: user.id,
@@ -175,6 +176,7 @@ async function updateUser(req, res) {
 
     await logAuditAction({
       action: 'USER_UPDATED',
+      summary: `Updated account details of ${user.email}`,
       userId: req.user.id,
       targetType: 'User',
       targetId: id,
@@ -206,7 +208,7 @@ async function updateUserStatus(req, res) {
   }
 
   try {
-    const target = await prisma.user.findUnique({ where: { id }, select: { role: true, status: true } });
+    const target = await prisma.user.findUnique({ where: { id }, select: { email: true, role: true, status: true } });
     if (!target) return res.status(404).json({ error: 'User not found.' });
 
     if (status !== 'ACTIVE' && SUPER_ROLES.includes(target.role) && (await activeSuperAdminCount(id)) === 0) {
@@ -217,6 +219,7 @@ async function updateUserStatus(req, res) {
 
     await logAuditAction({
       action: 'USER_STATUS_UPDATED',
+      summary: `Set ${target.email || id} to ${status}`,
       userId: req.user.id,
       targetType: 'User',
       targetId: id,
@@ -247,7 +250,7 @@ async function updateUserRole(req, res) {
   }
 
   try {
-    const target = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+    const target = await prisma.user.findUnique({ where: { id }, select: { email: true, role: true } });
     if (!target) return res.status(404).json({ error: 'User not found.' });
     if (target.role === 'APPLICANT') {
       return res.status(400).json({ error: 'Applicant accounts cannot be converted to staff accounts.' });
@@ -260,6 +263,7 @@ async function updateUserRole(req, res) {
 
     await logAuditAction({
       action: 'USER_ROLE_UPDATED',
+      summary: `Changed role of ${target.email || id} from ${target.role} to ${role}`,
       userId: req.user.id,
       targetType: 'User',
       targetId: id,
@@ -296,6 +300,7 @@ async function resetUserPassword(req, res) {
 
     await logAuditAction({
       action: 'USER_PASSWORD_RESET_BY_ADMIN',
+      summary: `Reset password of ${target.email}`,
       userId: req.user.id,
       targetType: 'User',
       targetId: id,
@@ -370,10 +375,10 @@ async function getUserActivity(req, res) {
  */
 async function resetUserTwoFactor(req, res) {
   try {
-    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, email: true } });
     if (!target) return res.status(404).json({ error: 'User not found.' });
     await prisma.user.update({ where: { id: target.id }, data: { totpEnabled: false, totpSecret: null, recoveryCodes: null, tokenVersion: { increment: 1 } } });
-    await logAuditAction({ action: 'USER_2FA_RESET_BY_ADMIN', userId: req.user.id, targetType: 'User', targetId: target.id, severity: 'WARNING', req });
+    await logAuditAction({ action: 'USER_2FA_RESET_BY_ADMIN', summary: `Reset two-factor authentication of ${target.email}`, userId: req.user.id, targetType: 'User', targetId: target.id, severity: 'WARNING', req });
     return res.json({ message: 'Two-factor authentication was reset. The user must set it up again.' });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to reset two-factor authentication.' });
@@ -409,6 +414,7 @@ async function deleteUser(req, res) {
 
     await logAuditAction({
       action: 'USER_DELETED_BY_ADMIN',
+      summary: `Permanently deleted account ${target.email} (${target.role})`,
       userId: req.user.id,
       targetType: 'User',
       targetId: id,
