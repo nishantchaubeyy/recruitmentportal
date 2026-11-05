@@ -26,6 +26,7 @@ router.post('/users', authenticate, requirePermission('users.manage'), userContr
 router.put('/users/:id', authenticate, requirePermission('users.manage'), userController.updateUser);
 router.patch('/users/:id/status', authenticate, requirePermission('users.manage'), userController.updateUserStatus);
 router.patch('/users/:id/role', authenticate, requirePermission('users.manage'), userController.updateUserRole);
+router.delete('/users/:id', authenticate, requirePermission('users.manage'), userController.deleteUser);
 router.post('/users/:id/reset-2fa', authenticate, requirePermission('users.manage'), userController.resetUserTwoFactor);
 router.post('/users/:id/reset-password', authenticate, requirePermission('users.manage'), userController.resetUserPassword);
 

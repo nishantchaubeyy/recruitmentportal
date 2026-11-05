@@ -380,7 +380,56 @@ async function resetUserTwoFactor(req, res) {
   }
 }
 
+/**
+ * DELETE /admin/users/:id - permanently removes a staff account. The audit entry is written first and keeps
+ * the details (audit rows are not tied to the account by a foreign key, so history survives).
+ */
+async function deleteUser(req, res) {
+  const { id } = req.params;
+  if (id === req.user.id) return res.status(400).json({ error: 'You cannot delete your own account.' });
+
+  try {
+    const target = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, role: true, status: true, admin: { select: { name: true } }, _count: { select: { evaluations: true } } }
+    });
+    if (!target) return res.status(404).json({ error: 'User not found.' });
+    if (target.role === 'APPLICANT') {
+      return res.status(400).json({ error: 'Applicant accounts are removed from the Candidates page, not here.' });
+    }
+    if (String(req.body?.confirmEmail || '').trim().toLowerCase() !== target.email) {
+      return res.status(400).json({ error: 'Type the account email exactly to confirm deletion.' });
+    }
+    if (SUPER_ROLES.includes(target.role) && (await activeSuperAdminCount(id)) === 0) {
+      return res.status(400).json({ error: 'At least one active super administrator is required.' });
+    }
+    if (target._count.evaluations > 0) {
+      return res.status(409).json({ error: `This account has submitted ${target._count.evaluations} interview evaluation(s). Deleting it would erase those scores, so deactivate it instead.` });
+    }
+
+    await logAuditAction({
+      action: 'USER_DELETED_BY_ADMIN',
+      userId: req.user.id,
+      targetType: 'User',
+      targetId: id,
+      severity: 'WARNING',
+      oldValue: { email: target.email, role: target.role, status: target.status, name: target.admin?.name },
+      details: { email: target.email, role: target.role, name: target.admin?.name },
+      req
+    });
+
+    // Admin profile and notifications cascade; vacancies, interviews and document records they created keep existing.
+    await prisma.user.delete({ where: { id } });
+
+    return res.json({ message: `Account ${target.email} was permanently deleted.` });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return res.status(500).json({ error: 'Failed to delete user.' });
+  }
+}
+
 module.exports = {
+  deleteUser,
   resetUserTwoFactor,
   getRoleCatalog,
   getUserActivity,

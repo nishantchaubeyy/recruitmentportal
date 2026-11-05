@@ -108,6 +108,15 @@ function AdminUsers() {
     if (res?.temporaryPassword) setSecret({ email: u.email, password: res.temporaryPassword });
   };
 
+  const deleteAccount = async (u) => {
+    const typed = window.prompt(`PERMANENTLY delete ${u.admin?.name || u.email}? This cannot be undone (an audit entry is kept).
+
+Type the email ${u.email} to confirm:`);
+    if (typed === null) return;
+    await act(() => apiRequest(`/admin/users/${u.id}`, { method: 'DELETE', body: JSON.stringify({ confirmEmail: typed }) }),
+      (r) => r?.message || 'Account deleted.', 'Failed to delete account.');
+  };
+
   const resetTwoFactor = async (u) => {
     if (!window.confirm(`Turn off two-factor authentication for ${u.email}? They will have to set it up again at next sign-in.`)) return;
     await act(() => apiRequest(`/admin/users/${u.id}/reset-2fa`, { method: 'POST', body: JSON.stringify({}) }),
@@ -212,6 +221,7 @@ function AdminUsers() {
                                 ? <>{' '}<button className="ap-btn sm danger" onClick={() => setStatus(u, 'INACTIVE')}>Deactivate</button></>
                                 : <>{' '}<button className="ap-btn sm solid" onClick={() => setStatus(u, 'ACTIVE')}>Reactivate</button></>)}
                               {!isMe && u.status === 'ACTIVE' && <>{' '}<button className="ap-btn sm danger" onClick={() => setStatus(u, 'SUSPENDED')}>Suspend</button></>}
+                              {!isMe && <>{' '}<button className="ap-btn sm danger" onClick={() => deleteAccount(u)}>Delete</button></>}
                             </>
                           )}
                         </td>
