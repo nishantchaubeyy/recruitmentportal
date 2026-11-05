@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import Toast from '../components/Toast';
 import ErrorPopup from '../components/ErrorPopup';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
@@ -180,11 +181,7 @@ function AdminJobs() {
         </Link>
       </div>
 
-      {actionBanner && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600 }}>
-          ✓ {actionBanner}
-        </div>
-      )}
+      <Toast message={actionBanner} onClose={() => setActionBanner('')} />
 
       {/* Filter Control Bar */}
       <div style={{

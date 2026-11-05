@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Toast from '../components/Toast';
 import { Link } from 'react-router-dom';
 import { apiRequest, openFile } from '../utils/api';
 import {
@@ -112,11 +113,7 @@ function ApplicantDocuments() {
           {error}
         </div>
       )}
-      {success && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', borderRadius: '10px', marginBottom: '20px', fontSize: '0.88rem' }}>
-          {success}
-        </div>
-      )}
+      <Toast message={success} onClose={() => setSuccess('')} />
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: '#64748b' }}>

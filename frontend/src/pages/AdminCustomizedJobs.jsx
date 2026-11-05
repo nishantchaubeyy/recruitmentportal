@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Toast from '../components/Toast';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import { IconPlus, IconSearch } from '../components/icons/AdminIcons';
@@ -103,11 +104,7 @@ function AdminCustomizedJobs() {
         </Link>
       </div>
 
-      {actionBanner && (
-        <div style={{ backgroundColor: '#FEF2F2', color: '#0f172a', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
-          {actionBanner}
-        </div>
-      )}
+      <Toast message={actionBanner} onClose={() => setActionBanner('')} />
 
       {error && (
         <div style={{ backgroundColor: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', padding: '12px 16px', borderRadius: '8px', fontSize: '0.88rem' }}>

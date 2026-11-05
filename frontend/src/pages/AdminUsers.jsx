@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext, useMemo, useCallback } from 'react';
+import Toast from '../components/Toast';
 import PasswordInput from '../components/PasswordInput';
 import ErrorPopup from '../components/ErrorPopup';
 import { textOnly } from '../utils/inputFilters';
@@ -146,7 +147,7 @@ Type the email ${u.email} to confirm:`);
       </div>
 
       <ErrorPopup message={error} onClose={() => setError('')} />
-      {success && <div className="ap-alert ok">{success}</div>}
+      <Toast message={success} onClose={() => setSuccess('')} />
       {!canManage && <div className="ap-alert" style={{ background: '#f1f5f9', color: '#475569' }}>You can view staff accounts, but only a Super Administrator can change them.</div>}
       {canManage && legacyCount > 0 && (
         <div className="ap-alert" style={{ background: '#fffbeb', color: '#92400e', border: '1px solid #fde68a' }}>

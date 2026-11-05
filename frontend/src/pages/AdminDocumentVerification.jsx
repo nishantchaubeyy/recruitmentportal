@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Toast from '../components/Toast';
 import ErrorPopup from '../components/ErrorPopup';
 import { apiRequest, openFile, downloadFile } from '../utils/api';
 import { fetchApplicationsByStatus } from '../utils/applicationsApi';
@@ -222,11 +223,7 @@ function AdminDocumentVerification() {
       </div>
 
       <ErrorPopup message={error} onClose={() => setError('')} />
-      {success && (
-        <div style={{ padding: '12px 18px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', borderRadius: '8px', marginBottom: '20px', fontSize: '0.88rem' }}>
-          {success}
-        </div>
-      )}
+      <Toast message={success} onClose={() => setSuccess('')} />
 
       <div style={{ backgroundColor: '#fff', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Toast from '../components/Toast';
 import ErrorPopup from '../components/ErrorPopup';
 import { apiRequest, getMediaUrl } from '../utils/api';
 import {
@@ -209,12 +210,7 @@ function AdminSchools() {
         </div>
       </div>
 
-      {successBanner && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#0f172a', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span>✓</span>
-          <span>{successBanner}</span>
-        </div>
-      )}
+      <Toast message={successBanner} onClose={() => setSuccessBanner('')} />
 
       <ErrorPopup message={error} onClose={() => setError('')} />
 

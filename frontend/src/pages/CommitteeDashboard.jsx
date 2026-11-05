@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Toast from '../components/Toast';
 import { apiRequest } from '../utils/api';
 
 const RECOMMENDATIONS = [
@@ -130,7 +131,7 @@ function CommitteeDashboard() {
       </div>
 
       {error && !selected && !recuse && <div className="ap-alert err">{error}</div>}
-      {success && <div className="ap-alert ok">{success}</div>}
+      <Toast message={success} onClose={() => setSuccess('')} />
 
       {loading ? <p>Loading…</p> : assignments.length === 0 ? (
         <div className="ap-card"><p style={{ margin: 0, color: '#64748b' }}>No interviews are assigned to you right now.</p></div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Toast from '../components/Toast';
 import { textOnly, digitsOnly } from '../utils/inputFilters';
 import { apiRequest } from '../utils/api';
 import ErrorPopup from '../components/ErrorPopup';
@@ -202,11 +203,7 @@ function AdminInterviewPanels() {
 
       <ErrorPopup message={error} onClose={() => setError('')} />
 
-      {success && (
-        <div style={{ padding: '12px 16px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', color: '#0f172a', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}>
-          {success}
-        </div>
-      )}
+      <Toast message={success} onClose={() => setSuccess('')} />
 
       {/* PANEL TABS */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #E2E8F0', overflowX: 'auto', paddingBottom: '0' }}>
