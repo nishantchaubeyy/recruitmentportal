@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const prisma = require('../services/prisma');
 const { logAuditAction } = require('../services/auditService');
+const { sendStaffCredentialsEmail } = require('../services/emailService');
 const {
   isEmail,
   normalizeEmail,
@@ -116,7 +117,25 @@ async function createUser(req, res) {
       req
     });
 
-    return res.status(201).json({ message: 'User created successfully.', user });
+    let emailSent = false;
+    try {
+      const sent = await sendStaffCredentialsEmail({
+        to: email,
+        name,
+        password,
+        roleLabel: ROLES[role]?.label || role,
+        loginUrl: `${(process.env.PUBLIC_SITE_URL || 'https://intranet.dypiu.ac.in').replace(/\/+$/, '')}/recruitment/admin/login`
+      });
+      emailSent = Boolean(sent && sent.success);
+    } catch (mailError) {
+      console.error('Staff credentials email error:', mailError.message);
+    }
+
+    return res.status(201).json({
+      message: emailSent ? 'User created and login details emailed.' : 'User created, but the credentials email could not be sent. Share the password manually.',
+      emailSent,
+      user
+    });
   } catch (error) {
     if (error.code === 'P2002') return res.status(409).json({ error: 'A user with this email already exists.' });
     console.error('Create user error:', error);

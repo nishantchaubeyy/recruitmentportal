@@ -1,6 +1,7 @@
 const prisma = require('../services/prisma');
 const { logAuditAction } = require('../services/auditService');
 const { sanitizeScope } = require('../utils/panelScope');
+const { ensurePanelistAccounts } = require('../services/panelistAccounts');
 
 async function ensureDefaultPanels() {
   try {
@@ -230,7 +231,8 @@ async function addPanelMember(req, res) {
       }
     });
 
-    return res.status(201).json(member);
+    const [account] = await ensurePanelistAccounts([member], req.user);
+    return res.status(201).json({ ...member, loginStatus: account?.status || 'SKIPPED' });
   } catch (error) {
     console.error('Add panel member error:', error);
     return res.status(500).json({ error: 'Failed to add panelist.' });

@@ -121,11 +121,11 @@ function AdminInterviewPanels() {
         });
         setSuccess(`Panelist "${memberForm.name}" updated successfully.`);
       } else {
-        await apiRequest(`/admin/panels/${selectedPanel.id}/members`, {
+        const added = await apiRequest(`/admin/panels/${selectedPanel.id}/members`, {
           method: 'POST',
           body: JSON.stringify(memberForm)
         });
-        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.`);
+        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.${added?.loginStatus === 'CREATED' ? ' Login credentials were emailed.' : added?.loginStatus === 'FAILED' ? ' Login could not be created.' : ''}`);
       }
       setShowAddMemberModal(false);
       setEditingMember(null);
@@ -383,6 +383,7 @@ function AdminInterviewPanels() {
                 &times;
               </button>
             </div>
+            {error && <div style={{ margin: '12px 24px 0', padding: '10px 14px', background: '#FEF2F2', color: '#B91C1C', borderRadius: 6, fontSize: '0.9rem' }}>{error}</div>}
 
             <form onSubmit={handleSaveMember} style={{ padding: '24px', overflowY: 'auto', minHeight: 0 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
