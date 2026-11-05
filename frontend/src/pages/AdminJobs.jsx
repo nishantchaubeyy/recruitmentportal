@@ -386,7 +386,6 @@ function AdminJobs() {
           <form className="ap-modal" onClick={(e) => e.stopPropagation()} onSubmit={submitDialog}>
             <h3>{dialog.kind === 'reject' ? 'Send back for changes' : 'Extend deadline'}</h3>
             <p className="ap-hint" style={{ marginTop: 0 }}>{dialog.job.position} &middot; {dialog.job.vacancyNumber}</p>
-            {dialogError && <div className="ap-alert err">{dialogError}</div>}
             {dialog.kind === 'extend' && (
               <div className="ap-field">
                 <label>New deadline *</label>
