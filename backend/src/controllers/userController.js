@@ -137,7 +137,14 @@ async function createUser(req, res) {
       user
     });
   } catch (error) {
-    if (error.code === 'P2002') return res.status(409).json({ error: 'A user with this email already exists.' });
+    if (error.code === 'P2002') {
+      const clash = await prisma.user.findUnique({ where: { email }, select: { role: true } }).catch(() => null);
+      return res.status(409).json({
+        error: clash?.role === 'APPLICANT'
+          ? 'This email is registered as a job applicant account (applicants are not listed here). Use a different email, or remove that applicant account first.'
+          : 'A user with this email already exists.'
+      });
+    }
     console.error('Create user error:', error);
     return res.status(500).json({ error: 'Failed to create user.' });
   }

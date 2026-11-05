@@ -125,7 +125,7 @@ function AdminInterviewPanels() {
           method: 'POST',
           body: JSON.stringify(memberForm)
         });
-        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.${added?.loginStatus === 'CREATED' ? ' Login credentials were emailed.' : added?.loginStatus === 'EMAIL_FAILED' ? ' Login created but the email failed - use Send login.' : added?.loginStatus === 'EXISTS' ? ' They already have an account; use Send login to issue a new password.' : added?.loginStatus === 'FAILED' ? ' Login could not be created.' : ''}`);
+        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.${added?.loginStatus === 'CREATED' ? ' Login credentials were emailed.' : added?.loginStatus === 'EMAIL_FAILED' ? ' Login created but the email failed - use Send login.' : added?.loginStatus === 'SKIPPED' ? ' No login created: this email is a job applicant account. Use a different email for the panelist.' : added?.loginStatus === 'EXISTS' ? ' They already have an account; use Send login to issue a new password.' : added?.loginStatus === 'FAILED' ? ' Login could not be created.' : ''}`);
       }
       setShowAddMemberModal(false);
       setEditingMember(null);
