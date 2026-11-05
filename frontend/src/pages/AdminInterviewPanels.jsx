@@ -125,7 +125,7 @@ function AdminInterviewPanels() {
           method: 'POST',
           body: JSON.stringify(memberForm)
         });
-        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.${added?.loginStatus === 'CREATED' ? ' Login credentials were emailed.' : added?.loginStatus === 'FAILED' ? ' Login could not be created.' : ''}`);
+        setSuccess(`Panelist "${memberForm.name}" added to ${selectedPanel.name}.${added?.loginStatus === 'CREATED' ? ' Login credentials were emailed.' : added?.loginStatus === 'EMAIL_FAILED' ? ' Login created but the email failed - use Send login.' : added?.loginStatus === 'EXISTS' ? ' They already have an account; use Send login to issue a new password.' : added?.loginStatus === 'FAILED' ? ' Login could not be created.' : ''}`);
       }
       setShowAddMemberModal(false);
       setEditingMember(null);
@@ -145,6 +145,18 @@ function AdminInterviewPanels() {
       fetchPanels(selectedPanel.id);
     } catch (err) {
       alert(`Error toggling panelist status: ${err.message}`);
+    }
+  };
+
+  const handleSendLogin = async (member) => {
+    if (!window.confirm(`Email ${member.name} a login? If they already have a committee login, a new temporary password replaces the old one.`)) return;
+    setError('');
+    try {
+      const res = await apiRequest(`/admin/panels/members/${member.id}/send-login`, { method: 'POST', body: JSON.stringify({}) });
+      setSuccess(res?.message || 'Login sent.');
+      setTimeout(() => setSuccess(''), 5000);
+    } catch (err) {
+      setError(err.message || 'Failed to send login.');
     }
   };
 
@@ -338,6 +350,13 @@ function AdminInterviewPanels() {
                             title="Edit Panelist"
                           >
                             Edit
+                          </button>
+                          <button
+                            onClick={() => handleSendLogin(member)}
+                            style={tableActionBtn}
+                            title="Email this panelist their login"
+                          >
+                            Send login
                           </button>
                           <button
                             onClick={() => handleToggleMemberStatus(member)}

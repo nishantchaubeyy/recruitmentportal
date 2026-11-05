@@ -55,6 +55,7 @@ router.put('/panels/:id', authenticate, requirePermission('panels.manage'), pane
 router.post('/panels/:id/members', authenticate, requirePermission('panels.manage'), panelController.addPanelMember);
 router.put('/panels/members/:memberId', authenticate, requirePermission('panels.manage'), panelController.updatePanelMember);
 router.patch('/panels/members/:memberId/toggle-status', authenticate, requirePermission('panels.manage'), panelController.togglePanelMemberStatus);
+router.post('/panels/members/:memberId/send-login', authenticate, requirePermission('panels.manage'), panelController.sendPanelMemberLogin);
 router.delete('/panels/members/:memberId', authenticate, requirePermission('panels.manage'), panelController.deletePanelMember);
 
 // Offers and onboarding

@@ -294,6 +294,31 @@ async function togglePanelMemberStatus(req, res) {
 }
 
 /**
+ * POST /api/admin/panels/members/:memberId/send-login
+ * Create the panelist's committee login if missing, or issue a new temporary password, and e-mail it.
+ */
+async function sendPanelMemberLogin(req, res) {
+  try {
+    const member = await prisma.panelMember.findUnique({ where: { id: req.params.memberId } });
+    if (!member) return res.status(404).json({ error: 'Panel member not found.' });
+    const [result] = await ensurePanelistAccounts([member], req.user, { resend: true });
+    const status = result?.status;
+    const messages = {
+      CREATED: 'Login created and credentials emailed.',
+      RESENT: 'A new temporary password was emailed.',
+      EXISTS: 'This email already belongs to a different staff role, so no committee login was changed.',
+      SKIPPED: 'This email belongs to an applicant account; no login was created.'
+    };
+    if (messages[status]) return res.json({ status, message: messages[status] });
+    if (status === 'EMAIL_FAILED') return res.status(502).json({ status, error: 'The account is ready but the email could not be sent. Check the e-mail log.' });
+    return res.status(500).json({ status, error: 'Could not create the login.' });
+  } catch (error) {
+    console.error('Send panelist login error:', error);
+    return res.status(500).json({ error: 'Failed to send login.' });
+  }
+}
+
+/**
  * DELETE /api/admin/panels/members/:memberId
  * Delete panelist
  */
@@ -317,5 +342,6 @@ module.exports = {
   addPanelMember,
   updatePanelMember,
   togglePanelMemberStatus,
+  sendPanelMemberLogin,
   deletePanelMember
 };

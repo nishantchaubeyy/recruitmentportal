@@ -20,9 +20,9 @@ const siteBase = () => (process.env.PUBLIC_SITE_URL || 'https://intranet.dypiu.a
  * A panelist has to sign in to score, so anyone assigned to an interview without a login gets one: a selection
  * committee account (interviews and scoring only) with a temporary password, e-mailed to them. Someone who already
  * has an account is left alone. Never throws: a failure here must not stop the interview being scheduled.
- * Returns [{ email, status: 'CREATED' | 'EXISTS' | 'SKIPPED' | 'FAILED' }].
+ * Returns [{ email, status: 'CREATED' | 'RESENT' | 'EXISTS' | 'SKIPPED' | 'EMAIL_FAILED' | 'FAILED' }].
  */
-async function ensurePanelistAccounts(members, actor) {
+async function ensurePanelistAccounts(members, actor, { resend = false } = {}) {
   const results = [];
   const seen = new Set();
   for (const member of members || []) {
@@ -31,6 +31,15 @@ async function ensurePanelistAccounts(members, actor) {
     seen.add(email);
     try {
       const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, role: true } });
+      if (existing && resend && existing.role === 'COMMITTEE_MEMBER') {
+        // Passwords are stored hashed, so "re-sending" means issuing a fresh temporary one.
+        const fresh = temporaryPassword();
+        await prisma.user.update({ where: { id: existing.id }, data: { password: await bcrypt.hash(fresh, BCRYPT_COST), mustChangePassword: true, tokenVersion: { increment: 1 } } });
+        const sent = await sendStaffCredentialsEmail({ to: email, name: member.name || email, password: fresh, roleLabel: 'Interview Panelist (Selection Committee)', loginUrl: `${siteBase()}/recruitment/admin/login` });
+        if (actor?.id) await logAuditAction({ action: 'PANELIST_LOGIN_RESENT', userId: actor.id, targetType: 'User', targetId: existing.id, details: { email } });
+        results.push({ email, status: sent?.success ? 'RESENT' : 'EMAIL_FAILED' });
+        continue;
+      }
       if (existing) {
         results.push({ email, status: existing.role === 'APPLICANT' ? 'SKIPPED' : 'EXISTS' });
         if (existing.role === 'APPLICANT') console.warn(`[Panelist] ${email} already has an applicant account; no committee login was created.`);
@@ -47,7 +56,7 @@ async function ensurePanelistAccounts(members, actor) {
           admin: { create: { name: member.name || email } }
         }
       });
-      await sendStaffCredentialsEmail({
+      const sent = await sendStaffCredentialsEmail({
         to: email,
         name: member.name || email,
         password,
@@ -57,7 +66,7 @@ async function ensurePanelistAccounts(members, actor) {
       if (actor?.id) {
         await logAuditAction({ action: 'PANELIST_ACCOUNT_CREATED', userId: actor.id, targetType: 'User', targetId: user.id, details: { email, name: member.name } });
       }
-      results.push({ email, status: 'CREATED' });
+      results.push({ email, status: sent?.success ? 'CREATED' : 'EMAIL_FAILED' });
     } catch (err) {
       console.error(`[Panelist] Could not create a login for ${email}:`, err.message);
       results.push({ email, status: 'FAILED' });
