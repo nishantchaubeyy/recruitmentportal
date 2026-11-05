@@ -70,7 +70,7 @@ async function main() {
     }
   }
 
-  // 1a. Developer super administrators. Created once; the temporary password is e-mailed to them and
+  // 1a. Developer super administrators. Created once (and never again after an administrator deletes it); the temporary password is e-mailed to them and
   // never printed. If the e-mail cannot be sent the account is removed again so the next deploy retries.
   const developers = [
     { email: 'yashkr.tripathi@gmail.com', name: 'Yash Kumar Tripathi' },
@@ -82,6 +82,15 @@ async function main() {
       if (existing.admin && !existing.admin.tag) {
         await prisma.admin.update({ where: { userId: existing.id }, data: { tag: 'Developer' } });
       }
+      continue;
+    }
+    // A developer account that an administrator deliberately deleted must stay deleted: every deploy runs this seed.
+    const deletedOnPurpose = await prisma.auditLog.findFirst({
+      where: { action: 'USER_DELETED_BY_ADMIN', OR: [{ summary: { contains: dev.email } }, { oldValue: { contains: dev.email } }] },
+      select: { id: true }
+    });
+    if (deletedOnPurpose) {
+      console.log(`[Seed] ${dev.email} was deleted by an administrator - not re-creating it.`);
       continue;
     }
     const tempPassword = generatedPassword();
