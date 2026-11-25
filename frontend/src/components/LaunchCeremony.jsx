@@ -16,6 +16,8 @@ const TIP_TO_JAWS = [52, -30]; // screen offset from the cut point to the blade 
 const LAUNCH_DATE_ISO = '2026-11-25';
 const LAUNCH_DATE_TEXT = '25 November 2026';
 
+const PORTAL_NAME = 'Recruitment Portal';
+
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const TAU = Math.PI * 2;
@@ -475,8 +477,8 @@ export default function LaunchCeremony() {
       if (c) setCut({ sx: c.x, sy: c.y });
     }, 540 + 190);
     later(() => setScissor('gone'), 1750);
-    later(() => { phaseRef.current = 'opening'; setPhase('opening'); }, 3500);
-    later(() => { setVisible(false); }, 3500 + 1900);
+    later(() => { phaseRef.current = 'opening'; setPhase('opening'); }, 4400);
+    later(() => { setVisible(false); }, 4400 + 1900);
   }, [later]);
 
   const onPointerDown = (e) => {
@@ -523,7 +525,7 @@ export default function LaunchCeremony() {
             <img src={`${base}logo.dypiu.png`} alt="D Y Patil International University, Akurdi, Pune" />
           </div>
           <p className="lc-kicker">Grand Launch</p>
-          <h1 className="lc-title">Recruitment Portal</h1>
+          <h1 className="lc-title">{PORTAL_NAME}</h1>
           <div className="lc-rule" aria-hidden="true"><span /><i /><span /></div>
         </header>
 
@@ -534,6 +536,13 @@ export default function LaunchCeremony() {
           <p className="lc-hint">Join us in opening a new chapter in how we welcome talent to DYPIU</p>
         </footer>
       </div>
+
+      {cut && (
+        <div className="lc-reveal" aria-hidden="true">
+          <h2 className="lc-reveal-name">{PORTAL_NAME}</h2>
+          <span className="lc-reveal-rule" />
+        </div>
+      )}
 
       {cut && (
         <div className="lc-confetti" aria-hidden="true" style={{ left: cut.sx, top: cut.sy }}>

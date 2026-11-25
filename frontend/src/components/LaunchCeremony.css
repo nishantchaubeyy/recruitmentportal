@@ -126,3 +126,29 @@
   .lc-root *, .lc-root *::before, .lc-root *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
   .lc-door { transition-duration: .3s; }
 }
+
+/* ---- Portal name, big and bold in the centre once the ribbon is cut ---- */
+.lc-cutting .lc-head, .lc-opening .lc-head { opacity: 0; transition: opacity .6s ease .35s; }
+.lc-reveal {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 24px; text-align: center; pointer-events: none; transition: opacity .7s ease;
+}
+.lc-reveal::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: min(120vw, 1200px); height: min(60vh, 520px); transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(245, 197, 66, .28), rgba(245, 197, 66, 0));
+  opacity: 0; animation: lc-glow-in 1.1s ease .5s forwards;
+}
+.lc-reveal-name {
+  position: relative; margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800;
+  font-size: clamp(2.3rem, 8vw, 7.5rem); line-height: 1.04; letter-spacing: -.025em; text-transform: none;
+  background: linear-gradient(180deg, #ffffff 25%, #fde68a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  opacity: 0; will-change: transform, opacity; animation: lc-name-in 1s cubic-bezier(.2, .9, .2, 1) .55s forwards;
+}
+.lc-reveal-rule {
+  position: relative; display: block; width: clamp(120px, 22vw, 320px); height: 4px; margin-top: clamp(14px, 3vh, 30px); border-radius: 4px;
+  background: linear-gradient(90deg, transparent, #f5c542, transparent); transform: scaleX(0); animation: lc-rule-in .9s ease 1.1s forwards;
+}
+.lc-opening .lc-reveal { opacity: 0; }
+@keyframes lc-name-in { 0% { opacity: 0; transform: scale(.55); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes lc-glow-in { to { opacity: 1; } }
+@keyframes lc-rule-in { to { transform: scaleX(1); } }
