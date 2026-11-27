@@ -51,11 +51,13 @@ function AdminLogin() {
     <div className="al-shell">
       <style>{`
         .al-shell { min-height: 100dvh; display: grid; grid-template-columns: minmax(360px, .86fr) minmax(520px, 1.14fr); background: #f6f8f7; color: #0f172a; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-        .al-intro { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 100dvh; padding: clamp(28px, 4vw, 64px); box-sizing: border-box; color: #fff; background: linear-gradient(145deg, #0b0f1a 0%, #102d25 58%, #078052 150%); }
+        .al-intro { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 100dvh; padding: clamp(28px, 4vw, 64px); box-sizing: border-box; color: #fff; background-color: #0f1f2e; background-image: linear-gradient(145deg, rgba(15, 31, 46, 0.92) 0%, rgba(16, 45, 37, 0.88) 58%, rgba(11, 25, 44, 0.82) 150%), url('${import.meta.env.BASE_URL}DYPIU.png'); background-size: cover; background-position: center; }
         .al-intro::before { content: ''; position: absolute; width: 460px; height: 460px; right: -220px; bottom: -180px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; box-shadow: 0 0 0 80px rgba(255,255,255,.025), 0 0 0 160px rgba(255,255,255,.018); }
-        .al-brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; color: #fff; text-decoration: none; }
-        .al-brand img { width: 47px; height: 54px; object-fit: contain; padding: 4px; border-radius: 11px; background: #fff; box-sizing: border-box; }
-        .al-brand strong { display: block; max-width: 300px; font-size: .92rem; line-height: 1.3; letter-spacing: .045em; text-transform: uppercase; }
+        .al-brand { position: relative; z-index: 1; display: inline-flex; align-items: center; color: #ffffff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 16px; width: 100%; }
+        .al-brand-title { margin: 0; font-family: Inter, 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 20px; font-weight: 600; color: #ffffff; letter-spacing: 0.2px; line-height: 1.3; }
+        @media (max-width: 640px) {
+          .al-brand-title { font-size: 17px; }
+        }
         .al-copy { position: relative; z-index: 1; max-width: 570px; margin: auto 0; padding: 58px 0; }
         .al-kicker { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #86efac; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
         .al-kicker::before { content: ''; width: 22px; height: 2px; background: #22c55e; }
@@ -110,9 +112,8 @@ function AdminLogin() {
       `}</style>
 
       <section className="al-intro" aria-label="DYPIU recruitment administration">
-        <Link to="/" className="al-brand">
-          <img src={`${import.meta.env.BASE_URL}dypiu-crest-only.png`} alt="" />
-          <strong>D Y Patil International University</strong>
+        <Link to="/" className="al-brand" aria-label="D Y Patil International University, Pune">
+          <h1 className="al-brand-title">D Y Patil International University, Pune</h1>
         </Link>
         <div className="al-copy">
           <span className="al-kicker">Authorized staff portal</span>

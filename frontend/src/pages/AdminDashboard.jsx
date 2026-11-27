@@ -218,13 +218,7 @@ function AdminDashboard() {
           </div>
 
           {/* Recruitment pipeline */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>Recruitment pipeline</h3>
-              <Link to="/admin/applications" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#4f46e5', textDecoration: 'none' }}>All applications →</Link>
-            </div>
-            <PipelineBoard applications={allApps} />
-          </div>
+          <PipelineBoard applications={allApps} />
 
           {/* SECTION B: STREAMLINED RECRUITMENT PIPELINE BAR */}
           <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '22px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
