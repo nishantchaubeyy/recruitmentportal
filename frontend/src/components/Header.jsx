@@ -7,7 +7,7 @@ const STYLE = `
 .dh { position: sticky; top: 0; z-index: 50; padding: 10px clamp(12px, 2.4vw, 44px) 12px; pointer-events: none; }
 .dh-inner { pointer-events: auto; max-width: 1680px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; padding: 0 16px 0 14px; background: rgba(255,255,255,.74); -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); border: 1px solid rgba(255,255,255,.65); border-radius: 14px; box-shadow: 0 14px 38px rgba(21,61,48,.22), 0 4px 10px rgba(21,61,48,.10), inset 0 1px 0 rgba(255,255,255,.7); }
 .dh-brand { flex: 1; text-decoration: none; color: #0f172a; display: flex; align-items: center; gap: 12px; min-width: 0; line-height: 1.15; }
-.dh-brand img { height: 46px; width: auto; max-width: 220px; object-fit: contain; flex-shrink: 0; display: block; }
+.dh-brand img { height: 40px; width: auto; object-fit: contain; flex-shrink: 0; display: block; }
 .dh-desktop-brand { flex: 1; min-width: 0; display: flex; }
 .dh-type { flex: 1; min-width: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 800; color: #000; text-transform: uppercase; font-size: clamp(1.1rem, 1.7vw, 1.45rem); line-height: 1.1; letter-spacing: .03em; display: flex; align-items: center; min-height: 1.2em; }
 .dh-type.full { font-size: clamp(.8rem, 1.45vw, 1.2rem); letter-spacing: .05em; }
@@ -54,7 +54,7 @@ const STYLE = `
   .dh { padding: 8px 10px; margin-bottom: 8px; }
   .dh-inner { height: 58px; min-height: 58px; padding: 0 8px 0 12px; border-radius: 16px; background: rgba(255,255,255,.96); border-color: #d9e6df; box-shadow: 0 8px 24px rgba(21,61,48,.16); }
   .dh-brand { flex: 0 1 auto; gap: 9px; }
-  .dh-brand img { height: 38px; max-width: 175px; }
+  .dh-brand img { height: 34px; width: auto; object-fit: contain; }
   .dh-desktop-brand, .dh-nav { display: none; }
   .dh-mobile-name { display: block; color: #153D30; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; }
   .dh-mobile-toggle { display: flex; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #153D30; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
@@ -65,7 +65,7 @@ const STYLE = `
   .dh-mobile-drawer { pointer-events: auto; display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)); background: rgba(245,248,246,.985); overflow-y: auto; animation: dhDrawerIn .2s ease-out; }
   @keyframes dhDrawerIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
   .dh-mobile-drawer-head { display: flex; align-items: center; gap: 11px; min-height: 66px; padding: 8px 10px 8px 16px; border: 1px solid #cfe6da; border-radius: 24px; background: #fff; color: #153D30; box-shadow: 0 14px 34px rgba(21,61,48,.14); }
-  .dh-mobile-drawer-head img { width: 34px; height: 42px; object-fit: contain; }
+  .dh-mobile-drawer-head img { height: 38px; width: auto; object-fit: contain; flex-shrink: 0; }
   .dh-mobile-drawer-head strong { flex: 1; font-size: .82rem; line-height: 1.25; letter-spacing: .02em; text-transform: uppercase; }
   .dh-mobile-close { display: flex; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #27292e; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
   .dh-mobile-close .hamburger-bar { display: block; width: 20px; height: 2px; margin: 0; border-radius: 2px; background: #fff; }
@@ -192,7 +192,9 @@ function Header() {
       <style>{STYLE}</style>
       <div className="dh-inner">
         <Link to="/" className="dh-brand" aria-label="D Y Patil International University">
-          <img src={`${import.meta.env.BASE_URL}logo-full-transparent.png`} alt="D Y Patil International University" />
+          <img src={`${import.meta.env.BASE_URL}Screenshot_2026-09-18_143910-removebg-preview.png`} alt="D Y Patil International University" />
+          <span className="dh-desktop-brand"><TypingBrand /></span>
+          <span className="dh-mobile-name">DYPIU</span>
         </Link>
 
         <nav className="dh-nav">
@@ -266,7 +268,8 @@ function Header() {
       {mobileOpen && (
         <div id="mobile-navigation" className="dh-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           <div className="dh-mobile-drawer-head">
-            <img src={`${import.meta.env.BASE_URL}logo-full-transparent.png`} alt="D Y Patil International University" />
+            <img src={`${import.meta.env.BASE_URL}Screenshot_2026-09-18_143910-removebg-preview.png`} alt="D Y Patil International University" />
+            <strong>D Y Patil International University</strong>
             <button type="button" className="dh-mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation menu">
               <span className="hamburger-bar" />
               <span className="hamburger-bar" />
