@@ -6,7 +6,9 @@
 function detectFileType(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
 
-  if (buffer.slice(0, 5).toString('latin1') === '%PDF-') {
+  // PDF: per PDF specification ISO 32000-1, %PDF- can appear anywhere within the first 1024 bytes
+  const headStr = buffer.slice(0, 1024).toString('latin1');
+  if (headStr.includes('%PDF-')) {
     return { mime: 'application/pdf', ext: '.pdf' };
   }
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
@@ -22,9 +24,11 @@ function detectFileType(buffer) {
   if (buffer.slice(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))) {
     return { mime: 'application/msword', ext: '.doc' };
   }
-  if (buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04
-      && buffer.slice(0, 8192).toString('latin1').includes('word/')) {
-    return { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: '.docx' };
+  if (buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04) {
+    const zipStr = buffer.slice(0, Math.min(buffer.length, 65536)).toString('latin1');
+    if (zipStr.includes('word/') || zipStr.includes('[Content_Types].xml')) {
+      return { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: '.docx' };
+    }
   }
   return null;
 }

@@ -1020,6 +1020,10 @@ async function uploadDocument(req, res) {
 
   try {
     if (req.params.id && req.params.id.startsWith('app-local-')) {
+      let fileData = req.body?.fileData;
+      if (!fileData && req.file) {
+        fileData = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+      }
       return res.status(201).json({
         message: 'Document uploaded.',
         document: {
@@ -1028,6 +1032,8 @@ async function uploadDocument(req, res) {
           originalName: safeFilename(req.file.originalname),
           fileSize: req.file.size,
           mimeType: req.file.mimetype,
+          fileData,
+          url: fileData,
           uploadedAt: new Date().toISOString()
         }
       });

@@ -3,7 +3,7 @@ const router = express.Router();
 const applicationController = require('../controllers/applicationController');
 const bulkController = require('../controllers/bulkController');
 const { authenticate, optionalAuthenticate, requireAdmin, requireApplicant, authorize, requirePermission } = require('../middleware/authMiddleware');
-const { pdfUpload } = require('../middleware/uploadMiddleware');
+const { pdfUpload, resumeUpload } = require('../middleware/uploadMiddleware');
 
 // Guests may start (client-side) and submit an application, but only with a verified e-mail
 // (enforced in the controller). Everything that reads or changes a stored application needs a login
@@ -28,7 +28,7 @@ router.post('/:id/resend-status-email', authenticate, requireAdmin, applicationC
 
 // Documents
 router.get('/:id/documents', authenticate, applicationController.listDocuments);
-router.post('/:id/documents', optionalAuthenticate, ...pdfUpload('file'), applicationController.uploadDocument);
+router.post('/:id/documents', optionalAuthenticate, ...resumeUpload('file'), applicationController.uploadDocument);
 router.get('/:id/documents/:docId/download', authenticate, applicationController.downloadDocument);
 router.delete('/:id/documents/:docId', authenticate, requireApplicant, applicationController.deleteDocument);
 

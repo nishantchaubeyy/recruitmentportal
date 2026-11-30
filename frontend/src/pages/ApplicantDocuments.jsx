@@ -50,8 +50,10 @@ function ApplicantDocuments() {
       return;
     }
 
-    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-    if (!allowedTypes.includes(file.type.toLowerCase())) {
+    const ext = (file.name || '').toLowerCase();
+    const isAllowedExt = /\.(pdf|jpg|jpeg|png)$/i.test(ext);
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'application/x-pdf', 'application/octet-stream'];
+    if (!allowedTypes.includes((file.type || '').toLowerCase()) && !isAllowedExt) {
       setError('Invalid format. Only PDF, JPG, JPEG, and PNG files are accepted.');
       return;
     }

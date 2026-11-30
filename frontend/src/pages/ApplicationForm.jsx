@@ -865,6 +865,7 @@ function ApplicationForm() {
   // File Upload Handler for Step 6
   const handleFileUpload = async (file, docType) => {
     const isPdfOrWord = file.type === 'application/pdf' || 
+      file.type === 'application/x-pdf' ||
       file.type === 'application/msword' || 
       file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
       /\.(pdf|doc|docx)$/i.test(file.name);
@@ -911,13 +912,14 @@ function ApplicationForm() {
         body: formData
       });
 
-      const newDoc = res?.document || {
-        id: 'doc-' + Date.now(),
+      const newDoc = {
+        ...(res?.document || {}),
+        id: res?.document?.id || ('doc-' + Date.now()),
         documentType: docType,
         originalName: file.name,
         fileSize: file.size,
-        fileData: fileDataUrl,
-        url: fileDataUrl,
+        fileData: fileDataUrl || res?.document?.fileData,
+        url: fileDataUrl || res?.document?.url,
         uploadedAt: new Date().toISOString()
       };
 
@@ -982,6 +984,35 @@ function ApplicationForm() {
       const matchedJob = availablePosts.find((p) => p.value === postAppliedFor)?.jobId;
       const targetJobId = activeJobId || matchedJob || loadedVacancy?.id || null;
 
+      let finalDocsList = [...uploadedDocsList];
+      const resumeDoc = finalDocsList.find((d) => d.documentType === 'resume');
+      if (resumeFile && (!resumeDoc || !resumeDoc.fileData)) {
+        try {
+          const b64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(resumeFile);
+          });
+          if (b64) {
+            finalDocsList = [
+              ...finalDocsList.filter((d) => d.documentType !== 'resume'),
+              {
+                id: resumeDoc?.id || ('doc-resume-' + Date.now()),
+                documentType: 'resume',
+                originalName: resumeFile.name,
+                fileSize: resumeFile.size,
+                fileData: b64,
+                url: b64,
+                uploadedAt: new Date().toISOString()
+              }
+            ];
+          }
+        } catch (e) {
+          console.warn('Fallback resume read error:', e);
+        }
+      }
+
       const payload = {
         jobId: targetJobId,
         faculty: selectedFaculty,
@@ -1001,7 +1032,7 @@ function ApplicationForm() {
         declaration: true,
         emailVerified: true,
         verificationToken,
-        uploadedDocsList
+        uploadedDocsList: finalDocsList
       };
 
       let submitRes;
@@ -1954,7 +1985,7 @@ function ApplicationForm() {
                 </div>
                 <input
                   type="file"
-                  accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   required
                   style={{ marginTop: '12px' }}
                   onChange={(e) => {
