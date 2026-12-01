@@ -141,11 +141,13 @@ npx prisma migrate status --schema=../prisma/schema.prisma || true
 npx prisma migrate deploy --schema=../prisma/schema.prisma
 node src/seed.js
 
-# 4. Build Frontend SPA for /recruitment/ Sub-Path
-echo -e "\n${YELLOW}[5/7] Building Frontend React SPA (VITE_API_URL=/recruitment/api)...${NC}"
+# 4. Verify Frontend SPA Build for /recruitment/ Sub-Path (built in step 3/7)
+echo -e "\n${YELLOW}[5/7] Verifying Frontend React SPA build...${NC}"
 cd "$PROJECT_DIR/frontend"
-export VITE_API_URL="/recruitment/api"
-npm run build
+if [ ! -f "$PROJECT_DIR/frontend/dist/index.html" ]; then
+    export VITE_API_URL="/recruitment/api"
+    npm run build
+fi
 
 # 5. Ensure Directories & Deploy Frontend Static Files
 echo -e "\n${YELLOW}[6/7] Deploying frontend static build to $WEB_ROOT...${NC}"
