@@ -5,7 +5,6 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AdminLayout from './components/AdminLayout';
 import ScrollToTop from './components/ScrollToTop';
-import LaunchCeremony from './components/LaunchCeremony';
 
 // Public Pages
 import Home from './pages/Home';
@@ -161,7 +160,6 @@ function PublicLayout({ children }) {
 function App() {
   return (
     <AuthProvider>
-      <LaunchCeremony />
       <Router basename="/recruitment">
         <ScrollToTop />
         <Routes>
